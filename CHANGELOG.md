@@ -2,6 +2,16 @@
 
 All notable changes to `commscraft` are documented in this file.
 
+## [0.4.0] - 2026-12-07
+
+### Added
+- Bundled skill (`skills/commscraft/SKILL.md` + `commscraft_core::skills`) exposed via MCP `resources/list` and `resources/read` (`skill://commscraft`) and CLI `commscraft-mcp skills list|show|export`.
+- Universal Craft Menu Bar (`menu.rs`: `File`, `Edit`, `View`, `Comms`, `Help`) with the 5-item Help suite (`Command Palette...`, `Keyboard Shortcuts...`, `Bundled Skill & Docs...`, `Licenses & Notices...`, `About CommsCraft`).
+- Non-secret UI preference persistence (`ui_prefs.rs` -> `%LOCALAPPDATA%\commscraft\ui.json`: skin + zoom factor only).
+- Pure-Rust GPU canvas hourly message telemetry bar chart on Today / Inbox (`pages/today.rs`).
+- Headless UI render test covering all 9 pages in both Dark and Crisp Light themes + bundled skill tool-reference integrity test (`78 passed, 0 failed` total).
+- Automated current-user NSIS installer build in `scripts/release.ps1` -> `dist/commscraft-0.4.0-setup.exe` (11.63 MB) + `BUILD_LOG.md`.
+
 ## [0.3.0] - 2026-12-07
 
 ### Added

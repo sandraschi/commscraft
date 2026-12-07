@@ -1,0 +1,17 @@
+# Build Log -- commscraft
+
+Running record of release and NSIS installer builds for `commscraft`.
+
+## 2026-12-07 -- v0.4.0 (Local Goliath Release + Current-User NSIS)
+
+- **Toolchain:** `rustc 1.100.1`, `cargo 1.100.1`, `makensis.exe` (`C:\Program Files (x86)\NSIS\makensis.exe`).
+- **Pre-build Gates:**
+  - `cargo fmt --all --check`: clean.
+  - `cargo clippy --workspace --all-targets --all-features -- -D warnings`: clean (zero warnings; `unwrap_used`/`expect_used`/`panic`/`unimplemented`/`todo` all `deny`).
+  - `cargo test --workspace`: **78 passed, 0 failed, 0 ignored**.
+- **Issues Encountered & Fixed:**
+  - `epaint 0.37` panicked in `headless_render_all_nine_pages_dark_and_light` when dropping `FullOutput.textures_delta` without calling `.clear()`. Fixed by calling `full_output.textures_delta.clear()` in the headless test loop.
+- **Measured Artifacts (staged in gitignored `dist/` with `SHA256SUMS.txt`):**
+  - `commscraft-mcp.exe`: **7.56 MB**
+  - `commscraft.exe`: **21.09 MB**
+  - `commscraft-0.4.0-setup.exe`: **11.63 MB** (current-user NSIS, `RequestExecutionLevel user`, zero UAC, installs to `$LOCALAPPDATA\Programs\CommsCraft`).

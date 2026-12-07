@@ -32,9 +32,9 @@ Pure-Rust ArtCraft unified communications cockpit and MCP server covering **all 
 | Signal Bridge (`signal-cli-rest-api`: `POST /v2/send` + `GET /v1/receive/{number}`) | Implemented | Direct local REST bridge |
 | Microsoft Teams Bridge (Adaptive Card Incoming Webhook / Workflow URL) | Partial | Outbound send implemented; history pull returns explicit `not_implemented` |
 | WhatsApp Cloud API Bridge (`POST /{phone_number_id}/messages`) | Partial | Outbound send implemented; history pull returns explicit `not_implemented` |
-| L2 MCP `2024-11-05` stdio server + `--json` CLI | Implemented | `commscraft_ops` + `commscraft_discord` |
-| L3 `egui`/`eframe` Desktop Cockpit (9 pages, skins, `Ctrl+K`, `Ctrl+Wheel`, `--smoke`) | Implemented | Zero localhost HTTP ports |
-| Release Packaging (`scripts/release.ps1`, `installer/installer.nsi`, plain exes + `SHA256SUMS.txt`) | Implemented | Current-user NSIS, no admin UAC |
+| L2 MCP `2024-11-05` stdio server + `--json` CLI + bundled `skill://commscraft` MCP resource & `skills` CLI | Implemented | `commscraft_ops` + `commscraft_discord` + `resources/list` + `resources/read` |
+| L3 `egui`/`eframe` Desktop Cockpit (9 pages, Craft menu bar + 5-item Help suite, GPU telemetry chart, `ui.json` prefs, `Ctrl+K`, `Ctrl+Wheel`, `--smoke`) | Implemented | Zero localhost HTTP ports |
+| Release Packaging (`scripts/release.ps1`, `installer/installer.nsi`, plain exes + NSIS setup + `SHA256SUMS.txt`) | Implemented | Current-user NSIS, no admin UAC |
 
 ## Quick Start
 
@@ -59,14 +59,15 @@ just smoke
 just run
 ```
 
-## Verification (v0.3.0)
+## Verification (v0.4.0)
 
-- `cargo test --workspace`: **74 passed, 0 failed, 0 ignored** (T2 floor >= 50 exceeded)
+- `cargo test --workspace`: **78 passed, 0 failed, 0 ignored** (T2 floor >= 50 exceeded; includes 18 headless dark/light page renders across all 9 pages)
 - `cargo clippy --workspace --all-targets --all-features -- -D warnings`: clean
 - `cargo fmt --all --check`: clean
-- Release binaries (`just release-dry` -> gitignored `dist/`):
-  - `commscraft-mcp.exe`: **7.5 MB**
-  - `commscraft.exe`: **20.8 MB**
-- Stdio MCP probe (`initialize` -> `tools/list` -> `tools/call`): verified pure JSON-RPC on stdout
+- Release artifacts (`just release-dry` -> gitignored `dist/` + `SHA256SUMS.txt`):
+  - `commscraft-mcp.exe`: **7.56 MB**
+  - `commscraft.exe`: **21.09 MB**
+  - `commscraft-0.4.0-setup.exe` (current-user NSIS): **11.63 MB**
+- Stdio MCP probe (`initialize` -> `tools/list` -> `tools/call` + `resources/list`/`resources/read`): verified pure JSON-RPC on stdout
 - Live DevCraft bridge probe (`commscraft-mcp tool commscraft_ops --operation devcraft_status --json`): verified against local `devcraft-mcp.exe` (`98` crafts)
-- `commscraft.exe --smoke`: `ok=true version=0.3.0 pages=9`
+- `commscraft.exe --smoke`: `ok=true version=0.4.0 pages=9`

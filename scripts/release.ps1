@@ -36,6 +36,17 @@ foreach ($exe in $exes) {
     Copy-Item -Force $exe $distDir
 }
 
+$version = "0.4.0"
+$makensis = (Get-Command makensis -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source)
+if (-not $makensis -and (Test-Path "C:\Program Files (x86)\NSIS\makensis.exe")) {
+    $makensis = "C:\Program Files (x86)\NSIS\makensis.exe"
+}
+if ($makensis) {
+    Write-Host "[commscraft] Building current-user NSIS installer via $makensis..."
+    & $makensis "/DVERSION=$version" (Join-Path $repoRoot "installer\installer.nsi")
+    if ($LASTEXITCODE -ne 0) { throw "makensis failed" }
+}
+
 $sums = @()
 Get-ChildItem -Path $distDir -Filter "*.exe" | Sort-Object Name | ForEach-Object {
     $hash = (Get-FileHash -Algorithm SHA256 $_.FullName).Hash.ToLowerInvariant()
@@ -44,4 +55,4 @@ Get-ChildItem -Path $distDir -Filter "*.exe" | Sort-Object Name | ForEach-Object
     Write-Host ("  staged {0} ({1} MB)" -f $_.Name, $mb)
 }
 Set-Content -Path (Join-Path $distDir "SHA256SUMS.txt") -Value ($sums -join "`n") -Encoding ascii
-Write-Host "[commscraft] Release staging complete in dist/ (plain exes + SHA256SUMS.txt)."
+Write-Host "[commscraft] Release staging complete in dist/ (plain exes + optional NSIS + SHA256SUMS.txt)."
