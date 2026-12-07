@@ -3,9 +3,13 @@ pub mod discord;
 pub mod discord_ws;
 pub mod mastodon;
 pub mod matrix;
+pub mod signal;
 pub mod slack;
+pub mod slack_ws;
 pub mod stubs;
+pub mod teams;
 pub mod telegram;
+pub mod whatsapp;
 
 use serde_json::Value;
 
@@ -68,12 +72,29 @@ pub fn list_adapter_health(cfg: &CommsConfig) -> Vec<AdapterHealth> {
                         "Set MASTODON_INSTANCE_URL + MASTODON_ACCESS_TOKEN in .env".to_string()
                     },
                 ),
-                other => (
-                    false,
-                    format!(
-                        "{} adapter stub (returns explicit not_implemented)",
-                        other.as_str()
-                    ),
+                AdapterKind::Teams => (
+                    cfg.teams_webhook_url.is_some(),
+                    if cfg.teams_webhook_url.is_some() {
+                        "Adaptive Card webhook configured (outbound)".to_string()
+                    } else {
+                        "Set TEAMS_WEBHOOK_URL in .env".to_string()
+                    },
+                ),
+                AdapterKind::WhatsApp => (
+                    cfg.whatsapp_phone_number_id.is_some() && cfg.whatsapp_access_token.is_some(),
+                    if cfg.whatsapp_phone_number_id.is_some() {
+                        format!("WhatsApp Cloud API ({})", cfg.whatsapp_api_base)
+                    } else {
+                        "Set WHATSAPP_PHONE_NUMBER_ID + WHATSAPP_ACCESS_TOKEN in .env".to_string()
+                    },
+                ),
+                AdapterKind::Signal => (
+                    cfg.signal_rest_url.is_some() && cfg.signal_sender_number.is_some(),
+                    if let Some(url) = cfg.signal_rest_url.as_deref() {
+                        format!("signal-cli-rest-api ({url})")
+                    } else {
+                        "Set SIGNAL_REST_URL + SIGNAL_SENDER_NUMBER in .env".to_string()
+                    },
                 ),
             };
             AdapterHealth {
@@ -134,7 +155,18 @@ pub async fn send_unified(
             let client = mastodon::MastodonClient::from_config(cfg)?;
             client.post_status(text, parse_mode, thread_ts).await
         }
-        other => stubs::StubAdapter::new(other).send(target_id, text),
+        AdapterKind::Teams => {
+            let client = teams::TeamsClient::from_config(cfg)?;
+            client.send_message(target_id, text).await
+        }
+        AdapterKind::WhatsApp => {
+            let client = whatsapp::WhatsAppClient::from_config(cfg)?;
+            client.send_text(target_id, text).await
+        }
+        AdapterKind::Signal => {
+            let client = signal::SignalClient::from_config(cfg)?;
+            client.send_message(target_id, text).await
+        }
     }
 }
 
@@ -170,6 +202,13 @@ pub async fn fetch_recent(
             let client = mastodon::MastodonClient::from_config(cfg)?;
             client.home_timeline(limit).await
         }
-        other => stubs::StubAdapter::new(other).fetch_recent(channel_id, limit),
+        AdapterKind::Signal => {
+            let client = signal::SignalClient::from_config(cfg)?;
+            client.receive(limit).await
+        }
+        AdapterKind::Teams | AdapterKind::WhatsApp => Err(CommsError::NotImplemented(format!(
+            "{} is outbound-only via webhook/Cloud API; history pull is not supported",
+            adapter.as_str()
+        ))),
     }
 }

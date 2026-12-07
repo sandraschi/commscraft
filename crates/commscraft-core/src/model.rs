@@ -65,8 +65,9 @@ impl AdapterKind {
             | Self::Slack
             | Self::Matrix
             | Self::Bluesky
-            | Self::Mastodon => "Implemented",
-            Self::Teams | Self::WhatsApp | Self::Signal => "Planned",
+            | Self::Mastodon
+            | Self::Signal => "Implemented",
+            Self::Teams | Self::WhatsApp => "Partial",
         }
     }
 }
