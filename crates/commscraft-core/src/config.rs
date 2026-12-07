@@ -1,0 +1,169 @@
+use std::collections::HashMap;
+use std::path::{Path, PathBuf};
+
+/// Runtime configuration resolved with 4-level precedence:
+/// 1. Explicit override (builder / test)
+/// 2. Process environment variables
+/// 3. Repo `.env` file
+/// 4. Sibling legacy repo `.env` files (`discord-mcp`, `comms-mcp`, read-only fallback)
+#[derive(Debug, Clone)]
+pub struct CommsConfig {
+    pub db_path: PathBuf,
+    pub retention_days: i64,
+    pub discord_token: Option<String>,
+    pub discord_api_base: String,
+    pub discord_guild_id: Option<String>,
+    pub discord_notify_channel_id: Option<String>,
+    pub discord_approvals_channel_id: Option<String>,
+    pub telegram_token: Option<String>,
+    pub telegram_api_base: String,
+    pub slack_bot_token: Option<String>,
+    pub slack_webhook_url: Option<String>,
+    pub slack_api_base: String,
+    pub devcraft_bin: Option<PathBuf>,
+    pub memops_url: String,
+    pub ollama_base_url: String,
+    pub ollama_model: String,
+}
+
+impl CommsConfig {
+    pub fn load() -> Self {
+        let mut fallback_env: HashMap<String, String> = HashMap::new();
+        // Lowest precedence first so higher precedence overwrites.
+        for sibling in [
+            PathBuf::from(r"D:\Dev\repos\comms-mcp\.env"),
+            PathBuf::from(r"D:\Dev\repos\discord-mcp\.env"),
+            PathBuf::from(".env"),
+        ] {
+            if sibling.is_file() {
+                for (k, v) in parse_dotenv(&sibling) {
+                    fallback_env.insert(k, v);
+                }
+            }
+        }
+
+        let get = |key: &str| -> Option<String> {
+            if let Ok(val) = std::env::var(key) {
+                let trimmed = val.trim().to_string();
+                if !trimmed.is_empty() {
+                    return Some(trimmed);
+                }
+            }
+            fallback_env.get(key).cloned().filter(|v| !v.is_empty())
+        };
+
+        let db_path = get("COMMSCRAFT_DB")
+            .map(PathBuf::from)
+            .unwrap_or_else(default_db_path);
+
+        let retention_days = get("COMMSCRAFT_RETENTION_DAYS")
+            .and_then(|s| s.parse::<i64>().ok())
+            .map(|d| d.clamp(1, 365))
+            .unwrap_or(7);
+
+        let devcraft_bin = resolve_devcraft_bin(get("DEVCRAFT_MCP_BIN"));
+
+        Self {
+            db_path,
+            retention_days,
+            discord_token: get("DISCORD_BOT_TOKEN").or_else(|| get("DISCORD_TOKEN")),
+            discord_api_base: get("DISCORD_API_BASE")
+                .unwrap_or_else(|| "https://discord.com/api/v10".to_string()),
+            discord_guild_id: get("DISCORD_GUILD_ID"),
+            discord_notify_channel_id: get("DISCORD_NOTIFY_CHANNEL_ID"),
+            discord_approvals_channel_id: get("DISCORD_APPROVALS_CHANNEL_ID"),
+            telegram_token: get("TELEGRAM_BOT_TOKEN"),
+            telegram_api_base: get("TELEGRAM_API_BASE")
+                .unwrap_or_else(|| "https://api.telegram.org".to_string()),
+            slack_bot_token: get("SLACK_BOT_TOKEN"),
+            slack_webhook_url: get("SLACK_WEBHOOK_URL"),
+            slack_api_base: get("SLACK_API_BASE")
+                .unwrap_or_else(|| "https://slack.com/api".to_string()),
+            devcraft_bin,
+            memops_url: get("MEMOPS_URL").unwrap_or_else(|| "http://localhost:10705".to_string()),
+            ollama_base_url: get("OLLAMA_BASE_URL")
+                .or_else(|| get("DISCORD_SAMPLING_BASE_URL"))
+                .unwrap_or_else(|| "http://127.0.0.1:11434/v1".to_string()),
+            ollama_model: get("OLLAMA_MODEL")
+                .or_else(|| get("DISCORD_SAMPLING_MODEL"))
+                .unwrap_or_else(|| "llama3.2".to_string()),
+        }
+    }
+
+    pub fn for_test(db_path: PathBuf) -> Self {
+        Self {
+            db_path,
+            retention_days: 7,
+            discord_token: None,
+            discord_api_base: "https://discord.com/api/v10".to_string(),
+            discord_guild_id: None,
+            discord_notify_channel_id: None,
+            discord_approvals_channel_id: None,
+            telegram_token: None,
+            telegram_api_base: "https://api.telegram.org".to_string(),
+            slack_bot_token: None,
+            slack_webhook_url: None,
+            slack_api_base: "https://slack.com/api".to_string(),
+            devcraft_bin: None,
+            memops_url: "http://127.0.0.1:1".to_string(),
+            ollama_base_url: "http://127.0.0.1:1/v1".to_string(),
+            ollama_model: "llama3.2".to_string(),
+        }
+    }
+}
+
+pub fn parse_dotenv(path: &Path) -> HashMap<String, String> {
+    let mut map = HashMap::new();
+    let Ok(content) = std::fs::read_to_string(path) else {
+        return map;
+    };
+    for raw_line in content.lines() {
+        let line = raw_line.trim();
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+        if let Some((k, v)) = line.split_once('=') {
+            let key = k.trim().to_string();
+            let val = v
+                .trim()
+                .trim_matches('"')
+                .trim_matches('\'')
+                .trim()
+                .to_string();
+            if !key.is_empty() && !val.is_empty() {
+                map.insert(key, val);
+            }
+        }
+    }
+    map
+}
+
+fn default_db_path() -> PathBuf {
+    if let Ok(local) = std::env::var("LOCALAPPDATA") {
+        if !local.trim().is_empty() {
+            return PathBuf::from(local)
+                .join("commscraft")
+                .join("commscraft.sqlite3");
+        }
+    }
+    PathBuf::from("data").join("commscraft.sqlite3")
+}
+
+fn resolve_devcraft_bin(explicit: Option<String>) -> Option<PathBuf> {
+    if let Some(raw) = explicit {
+        let p = PathBuf::from(raw);
+        if p.is_file() {
+            return Some(p);
+        }
+    }
+    let candidates = [
+        PathBuf::from(r"D:\Dev\repos\devcraft\target\release\devcraft-mcp.exe"),
+        std::env::var("LOCALAPPDATA")
+            .map(PathBuf::from)
+            .unwrap_or_default()
+            .join("Programs")
+            .join("DevCraft")
+            .join("devcraft-mcp.exe"),
+    ];
+    candidates.into_iter().find(|p| p.is_file())
+}

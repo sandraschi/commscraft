@@ -1,0 +1,24 @@
+#![deny(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::panic,
+    clippy::unimplemented,
+    clippy::todo
+)]
+
+pub mod adapters;
+pub mod bus;
+pub mod config;
+pub mod devcraft;
+pub mod distiller;
+pub mod error;
+pub mod model;
+pub mod notify;
+pub mod sanitize;
+pub mod store;
+
+pub use bus::{CommsEngine, APP_VERSION};
+pub use config::CommsConfig;
+pub use error::{CommsError, CommsResult};
+pub use model::AdapterKind;
+pub use store::CommsStore;
