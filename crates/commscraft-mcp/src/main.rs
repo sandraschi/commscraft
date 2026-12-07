@@ -1,3 +1,4 @@
+#![recursion_limit = "256"]
 #![deny(
     clippy::unwrap_used,
     clippy::expect_used,
@@ -228,14 +229,14 @@ mod tests {
     }
 
     #[test]
-    fn tools_list_exposes_two_portmanteau_tools() {
+    fn tools_list_exposes_three_tools_including_skill_read() {
         let list = mcp::tools_list();
         let tools = list
             .get("tools")
             .and_then(Value::as_array)
             .map(Vec::len)
             .unwrap_or(0);
-        assert_eq!(tools, 2);
+        assert_eq!(tools, 3);
     }
 
     #[tokio::test]
@@ -339,8 +340,18 @@ mod tests {
         .await;
         assert!(missing.is_some());
         if let Some(resp) = missing {
-            assert!(resp.get("error").is_some());
+            assert_eq!(resp["error"]["code"], json!(-32002));
         }
+
+        let skill_tool = mcp::call_tool(&engine, "commscraft_skill_read", &json!({})).await;
+        assert_eq!(skill_tool["success"], json!(true));
+        let skill_body = mcp::call_tool(
+            &engine,
+            "commscraft_skill_read",
+            &json!({"name": "commscraft"}),
+        )
+        .await;
+        assert_eq!(skill_body["success"], json!(true));
     }
 
     #[test]

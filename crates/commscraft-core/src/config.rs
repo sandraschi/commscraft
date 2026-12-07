@@ -35,6 +35,7 @@ pub struct CommsConfig {
     pub signal_rest_url: Option<String>,
     pub signal_sender_number: Option<String>,
     pub devcraft_bin: Option<PathBuf>,
+    pub smbcraft_bin: Option<PathBuf>,
     pub memops_url: String,
     pub ollama_base_url: String,
     pub ollama_model: String,
@@ -76,6 +77,7 @@ impl CommsConfig {
             .unwrap_or(7);
 
         let devcraft_bin = resolve_devcraft_bin(get("DEVCRAFT_MCP_BIN"));
+        let smbcraft_bin = crate::biz::resolve_smbcraft_bin(get("SMBCRAFT_MCP_BIN").as_deref());
 
         Self {
             db_path,
@@ -110,6 +112,7 @@ impl CommsConfig {
             signal_rest_url: get("SIGNAL_REST_URL"),
             signal_sender_number: get("SIGNAL_SENDER_NUMBER"),
             devcraft_bin,
+            smbcraft_bin,
             memops_url: get("MEMOPS_URL").unwrap_or_else(|| "http://localhost:10705".to_string()),
             ollama_base_url: get("OLLAMA_BASE_URL")
                 .or_else(|| get("DISCORD_SAMPLING_BASE_URL"))
@@ -149,6 +152,7 @@ impl CommsConfig {
             signal_rest_url: None,
             signal_sender_number: None,
             devcraft_bin: None,
+            smbcraft_bin: None,
             memops_url: "http://127.0.0.1:1".to_string(),
             ollama_base_url: "http://127.0.0.1:1/v1".to_string(),
             ollama_model: "llama3.2".to_string(),

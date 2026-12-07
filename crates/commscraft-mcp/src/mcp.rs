@@ -44,7 +44,14 @@ pub fn tools_list() -> Value {
                                 "memops_distill",
                                 "reaction_trigger",
                                 "rules_list",
-                                "rules_upsert"
+                                "rules_upsert",
+                                "ai_triage_inbox",
+                                "ai_draft_reply",
+                                "ai_daily_briefing",
+                                "biz_status",
+                                "biz_invoices",
+                                "biz_tasks",
+                                "biz_notify_event"
                             ]
                         },
                         "adapter": { "type": "string" },
@@ -75,7 +82,12 @@ pub fn tools_list() -> Value {
                         "status": { "type": "string" },
                         "limit": { "type": "integer" },
                         "enabled": { "type": "boolean" },
-                        "dry_run": { "type": "boolean" }
+                        "dry_run": { "type": "boolean" },
+                        "context": { "type": "string" },
+                        "instruction": { "type": "string" },
+                        "tone": { "type": "string" },
+                        "event_kind": { "type": "string" },
+                        "entity_id": { "type": "string" }
                     }
                 }
             },
@@ -130,6 +142,16 @@ pub fn tools_list() -> Value {
                         "limit": { "type": "integer" }
                     }
                 }
+            },
+            {
+                "name": "commscraft_skill_read",
+                "description": "List bundled commscraft skills (no name) or read one skill body by name.",
+                "inputSchema": {
+                    "type": "object",
+                    "properties": {
+                        "name": { "type": "string" }
+                    }
+                }
             }
         ]
     })
@@ -144,10 +166,40 @@ pub async fn call_tool(engine: &CommsEngine, name: &str, args: &Value) -> Value 
     match name {
         "commscraft_ops" | "commscraft.ops" => engine.dispatch_ops(op, args).await,
         "commscraft_discord" | "commscraft.discord" => engine.dispatch_discord(op, args).await,
+        "commscraft_skill_read" => {
+            if let Some(skill_name) = args
+                .get("name")
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+            {
+                match commscraft_core::skills::get_skill(skill_name) {
+                    Some(s) => json!({
+                        "success": true,
+                        "name": s.name,
+                        "uri": s.uri,
+                        "body": s.body
+                    }),
+                    None => json!({
+                        "success": false,
+                        "code": "invalid_input",
+                        "error": format!("unknown skill '{skill_name}'")
+                    }),
+                }
+            } else {
+                json!({
+                    "success": true,
+                    "skills": commscraft_core::skills::BUNDLED_SKILLS
+                        .iter()
+                        .map(|s| json!({ "name": s.name, "uri": s.uri, "description": s.description }))
+                        .collect::<Vec<_>>()
+                })
+            }
+        }
         other => json!({
             "success": false,
             "code": "unknown_tool",
-            "error": format!("unknown tool '{other}'; expected 'commscraft_ops' or 'commscraft_discord'")
+            "error": format!("unknown tool '{other}'; expected 'commscraft_ops', 'commscraft_discord', or 'commscraft_skill_read'")
         }),
     }
 }
@@ -225,8 +277,8 @@ pub async fn handle_jsonrpc_message(engine: &CommsEngine, msg: &Value) -> Option
                     "jsonrpc": "2.0",
                     "id": req_id,
                     "error": {
-                        "code": -32602,
-                        "message": format!("Unknown resource URI: {uri}")
+                        "code": -32002,
+                        "message": format!("Resource not found: {uri}")
                     }
                 }))
             }

@@ -376,6 +376,58 @@ impl CommsEngine {
                 )?;
                 Ok(json!({ "success": true, "rule": rule }))
             }
+            "ai_triage_inbox" => {
+                let limit = opt_usize(p, "limit", 20);
+                crate::ai_workflows::triage_inbox(&self.store, &self.config, limit).await
+            }
+            "ai_draft_reply" => {
+                let context = opt_str(p, "context").unwrap_or_default();
+                let instruction = opt_str(p, "instruction").unwrap_or_default();
+                let tone = opt_str(p, "tone").unwrap_or_else(|| "concise".to_string());
+                crate::ai_workflows::draft_reply(&self.config, &context, &instruction, &tone).await
+            }
+            "ai_daily_briefing" => {
+                let biz = crate::biz::run_smbcraft_tool(&self.config, "smb_summary", &[])
+                    .await
+                    .ok();
+                crate::ai_workflows::daily_briefing(&self.store, &self.config, biz.as_ref()).await
+            }
+            "biz_status" => {
+                let res = crate::biz::run_smbcraft_tool(&self.config, "smb_summary", &[]).await?;
+                Ok(json!({ "success": true, "smbcraft": res }))
+            }
+            "biz_invoices" => {
+                let res =
+                    crate::biz::run_smbcraft_tool(&self.config, "smb_list_invoices", &[]).await?;
+                Ok(json!({ "success": true, "invoices": res }))
+            }
+            "biz_tasks" => {
+                let res =
+                    crate::biz::run_smbcraft_tool(&self.config, "smb_list_tasks", &[]).await?;
+                Ok(json!({ "success": true, "tasks": res }))
+            }
+            "biz_notify_event" => {
+                let event_kind = req_str(p, "event_kind")?;
+                let entity_id = opt_str(p, "entity_id").unwrap_or_default();
+                let title = req_str(p, "title")?;
+                let summary = opt_str(p, "body")
+                    .or_else(|| opt_str(p, "summary"))
+                    .unwrap_or_default();
+                let channel_id = opt_str(p, "channel_id").unwrap_or_default();
+                let dry_run = opt_bool(p, "dry_run", false);
+                crate::biz::route_biz_event(
+                    &self.store,
+                    &self.config,
+                    &self.limiter,
+                    &event_kind,
+                    &entity_id,
+                    &title,
+                    &summary,
+                    &channel_id,
+                    dry_run,
+                )
+                .await
+            }
             other => Err(CommsError::InvalidInput(format!(
                 "unknown commscraft_ops operation '{other}'"
             ))),

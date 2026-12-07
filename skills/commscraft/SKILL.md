@@ -15,11 +15,15 @@ Use `commscraft` for all real-time and social communications **except email** (`
    - Safety allowlist: `allowlist_list`, `allowlist_set`, `allowlist_remove`
    - Universal Fleet Notify Bus: `notify_send`, `notify_route_set`, `notify_route_list`, `notify_history`
    - DevCraft bridge: `devcraft_status`, `devcraft_digest`, `devcraft_command`, `devcraft_sync_routes`
+   - Craft-Biz / SMBCraft bridge: `biz_status`, `biz_invoices`, `biz_tasks`, `biz_notify_event`
+   - Local-first AI workflows: `ai_triage_inbox`, `ai_draft_reply`, `ai_daily_briefing`
    - Remote approvals: `approval_create`, `approval_list`, `approval_resolve`
    - Memops & reactions: `memops_distill`, `reaction_trigger`, `rules_list`, `rules_upsert`
 
 2. `commscraft_discord` -- deep Discord REST v10 operations:
    - `me`, `guilds`, `channels`, `tree`, `messages`, `send`, `edit`, `delete`, `pins`, `pin`, `unpin`, `react`, `threads`, `create_thread`, `forum_post`, `roles`, `permission_overwrite`, `ban`, `timeout`, `invites`, `webhooks`, `audit_log`
+
+3. `commscraft_skill_read` -- list or read bundled `commscraft` skills.
 
 ## CLI Parity
 
