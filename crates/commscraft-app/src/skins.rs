@@ -1,0 +1,212 @@
+use egui::{Color32, CornerRadius, FontFamily, FontId, Stroke, StrokeKind, TextStyle, Visuals};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SkinKind {
+    SlateDark,
+    CrispLight,
+    MidnightIndigo,
+}
+
+impl SkinKind {
+    pub const ALL: [Self; 3] = [Self::SlateDark, Self::CrispLight, Self::MidnightIndigo];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::SlateDark => "Slate Dark",
+            Self::CrispLight => "Crisp Light",
+            Self::MidnightIndigo => "Midnight Indigo",
+        }
+    }
+
+    pub fn is_dark(self) -> bool {
+        !matches!(self, Self::CrispLight)
+    }
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct Palette {
+    pub bg: Color32,
+    pub card: Color32,
+    pub border: Color32,
+    pub text: Color32,
+    pub muted: Color32,
+    pub accent: Color32,
+    pub ok: Color32,
+    pub warn: Color32,
+    pub err: Color32,
+}
+
+pub fn palette_for(skin: SkinKind) -> Palette {
+    match skin {
+        SkinKind::SlateDark => Palette {
+            bg: Color32::from_rgb(10, 13, 18),
+            card: Color32::from_rgb(16, 26, 46),
+            border: Color32::from_rgb(38, 54, 84),
+            text: Color32::from_rgb(245, 247, 250),
+            muted: Color32::from_rgb(186, 194, 206),
+            accent: Color32::from_rgb(99, 102, 241),
+            ok: Color32::from_rgb(34, 197, 94),
+            warn: Color32::from_rgb(245, 158, 11),
+            err: Color32::from_rgb(239, 68, 68),
+        },
+        SkinKind::CrispLight => Palette {
+            bg: Color32::from_rgb(248, 250, 252),
+            card: Color32::from_rgb(255, 255, 255),
+            border: Color32::from_rgb(203, 213, 225),
+            text: Color32::from_rgb(15, 23, 42),
+            muted: Color32::from_rgb(51, 65, 85),
+            accent: Color32::from_rgb(79, 70, 229),
+            ok: Color32::from_rgb(21, 128, 61),
+            warn: Color32::from_rgb(180, 83, 9),
+            err: Color32::from_rgb(185, 28, 28),
+        },
+        SkinKind::MidnightIndigo => Palette {
+            bg: Color32::from_rgb(12, 10, 28),
+            card: Color32::from_rgb(23, 20, 52),
+            border: Color32::from_rgb(55, 48, 107),
+            text: Color32::from_rgb(244, 243, 255),
+            muted: Color32::from_rgb(196, 193, 230),
+            accent: Color32::from_rgb(129, 140, 248),
+            ok: Color32::from_rgb(52, 211, 153),
+            warn: Color32::from_rgb(251, 191, 36),
+            err: Color32::from_rgb(248, 113, 113),
+        },
+    }
+}
+
+pub fn apply_skin(ctx: &egui::Context, skin: SkinKind) {
+    let pal = palette_for(skin);
+    let mut visuals = if skin.is_dark() {
+        Visuals::dark()
+    } else {
+        Visuals::light()
+    };
+    visuals.panel_fill = pal.bg;
+    visuals.window_fill = pal.card;
+    visuals.extreme_bg_color = if skin.is_dark() {
+        Color32::from_rgb(8, 11, 16)
+    } else {
+        Color32::from_rgb(241, 245, 249)
+    };
+    visuals.override_text_color = Some(pal.text);
+    visuals.widgets.noninteractive.bg_stroke = Stroke::new(1.0, pal.border);
+    visuals.widgets.inactive.bg_stroke = Stroke::new(1.0, pal.border);
+    visuals.widgets.hovered.bg_stroke = Stroke::new(1.5, pal.accent);
+    visuals.selection.bg_fill = pal.accent;
+    let theme = if skin.is_dark() {
+        egui::Theme::Dark
+    } else {
+        egui::Theme::Light
+    };
+    ctx.set_theme(theme);
+    ctx.set_visuals_of(theme, visuals);
+
+    let mut style = (*ctx.style_of(theme)).clone();
+    style.text_styles.insert(
+        TextStyle::Heading,
+        FontId::new(22.0, FontFamily::Proportional),
+    );
+    style
+        .text_styles
+        .insert(TextStyle::Body, FontId::new(15.0, FontFamily::Proportional));
+    style.text_styles.insert(
+        TextStyle::Button,
+        FontId::new(14.5, FontFamily::Proportional),
+    );
+    style.text_styles.insert(
+        TextStyle::Monospace,
+        FontId::new(13.5, FontFamily::Monospace),
+    );
+    ctx.set_style_of(theme, style);
+}
+
+/// Global Ctrl + MouseWheel zoom (`0.6..=2.5`).
+pub fn handle_zoom(ctx: &egui::Context) {
+    let scroll_y = ctx.input(|i| {
+        if i.modifiers.ctrl || i.modifiers.command {
+            i.smooth_scroll_delta.y
+        } else {
+            0.0
+        }
+    });
+    if scroll_y.abs() > 0.0 {
+        let step = if scroll_y > 0.0 {
+            1.1_f32
+        } else {
+            1.0 / 1.1_f32
+        };
+        let next = (ctx.zoom_factor() * step).clamp(0.6, 2.5);
+        ctx.set_zoom_factor(next);
+    }
+}
+
+/// Vector-painted Sun / Crescent Moon theme toggle button (zero Unicode tofu risk).
+pub fn theme_toggle_button(ui: &mut egui::Ui, skin: &mut SkinKind) -> bool {
+    let size = egui::vec2(28.0, 28.0);
+    let (rect, resp) = ui.allocate_exact_size(size, egui::Sense::click());
+    if ui.is_rect_visible(rect) {
+        let visuals = ui.style().interact(&resp);
+        ui.painter().rect(
+            rect,
+            CornerRadius::same(6),
+            visuals.bg_fill,
+            visuals.bg_stroke,
+            StrokeKind::Inside,
+        );
+        let center = rect.center();
+        let painter = ui.painter();
+        if skin.is_dark() {
+            let sun = Color32::from_rgb(251, 191, 36);
+            painter.circle_filled(center, 4.5, sun);
+            for i in 0..8 {
+                let angle = (i as f32) * std::f32::consts::TAU / 8.0;
+                let dir = egui::vec2(angle.cos(), angle.sin());
+                painter.line_segment(
+                    [center + dir * 6.5, center + dir * 9.2],
+                    Stroke::new(1.6, sun),
+                );
+            }
+        } else {
+            let moon = Color32::from_rgb(30, 41, 59);
+            painter.circle_filled(center, 6.5, moon);
+            painter.circle_filled(center + egui::vec2(3.0, -2.2), 5.5, visuals.bg_fill);
+        }
+    }
+    let clicked = resp.on_hover_text("Toggle Light / Dark theme").clicked();
+    if clicked {
+        *skin = if skin.is_dark() {
+            SkinKind::CrispLight
+        } else {
+            SkinKind::SlateDark
+        };
+        apply_skin(ui.ctx(), *skin);
+    }
+    clicked
+}
+
+/// Crisp bordered card with optional left domain accent stripe.
+pub fn card_frame(
+    ui: &mut egui::Ui,
+    pal: Palette,
+    accent: Option<Color32>,
+    body: impl FnOnce(&mut egui::Ui),
+) {
+    let frame = egui::Frame::new()
+        .fill(pal.card)
+        .stroke(Stroke::new(1.0, pal.border))
+        .corner_radius(CornerRadius::same(8))
+        .inner_margin(egui::Margin::same(12));
+    let resp = frame.show(ui, body);
+    if let Some(color) = accent {
+        let r = resp.response.rect;
+        let stripe = egui::Rect::from_min_max(r.left_top(), egui::pos2(r.left() + 3.0, r.bottom()));
+        ui.painter()
+            .rect_filled(stripe, CornerRadius::same(2), color);
+    }
+}
+
+/// Status dot drawn with vector geometry (zero Unicode glyph dependency).
+pub fn status_dot(ui: &mut egui::Ui, color: Color32) {
+    let (rect, _) = ui.allocate_exact_size(egui::vec2(10.0, 10.0), egui::Sense::hover());
+    ui.painter().circle_filled(rect.center(), 4.0, color);
+}

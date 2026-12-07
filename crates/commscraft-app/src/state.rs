@@ -1,0 +1,286 @@
+use std::sync::{mpsc, Arc};
+
+use commscraft_core::model::{
+    AdapterHealth, AdapterKind, AllowlistRule, ApprovalRecord, AutomationRule, InboundEntry,
+    NotifyHistoryEntry, NotifyRoute, OutboxEntry,
+};
+use commscraft_core::CommsEngine;
+use serde_json::{json, Value};
+
+use crate::skins::SkinKind;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Page {
+    Today,
+    Outbox,
+    Fleet,
+    Bridge,
+    Discord,
+    Telegram,
+    Slack,
+    Settings,
+}
+
+impl Page {
+    pub const ALL: [Self; 8] = [
+        Self::Today,
+        Self::Outbox,
+        Self::Fleet,
+        Self::Bridge,
+        Self::Discord,
+        Self::Telegram,
+        Self::Slack,
+        Self::Settings,
+    ];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Today => "Today / Inbox",
+            Self::Outbox => "Outbox & Allowlist",
+            Self::Fleet => "Fleet Notify & DevCraft",
+            Self::Bridge => "Bridge & Rules",
+            Self::Discord => "Discord",
+            Self::Telegram => "Telegram",
+            Self::Slack => "Slack",
+            Self::Settings => "Adapters & Settings",
+        }
+    }
+}
+
+pub struct AsyncReply {
+    pub tag: String,
+    pub payload: Value,
+}
+
+pub struct AppState {
+    pub engine: Arc<CommsEngine>,
+    pub runtime: Arc<tokio::runtime::Runtime>,
+    pub tx: mpsc::Sender<AsyncReply>,
+    pub rx: mpsc::Receiver<AsyncReply>,
+
+    pub page: Page,
+    pub skin: SkinKind,
+    pub palette_open: bool,
+    pub palette_query: String,
+    pub status_line: String,
+    pub last_json: String,
+
+    // Cached local snapshots
+    pub adapters: Vec<AdapterHealth>,
+    pub inbound: Vec<InboundEntry>,
+    pub outbox: Vec<OutboxEntry>,
+    pub allowlist: Vec<AllowlistRule>,
+    pub routes: Vec<NotifyRoute>,
+    pub notify_history: Vec<NotifyHistoryEntry>,
+    pub approvals: Vec<ApprovalRecord>,
+    pub rules: Vec<AutomationRule>,
+
+    // Today / Inbox form
+    pub inbox_filter_adapter: Option<AdapterKind>,
+    pub inbox_search: String,
+    pub quick_reply_adapter: AdapterKind,
+    pub quick_reply_target: String,
+    pub quick_reply_text: String,
+
+    // Allowlist form
+    pub allow_adapter: AdapterKind,
+    pub allow_target: String,
+    pub allow_label: String,
+
+    // Fleet Notify & DevCraft form
+    pub notify_title: String,
+    pub notify_body: String,
+    pub notify_severity: String,
+    pub notify_topic: String,
+    pub notify_repo: String,
+    pub notify_dedupe: String,
+    pub notify_channel: String,
+    pub route_key: String,
+    pub route_channel: String,
+    pub route_label: String,
+    pub approval_title: String,
+    pub approval_action: String,
+    pub distill_channel: String,
+    pub distill_title: String,
+
+    // Bridge & Rules form
+    pub mobile_cmd: String,
+    pub rule_name: String,
+    pub rule_trigger: String,
+    pub rule_pattern: String,
+    pub rule_action: String,
+
+    // Discord studio form
+    pub discord_guild_id: String,
+    pub discord_channel_id: String,
+    pub discord_draft: String,
+    pub discord_forum_title: String,
+    pub discord_mod_user_id: String,
+    pub discord_messages: Vec<Value>,
+
+    // Telegram & Slack forms
+    pub tg_chat_id: String,
+    pub tg_text: String,
+    pub slack_channel_id: String,
+    pub slack_text: String,
+}
+
+impl AppState {
+    pub fn new(engine: Arc<CommsEngine>, runtime: Arc<tokio::runtime::Runtime>) -> Self {
+        let (tx, rx) = mpsc::channel();
+        let guild_default = engine.config.discord_guild_id.clone().unwrap_or_default();
+        let ch_default = engine
+            .config
+            .discord_notify_channel_id
+            .clone()
+            .unwrap_or_default();
+        let mut s = Self {
+            engine,
+            runtime,
+            tx,
+            rx,
+            page: Page::Today,
+            skin: SkinKind::SlateDark,
+            palette_open: false,
+            palette_query: String::new(),
+            status_line: "Ready (in-process L1 engine, zero localhost ports)".to_string(),
+            last_json: String::new(),
+            adapters: Vec::new(),
+            inbound: Vec::new(),
+            outbox: Vec::new(),
+            allowlist: Vec::new(),
+            routes: Vec::new(),
+            notify_history: Vec::new(),
+            approvals: Vec::new(),
+            rules: Vec::new(),
+            inbox_filter_adapter: None,
+            inbox_search: String::new(),
+            quick_reply_adapter: AdapterKind::Discord,
+            quick_reply_target: ch_default.clone(),
+            quick_reply_text: String::new(),
+            allow_adapter: AdapterKind::Discord,
+            allow_target: String::new(),
+            allow_label: String::new(),
+            notify_title: String::new(),
+            notify_body: String::new(),
+            notify_severity: "info".to_string(),
+            notify_topic: "general".to_string(),
+            notify_repo: String::new(),
+            notify_dedupe: String::new(),
+            notify_channel: ch_default.clone(),
+            route_key: "topic:general".to_string(),
+            route_channel: ch_default.clone(),
+            route_label: String::new(),
+            approval_title: String::new(),
+            approval_action: String::new(),
+            distill_channel: ch_default.clone(),
+            distill_title: String::new(),
+            mobile_cmd: "!status".to_string(),
+            rule_name: String::new(),
+            rule_trigger: "reaction".to_string(),
+            rule_pattern: "brain".to_string(),
+            rule_action: "memops_distill".to_string(),
+            discord_guild_id: guild_default,
+            discord_channel_id: ch_default,
+            discord_draft: String::new(),
+            discord_forum_title: String::new(),
+            discord_mod_user_id: String::new(),
+            discord_messages: Vec::new(),
+            tg_chat_id: String::new(),
+            tg_text: String::new(),
+            slack_channel_id: String::new(),
+            slack_text: String::new(),
+        };
+        s.refresh_local();
+        s
+    }
+
+    pub fn refresh_local(&mut self) {
+        self.adapters = commscraft_core::adapters::list_adapter_health(&self.engine.config);
+        self.inbound = self
+            .engine
+            .store
+            .list_inbound(self.inbox_filter_adapter, None, 100)
+            .unwrap_or_default();
+        self.outbox = self.engine.store.list_outbox(None, 100).unwrap_or_default();
+        self.allowlist = self.engine.store.list_allowlist(None).unwrap_or_default();
+        self.routes = self.engine.store.list_notify_routes().unwrap_or_default();
+        self.notify_history = self
+            .engine
+            .store
+            .list_notify_history(50)
+            .unwrap_or_default();
+        self.approvals = self.engine.store.list_approvals(None).unwrap_or_default();
+        self.rules = self.engine.store.list_rules().unwrap_or_default();
+    }
+
+    pub fn spawn_ops(&mut self, tag: impl Into<String>, op: impl Into<String>, params: Value) {
+        let engine = Arc::clone(&self.engine);
+        let tx = self.tx.clone();
+        let tag_s = tag.into();
+        let op_s = op.into();
+        self.status_line = format!("Running {tag_s}...");
+        self.runtime.spawn(async move {
+            let payload = engine.dispatch_ops(&op_s, &params).await;
+            let _ = tx.send(AsyncReply {
+                tag: tag_s,
+                payload,
+            });
+        });
+    }
+
+    pub fn spawn_discord(&mut self, tag: impl Into<String>, op: impl Into<String>, params: Value) {
+        let engine = Arc::clone(&self.engine);
+        let tx = self.tx.clone();
+        let tag_s = tag.into();
+        let op_s = op.into();
+        self.status_line = format!("Running discord:{tag_s}...");
+        self.runtime.spawn(async move {
+            let payload = engine.dispatch_discord(&op_s, &params).await;
+            let _ = tx.send(AsyncReply {
+                tag: tag_s,
+                payload,
+            });
+        });
+    }
+
+    pub fn trigger_digest(&mut self, dry_run: bool) {
+        let ch = self.notify_channel.clone();
+        self.spawn_ops(
+            "devcraft_digest",
+            "devcraft_digest",
+            json!({ "channel_id": ch, "dry_run": dry_run }),
+        );
+    }
+
+    pub fn poll_replies(&mut self) {
+        let mut needs_refresh = false;
+        while let Ok(reply) = self.rx.try_recv() {
+            let ok = reply
+                .payload
+                .get("success")
+                .and_then(Value::as_bool)
+                .unwrap_or(false);
+            if reply.tag == "discord_messages" && ok {
+                if let Some(arr) = reply.payload.get("messages").and_then(Value::as_array) {
+                    self.discord_messages = arr.clone();
+                }
+            }
+            self.status_line = if ok {
+                format!("[OK] {}", reply.tag)
+            } else {
+                let err = reply
+                    .payload
+                    .get("error")
+                    .and_then(Value::as_str)
+                    .unwrap_or("operation failed");
+                format!("[ERR] {}: {err}", reply.tag)
+            };
+            self.last_json = serde_json::to_string_pretty(&reply.payload).unwrap_or_default();
+            needs_refresh = true;
+        }
+        if needs_refresh {
+            self.refresh_local();
+        }
+    }
+}

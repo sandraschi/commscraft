@@ -1,0 +1,113 @@
+use commscraft_core::AdapterKind;
+use serde_json::json;
+
+use crate::skins::{card_frame, Palette};
+use crate::state::AppState;
+
+pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
+    ui.heading("Outbox & Allowlist");
+    ui.label("Durable delivery ledger (pending/sent/failed + platform reason) and per-adapter target allowlist.");
+    ui.add_space(8.0);
+
+    card_frame(ui, pal, Some(pal.accent), |ui| {
+        ui.label(egui::RichText::new("Add / Update Allowlist Rule").strong());
+        ui.horizontal(|ui| {
+            for kind in [
+                AdapterKind::Discord,
+                AdapterKind::Telegram,
+                AdapterKind::Slack,
+            ] {
+                ui.selectable_value(&mut state.allow_adapter, kind, kind.as_str());
+            }
+        });
+        ui.horizontal(|ui| {
+            let t_lbl = ui.label("Target ID:");
+            ui.add(
+                egui::TextEdit::singleline(&mut state.allow_target)
+                    .hint_text("channel_id, chat_id, or *"),
+            )
+            .labelled_by(t_lbl.id);
+            let l_lbl = ui.label("Label:");
+            ui.add(
+                egui::TextEdit::singleline(&mut state.allow_label)
+                    .hint_text("e.g. #fleet-ops"),
+            )
+            .labelled_by(l_lbl.id);
+            if ui.button("Save Rule").clicked() {
+                let adapter = state.allow_adapter.as_str().to_string();
+                let target = state.allow_target.clone();
+                let label = state.allow_label.clone();
+                state.spawn_ops(
+                    "allowlist_set",
+                    "allowlist_set",
+                    json!({ "adapter": adapter, "target_id": target, "label": label, "enabled": true }),
+                );
+            }
+        });
+
+        ui.separator();
+        if state.allowlist.is_empty() {
+            ui.label("Allowlist is empty (all configured adapter targets currently permitted).");
+        } else {
+            for rule in state.allowlist.clone() {
+                ui.horizontal(|ui| {
+                    ui.label(format!(
+                        "[{}] {} ({}) - {}",
+                        rule.adapter.as_str(),
+                        rule.target_id,
+                        rule.label,
+                        if rule.enabled { "enabled" } else { "disabled" }
+                    ));
+                    if ui.button("Remove").clicked() {
+                        state.spawn_ops(
+                            "allowlist_remove",
+                            "allowlist_remove",
+                            json!({
+                                "adapter": rule.adapter.as_str(),
+                                "target_id": rule.target_id,
+                            }),
+                        );
+                    }
+                });
+            }
+        }
+    });
+
+    ui.add_space(8.0);
+    ui.label(egui::RichText::new("Outbox Delivery Ledger").strong());
+    egui::ScrollArea::vertical()
+        .id_salt("outbox_scroll")
+        .show(ui, |ui| {
+            if state.outbox.is_empty() {
+                ui.label("No outbox entries yet.");
+                return;
+            }
+            for entry in &state.outbox {
+                let stripe = match entry.status.as_str() {
+                    "sent" => pal.ok,
+                    "failed" => pal.err,
+                    _ => pal.warn,
+                };
+                card_frame(ui, pal, Some(stripe), |ui| {
+                    ui.horizontal(|ui| {
+                        ui.label(
+                            egui::RichText::new(format!(
+                                "#{} [{}] {}",
+                                entry.id,
+                                entry.adapter.as_str(),
+                                entry.status.to_uppercase()
+                            ))
+                            .strong(),
+                        );
+                        ui.label(format!("-> {}", entry.target_id));
+                        ui.label(egui::RichText::new(&entry.created_at).color(pal.muted));
+                    });
+                    ui.label(&entry.text);
+                    if let Some(err) = &entry.error {
+                        ui.label(egui::RichText::new(format!("Error: {err}")).color(pal.err));
+                    }
+                });
+                ui.add_space(4.0);
+            }
+        });
+}
