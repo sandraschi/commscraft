@@ -1,0 +1,23 @@
+[package]
+name = "commscraft-app"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "L3 native egui/eframe desktop cockpit for commscraft"
+
+[[bin]]
+name = "commscraft"
+path = "src/main.rs"
+
+[dependencies]
+commscraft-core = { path = "../commscraft-core" }
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+chrono.workspace = true
+eframe.workspace = true
+egui.workspace = true
+
+[lints]
+workspace = true
