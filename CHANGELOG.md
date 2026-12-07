@@ -2,6 +2,15 @@
 
 All notable changes to `commscraft` are documented in this file.
 
+## [0.2.0] - 2026-12-07
+
+### Added
+- Native Rust Tier-1 adapters: Matrix Client-Server API v3 (`adapters/matrix.rs`), Bluesky AT Protocol XRPC (`adapters/bluesky.rs`), and Mastodon REST API v1 (`adapters/mastodon.rs`), wired into unified `send` and `fetch_recent`.
+- Discord Gateway WS heartbeat timer, sequence tracking, `RECONNECT` (op=7) / `INVALID_SESSION` (op=9) handling, bounded exponential backoff (`run_gateway_with_reconnect`), and event bridge (`watcher.rs`: `MESSAGE_CREATE` -> sanitized SQLite inbound + mobile `!` commands, `MESSAGE_REACTION_ADD` -> reaction workflows).
+- DevCraft repo-channel auto-mapper (`sync_repo_channel_routes` / `devcraft_sync_routes`) matching local repo directories to Discord guild channels.
+- L3 desktop cockpit **Matrix & Social** page (`pages/social.rs`, 9 pages total) and **Sync Repo Routes** action on the Fleet page.
+- 12 new mocked-HTTP and watcher integration tests (`67 passed, 0 failed` total).
+
 ## [0.1.0] - 2026-12-07
 
 ### Added

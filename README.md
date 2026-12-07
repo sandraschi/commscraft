@@ -20,17 +20,18 @@ Pure-Rust ArtCraft unified communications cockpit and MCP server covering **all 
 |------|--------|-------|
 | WAL SQLite Store (inbox TTL, outbox, allowlist, routes, dedupe threads, approvals, rules, telemetry) | Implemented | Bundled `rusqlite` `0.43` in WAL mode |
 | Universal Fleet Notify Bus (`repo:*` / `topic:*` / `default`, severity embeds, rate limiter, `dedupe_key` threads) | Implemented | Dry-run + live dispatch |
-| DevCraft Bridge (`devcraft-mcp tool ...`, morning digest, CI dedupe router, `!todo`/`!claim`/`!release`/`!status`/`!ci`, remote approvals) | Implemented | Invokes local `devcraft-mcp.exe` |
+| DevCraft Bridge (`devcraft-mcp tool ...`, morning digest, repo-channel auto-mapper, CI dedupe router, `!todo`/`!claim`/`!release`/`!status`/`!ci`, remote approvals) | Implemented | Invokes local `devcraft-mcp.exe` |
 | Memops Distiller & Reaction Engine (Ollama -> `http://localhost:10705`, emoji workflows) | Implemented | Clean raw-transcript fallback when Ollama is offline |
 | Discord Adapter (REST: guilds, channels, tree, messages, edit/delete, pins, reactions, threads, forums, roles, permission overwrites, bans, timeouts, invites, webhooks, audit log) | Implemented | Direct REST v10 |
-| Discord Gateway WS (`HELLO`, `HEARTBEAT`, `IDENTIFY`, `MESSAGE_CREATE`, `MESSAGE_REACTION_ADD`) | Partial | Frame parser and session loop implemented; background auto-reconnect daemon planned |
+| Discord Gateway WS (`HELLO`, `HEARTBEAT`, `IDENTIFY`, `RECONNECT`, `INVALID_SESSION`, `MESSAGE_CREATE`, `MESSAGE_REACTION_ADD`, exponential backoff + watcher bridge) | Implemented | Direct `tokio-tungstenite` WS |
 | Telegram Adapter (Bot API: `getMe`, `getUpdates`, `sendMessage`, reply, `setMessageReaction`) | Implemented | Direct Bot API |
 | Slack Adapter (Web API: `auth.test`, `conversations.list`, `conversations.history`, `chat.postMessage`, `reactions.add` + incoming webhook) | Implemented | Socket Mode bridge planned |
-| Matrix Adapter | Planned | Explicit `not_implemented` stub |
-| Bluesky / Mastodon Adapters | Planned | Explicit `not_implemented` stubs |
+| Matrix Adapter (Client-Server API v3: `whoami`, `joined_rooms`, `room_messages`, `send_message`, `send_reaction`) | Implemented | Direct REST v3 |
+| Bluesky Adapter (AT Protocol XRPC: `createSession`, `createRecord`, `getAuthorFeed`, `listNotifications`) | Implemented | Direct ATProto XRPC |
+| Mastodon Adapter (REST v1: `verify_credentials`, `post_status`, `home_timeline`, `notifications`, `favourite`) | Implemented | Direct REST v1 |
 | Tier-2 Bridge Slots (Teams, WhatsApp, Signal) | Planned | Explicit `not_implemented` stubs |
 | L2 MCP `2024-11-05` stdio server + `--json` CLI | Implemented | `commscraft_ops` + `commscraft_discord` |
-| L3 `egui`/`eframe` Desktop Cockpit (8 pages, skins, `Ctrl+K`, `Ctrl+Wheel`, `--smoke`) | Implemented | Zero localhost HTTP ports |
+| L3 `egui`/`eframe` Desktop Cockpit (9 pages, skins, `Ctrl+K`, `Ctrl+Wheel`, `--smoke`) | Implemented | Zero localhost HTTP ports |
 
 ## Quick Start
 
@@ -55,10 +56,11 @@ just smoke
 just run
 ```
 
-## Verification (v0.1.0)
+## Verification (v0.2.0)
 
-- `cargo test --workspace`: **55 passed, 0 failed, 0 ignored** (T2 floor >= 50 met)
+- `cargo test --workspace`: **67 passed, 0 failed, 0 ignored** (T2 floor >= 50 exceeded)
 - `cargo clippy --workspace --all-targets --all-features -- -D warnings`: clean
 - `cargo fmt --all --check`: clean
 - Stdio MCP probe (`initialize` -> `tools/list` -> `tools/call`): verified pure JSON-RPC on stdout
-- `commscraft --smoke`: `ok=true version=0.1.0 pages=8`
+- Live DevCraft bridge probe (`commscraft-mcp tool commscraft_ops --operation devcraft_status --json`): verified against local `devcraft-mcp.exe`
+- `commscraft --smoke`: `ok=true version=0.2.0 pages=9`

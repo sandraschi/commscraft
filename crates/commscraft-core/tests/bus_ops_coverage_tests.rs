@@ -256,7 +256,7 @@ async fn ops_send_to_planned_adapter_records_failed_outbox() -> TestResult {
     let res = engine
         .dispatch_ops(
             "send",
-            &json!({"adapter": "matrix", "target_id": "!room:example", "text": "hello"}),
+            &json!({"adapter": "signal", "target_id": "+43123456", "text": "hello"}),
         )
         .await;
     assert_eq!(res["success"], json!(false));

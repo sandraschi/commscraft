@@ -33,9 +33,12 @@ fn adapter_kind_honest_tiers_and_status() {
     assert_eq!(AdapterKind::Discord.implementation_status(), "Implemented");
     assert_eq!(AdapterKind::Telegram.implementation_status(), "Implemented");
     assert_eq!(AdapterKind::Slack.implementation_status(), "Implemented");
-    assert_eq!(AdapterKind::Matrix.implementation_status(), "Planned");
-    assert_eq!(AdapterKind::Bluesky.implementation_status(), "Planned");
-    assert_eq!(AdapterKind::Mastodon.implementation_status(), "Planned");
+    assert_eq!(AdapterKind::Matrix.implementation_status(), "Implemented");
+    assert_eq!(AdapterKind::Bluesky.implementation_status(), "Implemented");
+    assert_eq!(AdapterKind::Mastodon.implementation_status(), "Implemented");
+    assert_eq!(AdapterKind::Teams.implementation_status(), "Planned");
+    assert_eq!(AdapterKind::WhatsApp.implementation_status(), "Planned");
+    assert_eq!(AdapterKind::Signal.implementation_status(), "Planned");
     assert_eq!(AdapterKind::Teams.tier(), "tier2-bridge");
     assert_eq!(AdapterKind::WhatsApp.tier(), "tier2-bridge");
     assert_eq!(AdapterKind::Signal.tier(), "tier2-bridge");
