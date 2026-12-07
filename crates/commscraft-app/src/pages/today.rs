@@ -96,6 +96,8 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
     });
 
     ui.add_space(8.0);
+    show_hourly_chart(ui, &state.hourly_telemetry, pal);
+    ui.add_space(8.0);
 
     let q = state.inbox_search.trim().to_ascii_lowercase();
     egui::ScrollArea::vertical()
@@ -127,4 +129,56 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
                 ui.add_space(4.0);
             }
         });
+}
+
+/// Zero-dependency GPU canvas bar chart for hourly inbound message telemetry.
+fn show_hourly_chart(ui: &mut egui::Ui, buckets: &[(String, i64)], pal: Palette) {
+    card_frame(ui, pal, Some(pal.accent), |ui| {
+        ui.label(egui::RichText::new("Hourly Message Activity (SQLite Telemetry)").strong());
+        let desired = egui::vec2(ui.available_width().max(240.0), 86.0);
+        let (rect, resp) = ui.allocate_exact_size(desired, egui::Sense::hover());
+        let painter = ui.painter_at(rect);
+        let grid_stroke = egui::Stroke::new(1.0, pal.border);
+        for frac in [0.0_f32, 0.5, 1.0] {
+            let y = egui::lerp(rect.top() + 8.0..=rect.bottom() - 10.0, frac);
+            painter.line_segment(
+                [egui::pos2(rect.left(), y), egui::pos2(rect.right(), y)],
+                grid_stroke,
+            );
+        }
+        if buckets.is_empty() {
+            painter.text(
+                rect.center(),
+                egui::Align2::CENTER_CENTER,
+                "No hourly inbound activity recorded yet.",
+                egui::FontId::proportional(13.5),
+                pal.muted,
+            );
+            return;
+        }
+        let max_val = buckets.iter().map(|(_, v)| *v).max().unwrap_or(1).max(1) as f32;
+        let plot = rect.shrink2(egui::vec2(8.0, 10.0));
+        let count = buckets.len().max(1) as f32;
+        let slot_w = plot.width() / count;
+        let bar_w = (slot_w * 0.65).clamp(4.0, 28.0);
+        let mut hover_tip: Option<String> = None;
+        for (idx, (label, val)) in buckets.iter().enumerate() {
+            let frac = (*val as f32 / max_val).clamp(0.05, 1.0);
+            let h = plot.height() * frac;
+            let x0 = plot.left() + (idx as f32) * slot_w + (slot_w - bar_w) * 0.5;
+            let bar = egui::Rect::from_min_max(
+                egui::pos2(x0, plot.bottom() - h),
+                egui::pos2(x0 + bar_w, plot.bottom()),
+            );
+            painter.rect_filled(bar, egui::CornerRadius::same(3), pal.accent);
+            if let Some(pos) = resp.hover_pos() {
+                if bar.expand(4.0).contains(pos) {
+                    hover_tip = Some(format!("{label}: {val} msgs"));
+                }
+            }
+        }
+        if let Some(tip) = hover_tip {
+            resp.on_hover_text(tip);
+        }
+    });
 }

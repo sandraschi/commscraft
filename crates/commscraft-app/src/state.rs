@@ -8,6 +8,15 @@ use commscraft_core::CommsEngine;
 use serde_json::{json, Value};
 
 use crate::skins::SkinKind;
+use crate::ui_prefs::UiPrefs;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum HelpDialog {
+    Shortcuts,
+    SkillDocs,
+    Licenses,
+    About,
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Page {
@@ -63,6 +72,8 @@ pub struct AppState {
 
     pub page: Page,
     pub skin: SkinKind,
+    pub prefs: UiPrefs,
+    pub help_dialog: Option<HelpDialog>,
     pub palette_open: bool,
     pub palette_query: String,
     pub status_line: String,
@@ -77,6 +88,7 @@ pub struct AppState {
     pub notify_history: Vec<NotifyHistoryEntry>,
     pub approvals: Vec<ApprovalRecord>,
     pub rules: Vec<AutomationRule>,
+    pub hourly_telemetry: Vec<(String, i64)>,
 
     // Today / Inbox form
     pub inbox_filter_adapter: Option<AdapterKind>,
@@ -142,6 +154,8 @@ pub struct AppState {
 impl AppState {
     pub fn new(engine: Arc<CommsEngine>, runtime: Arc<tokio::runtime::Runtime>) -> Self {
         let (tx, rx) = mpsc::channel();
+        let prefs = UiPrefs::load();
+        let skin = prefs.skin_kind();
         let guild_default = engine.config.discord_guild_id.clone().unwrap_or_default();
         let ch_default = engine
             .config
@@ -154,7 +168,9 @@ impl AppState {
             tx,
             rx,
             page: Page::Today,
-            skin: SkinKind::SlateDark,
+            skin,
+            prefs,
+            help_dialog: None,
             palette_open: false,
             palette_query: String::new(),
             status_line: "Ready (in-process L1 engine, zero localhost ports)".to_string(),
@@ -167,6 +183,7 @@ impl AppState {
             notify_history: Vec::new(),
             approvals: Vec::new(),
             rules: Vec::new(),
+            hourly_telemetry: Vec::new(),
             inbox_filter_adapter: None,
             inbox_search: String::new(),
             quick_reply_adapter: AdapterKind::Discord,
@@ -235,6 +252,18 @@ impl AppState {
             .unwrap_or_default();
         self.approvals = self.engine.store.list_approvals(None).unwrap_or_default();
         self.rules = self.engine.store.list_rules().unwrap_or_default();
+        self.hourly_telemetry = self
+            .engine
+            .store
+            .load_telemetry()
+            .map(|t| t.hourly.into_iter().collect())
+            .unwrap_or_default();
+    }
+
+    pub fn save_prefs(&mut self, zoom: f32) {
+        self.prefs.set_skin_kind(self.skin);
+        self.prefs.zoom_factor = zoom.clamp(0.6, 2.5);
+        self.prefs.save();
     }
 
     pub fn spawn_ops(&mut self, tag: impl Into<String>, op: impl Into<String>, params: Value) {

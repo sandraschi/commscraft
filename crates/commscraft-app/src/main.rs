@@ -6,10 +6,12 @@
     clippy::todo
 )]
 
+mod menu;
 mod pages;
 mod palette;
 mod skins;
 mod state;
+mod ui_prefs;
 
 use std::process::ExitCode;
 use std::sync::Arc;
@@ -39,6 +41,7 @@ impl eframe::App for CommsCraftApp {
         let ctx = ui.ctx().clone();
         if !self.initialized {
             apply_skin(&ctx, self.state.skin);
+            ctx.set_zoom_factor(self.state.prefs.zoom_factor);
             self.initialized = true;
         }
         handle_zoom(&ctx);
@@ -55,6 +58,8 @@ impl eframe::App for CommsCraftApp {
         let pal = palette_for(self.state.skin);
 
         egui::Panel::top("commscraft_topbar").show(ui, |ui| {
+            menu::show_menu_bar(ui, &mut self.state);
+            ui.separator();
             ui.horizontal(|ui| {
                 ui.label(egui::RichText::new(format!("commscraft v{APP_VERSION}")).strong());
                 ui.separator();
@@ -65,7 +70,9 @@ impl eframe::App for CommsCraftApp {
                     self.state.refresh_local();
                 }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    theme_toggle_button(ui, &mut self.state.skin);
+                    if theme_toggle_button(ui, &mut self.state.skin) {
+                        self.state.save_prefs(ctx.zoom_factor());
+                    }
                     let zoom_pct = (ctx.zoom_factor() * 100.0).round() as i32;
                     if ui
                         .button(format!("{zoom_pct}%"))
@@ -73,6 +80,7 @@ impl eframe::App for CommsCraftApp {
                         .clicked()
                     {
                         ctx.set_zoom_factor(1.0);
+                        self.state.save_prefs(1.0);
                     }
                 });
             });
@@ -139,6 +147,7 @@ impl eframe::App for CommsCraftApp {
             }
 
             palette::show_command_palette(ui, &mut self.state, pal);
+            menu::show_help_dialog(ui, &mut self.state);
         });
     }
 }
@@ -212,9 +221,11 @@ mod tests {
     fn glyph_allowlist_no_tofu_chars_in_ui_sources() {
         let files = [
             ("main.rs", include_str!("main.rs")),
+            ("menu.rs", include_str!("menu.rs")),
             ("skins.rs", include_str!("skins.rs")),
             ("palette.rs", include_str!("palette.rs")),
             ("state.rs", include_str!("state.rs")),
+            ("ui_prefs.rs", include_str!("ui_prefs.rs")),
             ("pages/today.rs", include_str!("pages/today.rs")),
             ("pages/outbox.rs", include_str!("pages/outbox.rs")),
             ("pages/fleet.rs", include_str!("pages/fleet.rs")),
@@ -270,5 +281,72 @@ mod tests {
                 skin
             );
         }
+    }
+
+    #[test]
+    fn headless_render_all_nine_pages_dark_and_light() {
+        let Ok(rt) = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+        else {
+            return;
+        };
+        let Ok(engine) =
+            CommsEngine::open_in_memory(CommsConfig::for_test(PathBuf::from(":memory:")))
+        else {
+            return;
+        };
+        let _ = engine.store.store_inbound(
+            commscraft_core::AdapterKind::Discord,
+            "100",
+            "u1",
+            "sandra",
+            "hello telemetry",
+            7,
+        );
+        let mut state = AppState::new(Arc::new(engine), Arc::new(rt));
+        let ctx = egui::Context::default();
+
+        for skin in [skins::SkinKind::SlateDark, skins::SkinKind::CrispLight] {
+            state.skin = skin;
+            apply_skin(&ctx, skin);
+            let pal = palette_for(skin);
+            for page in Page::ALL {
+                state.page = page;
+                let input = egui::RawInput {
+                    screen_rect: Some(egui::Rect::from_min_size(
+                        egui::Pos2::ZERO,
+                        egui::vec2(1280.0, 820.0),
+                    )),
+                    ..Default::default()
+                };
+                let mut full_output = ctx.run_ui(input, |ui| {
+                    egui::Panel::top("t").show(ui, |ui| menu::show_menu_bar(ui, &mut state));
+                    egui::CentralPanel::default().show(ui, |ui| match state.page {
+                        Page::Today => pages::today::show(ui, &mut state, pal),
+                        Page::Outbox => pages::outbox::show(ui, &mut state, pal),
+                        Page::Fleet => pages::fleet::show(ui, &mut state, pal),
+                        Page::Bridge => pages::bridge::show(ui, &mut state, pal),
+                        Page::Discord => pages::discord::show(ui, &mut state, pal),
+                        Page::Telegram => pages::channels::show_telegram(ui, &mut state, pal),
+                        Page::Slack => pages::channels::show_slack(ui, &mut state, pal),
+                        Page::Social => pages::social::show(ui, &mut state, pal),
+                        Page::Settings => pages::settings::show(ui, &mut state, pal),
+                    });
+                });
+                assert!(!full_output.shapes.is_empty());
+                full_output.textures_delta.clear();
+            }
+        }
+    }
+
+    #[test]
+    fn ui_prefs_skin_mapping_and_defaults() {
+        let mut prefs = ui_prefs::UiPrefs::default();
+        assert_eq!(prefs.skin_kind(), skins::SkinKind::SlateDark);
+        prefs.set_skin_kind(skins::SkinKind::CrispLight);
+        assert_eq!(prefs.skin_kind(), skins::SkinKind::CrispLight);
+        prefs.set_skin_kind(skins::SkinKind::MidnightIndigo);
+        assert_eq!(prefs.skin_kind(), skins::SkinKind::MidnightIndigo);
     }
 }
