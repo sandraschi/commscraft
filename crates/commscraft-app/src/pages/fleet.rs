@@ -23,6 +23,13 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
                     if ui.button("Send Morning Digest").clicked() {
                         state.trigger_digest(false);
                     }
+                    if ui.button("Sync Repo Routes").clicked() {
+                        state.spawn_ops(
+                            "devcraft_sync_routes",
+                            "devcraft_sync_routes",
+                            json!({ "guild_id": state.discord_guild_id }),
+                        );
+                    }
                 });
                 ui.separator();
                 ui.horizontal(|ui| {

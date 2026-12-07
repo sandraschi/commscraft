@@ -18,11 +18,12 @@ pub enum Page {
     Discord,
     Telegram,
     Slack,
+    Social,
     Settings,
 }
 
 impl Page {
-    pub const ALL: [Self; 8] = [
+    pub const ALL: [Self; 9] = [
         Self::Today,
         Self::Outbox,
         Self::Fleet,
@@ -30,6 +31,7 @@ impl Page {
         Self::Discord,
         Self::Telegram,
         Self::Slack,
+        Self::Social,
         Self::Settings,
     ];
 
@@ -42,6 +44,7 @@ impl Page {
             Self::Discord => "Discord",
             Self::Telegram => "Telegram",
             Self::Slack => "Slack",
+            Self::Social => "Matrix & Social",
             Self::Settings => "Adapters & Settings",
         }
     }
@@ -123,6 +126,14 @@ pub struct AppState {
     pub tg_text: String,
     pub slack_channel_id: String,
     pub slack_text: String,
+
+    // Matrix & Social forms
+    pub matrix_room_id: String,
+    pub matrix_text: String,
+    pub bsky_actor: String,
+    pub bsky_text: String,
+    pub masto_visibility: String,
+    pub masto_text: String,
 }
 
 impl AppState {
@@ -190,6 +201,12 @@ impl AppState {
             tg_text: String::new(),
             slack_channel_id: String::new(),
             slack_text: String::new(),
+            matrix_room_id: String::new(),
+            matrix_text: String::new(),
+            bsky_actor: "me".to_string(),
+            bsky_text: String::new(),
+            masto_visibility: "public".to_string(),
+            masto_text: String::new(),
         };
         s.refresh_local();
         s

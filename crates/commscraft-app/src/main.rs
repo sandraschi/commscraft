@@ -122,6 +122,7 @@ impl eframe::App for CommsCraftApp {
                 Page::Discord => pages::discord::show(ui, &mut self.state, pal),
                 Page::Telegram => pages::channels::show_telegram(ui, &mut self.state, pal),
                 Page::Slack => pages::channels::show_slack(ui, &mut self.state, pal),
+                Page::Social => pages::social::show(ui, &mut self.state, pal),
                 Page::Settings => pages::settings::show(ui, &mut self.state, pal),
             }
 
@@ -220,6 +221,7 @@ mod tests {
             ("pages/bridge.rs", include_str!("pages/bridge.rs")),
             ("pages/discord.rs", include_str!("pages/discord.rs")),
             ("pages/channels.rs", include_str!("pages/channels.rs")),
+            ("pages/social.rs", include_str!("pages/social.rs")),
             ("pages/settings.rs", include_str!("pages/settings.rs")),
         ];
         for (name, src) in files {

@@ -87,6 +87,16 @@ impl CommsEngine {
                 "success": true,
                 "adapters": adapters::list_adapter_health(&self.config),
             })),
+            "fetch_recent" => {
+                let adapter: AdapterKind = req_str(p, "adapter")?.parse()?;
+                let channel_id = opt_str(p, "channel_id").unwrap_or_default();
+                let limit = opt_usize(p, "limit", 25);
+                let msgs =
+                    adapters::fetch_recent(&self.config, adapter, &channel_id, limit).await?;
+                Ok(
+                    json!({ "success": true, "adapter": adapter, "count": msgs.len(), "messages": msgs }),
+                )
+            }
             "send" => {
                 let adapter: AdapterKind = req_str(p, "adapter")?.parse()?;
                 let target_id = req_str(p, "target_id")?;
@@ -239,6 +249,14 @@ impl CommsEngine {
                 let raw = req_str(p, "command")?;
                 let res = devcraft::execute_mobile_command(&self.config, &raw).await?;
                 Ok(json!({ "success": true, "result": res }))
+            }
+            "devcraft_sync_routes" => {
+                let guild_id = req_guild(p, &self.config)?;
+                let root = opt_str(p, "repos_root")
+                    .map(std::path::PathBuf::from)
+                    .unwrap_or_else(|| std::path::PathBuf::from(r"D:\Dev\repos"));
+                devcraft::sync_repo_channel_routes(&self.store, &self.config, &guild_id, &root)
+                    .await
             }
             "approval_create" => {
                 let title = req_str(p, "title")?;

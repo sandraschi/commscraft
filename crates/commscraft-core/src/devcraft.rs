@@ -294,3 +294,60 @@ pub async fn create_approval_card(
         "approval": record,
     }))
 }
+
+/// Auto-map local fleet repo directories to matching Discord guild channels (`#repo`, `#repo-<name>`).
+pub async fn sync_repo_channel_routes(
+    store: &CommsStore,
+    cfg: &CommsConfig,
+    guild_id: &str,
+    repos_root: &Path,
+) -> CommsResult<Value> {
+    if !repos_root.is_dir() {
+        return Err(CommsError::InvalidInput(format!(
+            "repos_root '{}' is not a directory",
+            repos_root.display()
+        )));
+    }
+    let mut repo_names = std::collections::BTreeSet::new();
+    for entry in std::fs::read_dir(repos_root)? {
+        let entry = entry?;
+        if entry.path().is_dir() {
+            if let Some(name) = entry.file_name().to_str() {
+                let lower = name.trim().to_ascii_lowercase();
+                if !lower.is_empty() && !lower.starts_with('.') && !lower.starts_with('_') {
+                    repo_names.insert(lower);
+                }
+            }
+        }
+    }
+
+    let client = crate::adapters::discord::DiscordClient::from_config(cfg)?;
+    let channels = client.list_channels(guild_id).await?;
+    let mut matched = Vec::new();
+
+    for ch in channels {
+        if ch.kind != "text" && ch.kind != "announcement" && ch.kind != "forum" {
+            continue;
+        }
+        let cname = ch.name.trim().to_ascii_lowercase();
+        let candidate = cname.strip_prefix("repo-").unwrap_or(&cname);
+        if repo_names.contains(candidate) {
+            let key = format!("repo:{candidate}");
+            let route = store.upsert_notify_route(
+                &key,
+                AdapterKind::Discord,
+                &ch.id,
+                &format!("#{cname}"),
+            )?;
+            matched.push(route);
+        }
+    }
+
+    Ok(json!({
+        "success": true,
+        "guild_id": guild_id,
+        "repos_scanned": repo_names.len(),
+        "matched_count": matched.len(),
+        "routes": matched,
+    }))
+}
