@@ -1,0 +1,64 @@
+# commscraft
+
+Pure-Rust ArtCraft unified communications cockpit and MCP server covering **all real-time and social comms except email** (`email-mcp` / `emailops` remains separate).
+
+- **Zero localhost HTTP sidecar ports.** L3 (`commscraft`) calls L1 (`commscraft-core`) directly in-process; L2 (`commscraft-mcp`) speaks pure JSON-RPC MCP `2024-11-05` over `stdio` (all logs to `stderr`) and exposes `--json` CLI parity.
+- **Zero-panic lint gate:** `clippy::unwrap_used`, `clippy::expect_used`, `clippy::panic`, `clippy::unimplemented`, `clippy::todo` all set to `deny`.
+- **Direct protocols:** `reqwest` (rustls), `tokio`, `tokio-tungstenite`, `rusqlite` `0.43` (WAL mode, bundled SQLite), `serde_json`, `clap`, `eframe`/`egui` `0.37`.
+
+## Architecture (3-Tier Cargo Workspace)
+
+| Tier | Crate | Binary | Responsibility |
+|------|-------|--------|----------------|
+| L1 | `crates/commscraft-core` | lib | Unified domain model, WAL SQLite store (inbound TTL, outbox ledger, allowlist, notify routes, dedupe threads, approvals, rules, telemetry), Universal Fleet Notify Bus, DevCraft bridge, Memops distiller + reaction engine, native Rust adapters. Zero UI/CLI/MCP deps. |
+| L2 | `crates/commscraft-mcp` | `commscraft-mcp` | Pure stdio MCP `2024-11-05` server + `--json` CLI (`commscraft-mcp tool <name> ...`). Exposes two portmanteau tools: `commscraft_ops` and `commscraft_discord`. |
+| L3 | `crates/commscraft-app` | `commscraft` | Native `egui`/`eframe` `0.37` desktop cockpit calling L1 in-process. High-contrast dark/light skins, `Ctrl+Wheel` zoom, `Ctrl+K` command palette, `--smoke` headless mode. |
+
+## Feature Matrix (Honest Status)
+
+| Area | Status | Notes |
+|------|--------|-------|
+| WAL SQLite Store (inbox TTL, outbox, allowlist, routes, dedupe threads, approvals, rules, telemetry) | Implemented | Bundled `rusqlite` `0.43` in WAL mode |
+| Universal Fleet Notify Bus (`repo:*` / `topic:*` / `default`, severity embeds, rate limiter, `dedupe_key` threads) | Implemented | Dry-run + live dispatch |
+| DevCraft Bridge (`devcraft-mcp tool ...`, morning digest, CI dedupe router, `!todo`/`!claim`/`!release`/`!status`/`!ci`, remote approvals) | Implemented | Invokes local `devcraft-mcp.exe` |
+| Memops Distiller & Reaction Engine (Ollama -> `http://localhost:10705`, emoji workflows) | Implemented | Clean raw-transcript fallback when Ollama is offline |
+| Discord Adapter (REST: guilds, channels, tree, messages, edit/delete, pins, reactions, threads, forums, roles, permission overwrites, bans, timeouts, invites, webhooks, audit log) | Implemented | Direct REST v10 |
+| Discord Gateway WS (`HELLO`, `HEARTBEAT`, `IDENTIFY`, `MESSAGE_CREATE`, `MESSAGE_REACTION_ADD`) | Partial | Frame parser and session loop implemented; background auto-reconnect daemon planned |
+| Telegram Adapter (Bot API: `getMe`, `getUpdates`, `sendMessage`, reply, `setMessageReaction`) | Implemented | Direct Bot API |
+| Slack Adapter (Web API: `auth.test`, `conversations.list`, `conversations.history`, `chat.postMessage`, `reactions.add` + incoming webhook) | Implemented | Socket Mode bridge planned |
+| Matrix Adapter | Planned | Explicit `not_implemented` stub |
+| Bluesky / Mastodon Adapters | Planned | Explicit `not_implemented` stubs |
+| Tier-2 Bridge Slots (Teams, WhatsApp, Signal) | Planned | Explicit `not_implemented` stubs |
+| L2 MCP `2024-11-05` stdio server + `--json` CLI | Implemented | `commscraft_ops` + `commscraft_discord` |
+| L3 `egui`/`eframe` Desktop Cockpit (8 pages, skins, `Ctrl+K`, `Ctrl+Wheel`, `--smoke`) | Implemented | Zero localhost HTTP ports |
+
+## Quick Start
+
+Copy `.env.example` to `.env` and fill in tokens for the adapters you use (`commscraft` also reads `DISCORD_BOT_TOKEN` / `TELEGRAM_BOT_TOKEN` / `SLACK_BOT_TOKEN` from process env or sibling legacy `.env` files as read-only fallback).
+
+```powershell
+# Lint & format gates
+just fmt-check
+just check
+
+# Run full workspace test suite (55 tests)
+just test
+
+# Run MCP stdio server
+just mcp
+
+# Run CLI tool directly
+cargo run -p commscraft-mcp -- tool commscraft_ops --operation status --json
+
+# Run desktop cockpit (or headless smoke test)
+just smoke
+just run
+```
+
+## Verification (v0.1.0)
+
+- `cargo test --workspace`: **55 passed, 0 failed, 0 ignored** (T2 floor >= 50 met)
+- `cargo clippy --workspace --all-targets --all-features -- -D warnings`: clean
+- `cargo fmt --all --check`: clean
+- Stdio MCP probe (`initialize` -> `tools/list` -> `tools/call`): verified pure JSON-RPC on stdout
+- `commscraft --smoke`: `ok=true version=0.1.0 pages=8`
