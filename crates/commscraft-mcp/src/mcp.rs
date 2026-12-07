@@ -170,7 +170,8 @@ pub async fn handle_jsonrpc_message(engine: &CommsEngine, msg: &Value) -> Option
             "result": {
                 "protocolVersion": MCP_PROTOCOL_VERSION,
                 "capabilities": {
-                    "tools": { "listChanged": false }
+                    "tools": { "listChanged": false },
+                    "resources": { "subscribe": false, "listChanged": false }
                 },
                 "serverInfo": {
                     "name": "commscraft-mcp",
@@ -183,6 +184,53 @@ pub async fn handle_jsonrpc_message(engine: &CommsEngine, msg: &Value) -> Option
             "id": req_id,
             "result": {}
         })),
+        "resources/list" => {
+            let items: Vec<Value> = commscraft_core::skills::BUNDLED_SKILLS
+                .iter()
+                .map(|s| {
+                    json!({
+                        "uri": s.uri,
+                        "name": s.name,
+                        "description": s.description,
+                        "mimeType": "text/markdown"
+                    })
+                })
+                .collect();
+            Some(json!({
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "result": { "resources": items }
+            }))
+        }
+        "resources/read" => {
+            let uri = msg
+                .get("params")
+                .and_then(|p| p.get("uri"))
+                .and_then(Value::as_str)
+                .unwrap_or("");
+            if let Some(skill) = commscraft_core::skills::get_skill(uri) {
+                Some(json!({
+                    "jsonrpc": "2.0",
+                    "id": req_id,
+                    "result": {
+                        "contents": [{
+                            "uri": skill.uri,
+                            "mimeType": "text/markdown",
+                            "text": skill.body
+                        }]
+                    }
+                }))
+            } else {
+                Some(json!({
+                    "jsonrpc": "2.0",
+                    "id": req_id,
+                    "error": {
+                        "code": -32602,
+                        "message": format!("Unknown resource URI: {uri}")
+                    }
+                }))
+            }
+        }
         "tools/list" => Some(json!({
             "jsonrpc": "2.0",
             "id": req_id,

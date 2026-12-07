@@ -1,0 +1,37 @@
+---
+name: commscraft
+description: Operate commscraft unified non-email communications cockpit (Discord, Telegram, Slack, Matrix, Bluesky, Mastodon, Teams, WhatsApp, Signal), Universal Fleet Notify Bus, DevCraft bridge, remote approvals, and Memops distiller via MCP or CLI.
+---
+
+# commscraft Skill
+
+Use `commscraft` for all real-time and social communications **except email** (`email-mcp` / `emailops` stays separate).
+
+## MCP Tools
+
+1. `commscraft_ops` -- unified operations:
+   - Health & inventory: `status`, `adapters`
+   - Messaging & history: `send`, `fetch_recent`, `inbox_store`, `inbox_list`, `inbox_prune`, `outbox_list`
+   - Safety allowlist: `allowlist_list`, `allowlist_set`, `allowlist_remove`
+   - Universal Fleet Notify Bus: `notify_send`, `notify_route_set`, `notify_route_list`, `notify_history`
+   - DevCraft bridge: `devcraft_status`, `devcraft_digest`, `devcraft_command`, `devcraft_sync_routes`
+   - Remote approvals: `approval_create`, `approval_list`, `approval_resolve`
+   - Memops & reactions: `memops_distill`, `reaction_trigger`, `rules_list`, `rules_upsert`
+
+2. `commscraft_discord` -- deep Discord REST v10 operations:
+   - `me`, `guilds`, `channels`, `tree`, `messages`, `send`, `edit`, `delete`, `pins`, `pin`, `unpin`, `react`, `threads`, `create_thread`, `forum_post`, `roles`, `permission_overwrite`, `ban`, `timeout`, `invites`, `webhooks`, `audit_log`
+
+## CLI Parity
+
+```powershell
+commscraft-mcp status --json
+commscraft-mcp tool commscraft_ops --operation adapters --json
+commscraft-mcp tool commscraft_ops --operation notify_send --args '{"title":"Build OK","topic":"ci","dry_run":true}' --json
+commscraft-mcp skills list
+```
+
+## Safety Rules
+
+- Use `dry_run: true` before live broadcasts or approval cards when testing routes.
+- Never commit `.env` or secret tokens.
+- Respect per-adapter allowlist rules; blocked sends return `code: "not_allowed"`.

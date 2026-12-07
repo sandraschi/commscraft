@@ -39,11 +39,31 @@ struct Cli {
 }
 
 #[derive(Subcommand)]
+enum SkillAction {
+    /// List bundled skills
+    List,
+    /// Print one bundled skill body
+    Show { name: String },
+    /// Export bundled skills to a directory
+    Export {
+        #[arg(long)]
+        to: PathBuf,
+        #[arg(long)]
+        force: bool,
+    },
+}
+
+#[derive(Subcommand)]
 enum Commands {
     /// Run as pure stdio MCP 2024-11-05 server
     Mcp,
     /// Show commscraft status and adapter health
     Status,
+    /// Bundled skills: list, show, or export
+    Skills {
+        #[command(subcommand)]
+        action: SkillAction,
+    },
     /// Invoke a tool directly (`commscraft_ops` or `commscraft_discord`)
     Tool {
         /// Tool name (`commscraft_ops` or `commscraft_discord`)
@@ -107,6 +127,36 @@ fn main() -> ExitCode {
     let output: Value = match cli.command {
         None | Some(Commands::Status) => rt.block_on(engine.dispatch_ops("status", &json!({}))),
         Some(Commands::Mcp) => json!({ "success": true }),
+        Some(Commands::Skills { action }) => match action {
+            SkillAction::List => json!({
+                "success": true,
+                "skills": commscraft_core::skills::BUNDLED_SKILLS
+                    .iter()
+                    .map(|s| json!({ "name": s.name, "uri": s.uri, "description": s.description }))
+                    .collect::<Vec<_>>()
+            }),
+            SkillAction::Show { name } => match commscraft_core::skills::get_skill(&name) {
+                Some(s) => json!({ "success": true, "name": s.name, "uri": s.uri, "body": s.body }),
+                None => json!({
+                    "success": false,
+                    "code": "invalid_input",
+                    "error": format!("unknown skill '{name}'")
+                }),
+            },
+            SkillAction::Export { to, force } => {
+                match commscraft_core::skills::export_skills_to(&to, force) {
+                    Ok(paths) => json!({
+                        "success": true,
+                        "written": paths.iter().map(|p| p.display().to_string()).collect::<Vec<_>>()
+                    }),
+                    Err(err) => json!({
+                        "success": false,
+                        "code": err.code(),
+                        "error": err.to_string()
+                    }),
+                }
+            }
+        },
         Some(Commands::Tool {
             name,
             operation,
@@ -240,5 +290,84 @@ mod tests {
         let res = mcp::call_tool(&engine, "nope", &json!({})).await;
         assert_eq!(res["success"], json!(false));
         assert_eq!(res["code"], json!("unknown_tool"));
+    }
+
+    #[tokio::test]
+    async fn resources_list_and_read_expose_bundled_skill() {
+        let Ok(engine) = test_engine() else {
+            return;
+        };
+        let listed = mcp::handle_jsonrpc_message(
+            &engine,
+            &json!({"jsonrpc": "2.0", "id": 10, "method": "resources/list", "params": {}}),
+        )
+        .await;
+        assert!(listed.is_some());
+        if let Some(resp) = listed {
+            assert_eq!(
+                resp["result"]["resources"][0]["uri"],
+                json!("skill://commscraft")
+            );
+        }
+
+        let read = mcp::handle_jsonrpc_message(
+            &engine,
+            &json!({
+                "jsonrpc": "2.0",
+                "id": 11,
+                "method": "resources/read",
+                "params": { "uri": "skill://commscraft" }
+            }),
+        )
+        .await;
+        assert!(read.is_some());
+        if let Some(resp) = read {
+            let text = resp["result"]["contents"][0]["text"].as_str().unwrap_or("");
+            assert!(text.contains("commscraft_ops"));
+            assert!(text.contains("commscraft_discord"));
+        }
+
+        let missing = mcp::handle_jsonrpc_message(
+            &engine,
+            &json!({
+                "jsonrpc": "2.0",
+                "id": 12,
+                "method": "resources/read",
+                "params": { "uri": "skill://nope" }
+            }),
+        )
+        .await;
+        assert!(missing.is_some());
+        if let Some(resp) = missing {
+            assert!(resp.get("error").is_some());
+        }
+    }
+
+    #[test]
+    fn bundled_skill_matches_exposed_mcp_tools_and_exports() {
+        let tools = mcp::tools_list();
+        let names: Vec<&str> = tools["tools"]
+            .as_array()
+            .map(|arr| arr.iter().filter_map(|t| t["name"].as_str()).collect())
+            .unwrap_or_default();
+        let skill = commscraft_core::skills::get_skill("commscraft");
+        assert!(skill.is_some());
+        if let Some(s) = skill {
+            for name in names {
+                assert!(
+                    s.body.contains(name),
+                    "SKILL.md missing tool reference '{name}'"
+                );
+            }
+        }
+
+        let tmp = std::env::temp_dir().join(format!("commscraft-skills-{}", std::process::id()));
+        let first = commscraft_core::skills::export_skills_to(&tmp, false);
+        assert!(first.is_ok());
+        let second = commscraft_core::skills::export_skills_to(&tmp, false);
+        assert!(second.is_err());
+        let forced = commscraft_core::skills::export_skills_to(&tmp, true);
+        assert!(forced.is_ok());
+        let _ = std::fs::remove_dir_all(&tmp);
     }
 }

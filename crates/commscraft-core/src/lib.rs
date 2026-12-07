@@ -15,6 +15,7 @@ pub mod error;
 pub mod model;
 pub mod notify;
 pub mod sanitize;
+pub mod skills;
 pub mod store;
 pub mod watcher;
 
