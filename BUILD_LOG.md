@@ -2,6 +2,14 @@
 
 Running record of release and NSIS installer builds for `commscraft`.
 
+## 2026-12-07 -- v0.5.0 (UI Trade Dress Release + Current-User NSIS)
+
+- **Pre-build Gates:** `cargo fmt --all --check` clean, `cargo clippy --workspace --all-targets --all-features -- -D warnings` clean, `cargo test --workspace`: **79 passed, 0 failed, 0 ignored**.
+- **Measured Artifacts (gitignored `dist/` + `SHA256SUMS.txt`):**
+  - `commscraft-mcp.exe`: **7.56 MB**
+  - `commscraft.exe`: **21.10 MB**
+  - `commscraft-0.5.0-setup.exe`: **11.63 MB**
+
 ## 2026-12-07 -- v0.4.0 (Local Goliath Release + Current-User NSIS)
 
 - **Toolchain:** `rustc 1.100.1`, `cargo 1.100.1`, `makensis.exe` (`C:\Program Files (x86)\NSIS\makensis.exe`).

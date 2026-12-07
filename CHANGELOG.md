@@ -2,6 +2,17 @@
 
 All notable changes to `commscraft` are documented in this file.
 
+## [0.5.0] - 2026-12-07
+
+### Added
+- **UI Trade Dress & Brand Identity**:
+  - Broadcast Prism brand mark in `assets/commscraft-mark.svg`, GPU-painted `brand::draw_brand_mark`, and pure-Rust 64x64 RGBA native Win32/taskbar window icon (`brand::window_icon_data`).
+  - 4 contrast-audited studio skins (`Obsidian Slate`, `Crisp Paper`, `Midnight Indigo`, `Warm Sand`) with refined spacing, 6px rounding, and rail canvas separation.
+  - Grouped sidebar rail (`WORKSPACE`, `CHANNELS`, `SYSTEM`) with 9 custom GPU-painted vector rail icons (`brand::draw_page_icon`), active-page left accent pill, and live active-adapter footer.
+  - Branded topbar with Broadcast Prism mark, active page breadcrumb, skin label, zoom pill, and vector Sun/Moon toggle.
+  - Today / Inbox 4-card KPI strip (`Configured Adapters`, `Inbox Cached`, `Outbox Sent / Fail`, `Pending Approvals`) and per-adapter signature colored pills (`brand::adapter_pill`).
+- Expanded headless UI test to render all 9 pages across all 4 studio skins (36 full renders) + window icon RGBA test (`79 passed, 0 failed` total).
+
 ## [0.4.0] - 2026-12-07
 
 ### Added
