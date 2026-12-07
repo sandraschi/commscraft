@@ -18,7 +18,9 @@ Pure-Rust ArtCraft unified communications cockpit and MCP server covering **all 
 
 | Area | Status | Notes |
 |------|--------|-------|
-| WAL SQLite Store (inbox TTL, outbox, allowlist, routes, dedupe threads, approvals, rules, telemetry) | Implemented | Bundled `rusqlite` `0.43` in WAL mode |
+| WAL SQLite Store (inbox TTL + FTS5 full-text search, outbox + retry, allowlist, routes, dedupe threads, approvals, rules, scheduled jobs, telemetry) | Implemented | Bundled `rusqlite` `0.43` in WAL mode with FTS5 |
+| Cross-Adapter Broadcast (`broadcast`) & Outbox Retry (`outbox_retry`) | Implemented | Allowlist-enforced multi-adapter fan-out + durable retry |
+| Scheduled Comms Jobs (`schedule_upsert`/`list`/`delete`/`run_due`) & Live Discord Gateway Watcher toggle | Implemented | Persistent SQLite schedule + background WS runner |
 | Universal Fleet Notify Bus (`repo:*` / `topic:*` / `default`, severity embeds, rate limiter, `dedupe_key` threads) | Implemented | Dry-run + live dispatch |
 | DevCraft Bridge (`devcraft-mcp tool ...`, morning digest, repo-channel auto-mapper, CI dedupe router, `!todo`/`!claim`/`!release`/`!status`/`!ci`, remote approvals) | Implemented | Invokes local `devcraft-mcp.exe` |
 | Craft-Biz / SMBCraft Bridge (`biz_status`, `biz_invoices`, `biz_tasks`, `biz_notify_event` -> `topic:biz`, invoice reminder drafts) | Implemented | Invokes local `smbcraft-mcp.exe` (zero sibling path deps) |
@@ -62,13 +64,12 @@ just smoke
 just run
 ```
 
-## Verification (v0.6.0)
+## Verification (v0.7.0)
 
-- `cargo test --workspace`: **87 passed, 0 failed, 0 ignored** (T2 floor >= 50 exceeded; includes 40 headless page renders across all 10 pages x 4 studio skins, LLM/tool-calling/confirm-gate tests, AI workflows, Craft-Biz bridge, 64x64 RGBA icon test, and tofu glyph guard)
+- `cargo test --workspace`: **101 passed, 0 failed, 0 ignored** (T2 floor >= 50 doubled; includes SQLite FTS5 search, outbox retry, cross-adapter broadcast, scheduled jobs, 40 headless page renders across 10 pages x 4 studio skins, LLM/tool-calling/confirm-gate tests, AI workflows, Craft-Biz bridge, 64x64 RGBA icon test, and tofu glyph guard)
 - `cargo clippy --workspace --all-targets --all-features -- -D warnings`: clean
 - `cargo fmt --all --check`: clean
 - Release artifacts (`just release-dry` -> gitignored `dist/` + `SHA256SUMS.txt`):
-  - `commscraft-mcp.exe`: **7.86 MB**
-  - `commscraft.exe`: **21.98 MB**
-  - `commscraft-0.6.0-setup.exe` (current-user NSIS): **11.93 MB**
-- `start.ps1 -Release -NoBuild -Smoke`: verified (`ok=true version=0.6.0 pages=10`)
+  - `commscraft-mcp.exe`: **8.05 MB**
+  - `commscraft.exe`: **22.76 MB**
+  - `commscraft-0.7.0-setup.exe` (current-user NSIS): **12.33 MB**

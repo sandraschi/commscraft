@@ -776,7 +776,7 @@ dependencies = [
 
 [[package]]
 name = "commscraft-app"
-version = "0.6.0"
+version = "0.7.0"
 dependencies = [
  "chrono",
  "commscraft-core",
@@ -789,7 +789,7 @@ dependencies = [
 
 [[package]]
 name = "commscraft-core"
-version = "0.6.0"
+version = "0.7.0"
 dependencies = [
  "chrono",
  "futures-util",
@@ -805,7 +805,7 @@ dependencies = [
 
 [[package]]
 name = "commscraft-mcp"
-version = "0.6.0"
+version = "0.7.0"
 dependencies = [
  "clap",
  "commscraft-core",

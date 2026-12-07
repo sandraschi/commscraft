@@ -2,6 +2,16 @@
 
 All notable changes to `commscraft` are documented in this file.
 
+## [0.7.0] - 2026-12-07
+
+### Added
+- **SQLite FTS5 Full-Text Search (`store/search.rs`, `search` op)**: FTS5 virtual table + triggers on `inbound` plus unified search across `inbound`, `outbox`, and `notify_history` with per-adapter filtering and safe query tokenization.
+- **Outbox Retry Engine (`outbox_retry`) & Cross-Adapter Broadcast (`broadcast`)**: replay failed outbox entries (single or batch, preserving `thread_ts` / `parse_mode`, allowlist-checked) and fan out one message across multiple `(adapter, target_id)` pairs in one call.
+- **Durable Scheduled Comms Jobs (`store/schedule.rs`, `schedule_upsert`/`list`/`delete`/`run_due`)**: SQLite-backed recurring `message` and `notify` jobs with due-job execution and automatic `next_run_at` advancement.
+- **Live Discord Gateway Watcher Control (`pages/bridge.rs`, `state.rs`)**: Start/Stop background Discord Gateway WS runner streaming `MESSAGE_CREATE` + `MESSAGE_REACTION_ADD` directly into WAL SQLite.
+- Modularized extended bus operations into `bus_ext.rs` so every `.rs` source file stays strictly under 600 lines.
+- 14 new integration tests crossing the 100-test milestone (**101 passed, 0 failed**).
+
 ## [0.6.0] - 2026-12-07
 
 ### Added

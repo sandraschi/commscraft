@@ -2,6 +2,14 @@
 
 Running record of release and NSIS installer builds for `commscraft`.
 
+## 2026-12-07 -- v0.7.0 (FTS5 Search, Outbox Retry, Broadcast, Scheduler, Live Watcher + NSIS)
+
+- **Pre-build Gates:** `cargo fmt --all --check` clean, `cargo clippy --workspace --all-targets --all-features -- -D warnings` clean, `cargo test --workspace`: **101 passed, 0 failed, 0 ignored**.
+- **Measured Artifacts (gitignored `dist/` + `SHA256SUMS.txt`):**
+  - `commscraft-mcp.exe`: **8.05 MB**
+  - `commscraft.exe`: **22.76 MB**
+  - `commscraft-0.7.0-setup.exe`: **12.33 MB**
+
 ## 2026-12-07 -- v0.6.0 (Chat Dock, AI Workflows, Craft-Biz Bridge + NSIS)
 
 - **Pre-build Gates:** `cargo fmt --all --check` clean, `cargo clippy --workspace --all-targets --all-features -- -D warnings` clean, `cargo test --workspace`: **87 passed, 0 failed, 0 ignored**.

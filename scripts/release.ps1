@@ -36,7 +36,7 @@ foreach ($exe in $exes) {
     Copy-Item -Force $exe $distDir
 }
 
-$version = "0.6.0"
+$version = "0.7.0"
 $makensis = (Get-Command makensis -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source)
 if (-not $makensis -and (Test-Path "C:\Program Files (x86)\NSIS\makensis.exe")) {
     $makensis = "C:\Program Files (x86)\NSIS\makensis.exe"
