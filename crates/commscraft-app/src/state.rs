@@ -4,6 +4,7 @@ use commscraft_core::model::{
     AdapterHealth, AdapterKind, AllowlistRule, ApprovalRecord, AutomationRule, InboundEntry,
     NotifyHistoryEntry, NotifyRoute, OutboxEntry,
 };
+use commscraft_core::store::ScheduledJob;
 use commscraft_core::CommsEngine;
 use serde_json::{json, Value};
 
@@ -92,7 +93,13 @@ pub struct AppState {
     pub notify_history: Vec<NotifyHistoryEntry>,
     pub approvals: Vec<ApprovalRecord>,
     pub rules: Vec<AutomationRule>,
+    pub scheduled_jobs: Vec<ScheduledJob>,
     pub hourly_telemetry: Vec<(String, i64)>,
+    pub watcher_handle: Option<tokio::task::JoinHandle<()>>,
+    pub sched_name: String,
+    pub sched_target: String,
+    pub sched_payload: String,
+    pub sched_interval: String,
 
     // Today / Inbox form
     pub inbox_filter_adapter: Option<AdapterKind>,
@@ -201,7 +208,13 @@ impl AppState {
             notify_history: Vec::new(),
             approvals: Vec::new(),
             rules: Vec::new(),
+            scheduled_jobs: Vec::new(),
             hourly_telemetry: Vec::new(),
+            watcher_handle: None,
+            sched_name: String::new(),
+            sched_target: ch_default.clone(),
+            sched_payload: String::new(),
+            sched_interval: "60".to_string(),
             inbox_filter_adapter: None,
             inbox_search: String::new(),
             quick_reply_adapter: AdapterKind::Discord,
@@ -278,6 +291,7 @@ impl AppState {
             .unwrap_or_default();
         self.approvals = self.engine.store.list_approvals(None).unwrap_or_default();
         self.rules = self.engine.store.list_rules().unwrap_or_default();
+        self.scheduled_jobs = self.engine.store.list_scheduled_jobs().unwrap_or_default();
         self.hourly_telemetry = self
             .engine
             .store
@@ -290,6 +304,45 @@ impl AppState {
         self.prefs.set_skin_kind(self.skin);
         self.prefs.zoom_factor = zoom.clamp(0.6, 2.5);
         self.prefs.save();
+    }
+
+    pub fn toggle_gateway_watcher(&mut self) {
+        if let Some(handle) = self.watcher_handle.take() {
+            handle.abort();
+            self.status_line = "Discord Gateway watcher stopped.".to_string();
+            return;
+        }
+        let Some(token) = self.engine.config.discord_token.clone() else {
+            self.status_line =
+                "[ERR] DISCORD_BOT_TOKEN not configured for live watcher".to_string();
+            return;
+        };
+        let engine = Arc::clone(&self.engine);
+        let handle = self.runtime.spawn(async move {
+            let (tx, mut rx) = tokio::sync::mpsc::channel(64);
+            let ws_task = tokio::spawn(async move {
+                let _ = commscraft_core::adapters::discord_ws::run_gateway_with_reconnect(
+                    commscraft_core::adapters::discord_ws::DISCORD_GATEWAY_URL,
+                    &token,
+                    commscraft_core::adapters::discord_ws::DEFAULT_GATEWAY_INTENTS,
+                    tx,
+                    5,
+                )
+                .await;
+            });
+            while let Some(ev) = rx.recv().await {
+                let _ = commscraft_core::watcher::process_gateway_event(
+                    &engine.store,
+                    &engine.config,
+                    &ev,
+                    false,
+                )
+                .await;
+            }
+            ws_task.abort();
+        });
+        self.watcher_handle = Some(handle);
+        self.status_line = "Discord Gateway watcher running in background.".to_string();
     }
 
     pub fn spawn_ops(&mut self, tag: impl Into<String>, op: impl Into<String>, params: Value) {

@@ -74,7 +74,23 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
     });
 
     ui.add_space(8.0);
-    ui.label(egui::RichText::new("Outbox Delivery Ledger").strong());
+    ui.horizontal(|ui| {
+        ui.label(egui::RichText::new("Outbox Delivery Ledger").strong());
+        if ui.button("Retry Failed (Dry Run)").clicked() {
+            state.spawn_ops(
+                "outbox_retry_dry",
+                "outbox_retry",
+                json!({ "limit": 10, "dry_run": true }),
+            );
+        }
+        if ui.button("Retry All Failed").clicked() {
+            state.spawn_ops(
+                "outbox_retry",
+                "outbox_retry",
+                json!({ "limit": 10, "dry_run": false }),
+            );
+        }
+    });
     egui::ScrollArea::vertical()
         .id_salt("outbox_scroll")
         .show(ui, |ui| {
@@ -82,7 +98,7 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
                 ui.label("No outbox entries yet.");
                 return;
             }
-            for entry in &state.outbox {
+            for entry in state.outbox.clone() {
                 let stripe = match entry.status.as_str() {
                     "sent" => pal.ok,
                     "failed" => pal.err,
@@ -101,6 +117,13 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
                         );
                         ui.label(format!("-> {}", entry.target_id));
                         ui.label(egui::RichText::new(&entry.created_at).color(pal.muted));
+                        if entry.status == "failed" && ui.small_button("Retry").clicked() {
+                            state.spawn_ops(
+                                "outbox_retry_one",
+                                "outbox_retry",
+                                json!({ "id": entry.id }),
+                            );
+                        }
                     });
                     ui.label(&entry.text);
                     if let Some(err) = &entry.error {

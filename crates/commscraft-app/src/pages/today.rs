@@ -93,6 +93,13 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
                     state.refresh_local();
                 }
             }
+            if ui.button("FTS5 Search").clicked() && !state.inbox_search.trim().is_empty() {
+                state.spawn_ops(
+                    "fts5_search",
+                    "search",
+                    json!({ "query": state.inbox_search, "limit": 30 }),
+                );
+            }
             if ui.button("Prune Expired").clicked() {
                 state.spawn_ops("inbox_prune", "inbox_prune", json!({}));
             }
