@@ -207,6 +207,8 @@ pub fn is_read_only_call(tool_name: &str, args: &Value) -> bool {
                     | "devcraft_status"
                     | "approval_list"
                     | "rules_list"
+                    | "search"
+                    | "schedule_list"
                     | "biz_status"
                     | "biz_invoices"
                     | "biz_tasks"

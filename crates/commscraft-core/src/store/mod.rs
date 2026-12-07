@@ -1,10 +1,15 @@
 mod fleet;
+pub mod schedule;
+pub mod search;
+
+pub use schedule::ScheduledJob;
+pub use search::SearchHit;
 
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
 use chrono::{Duration, Utc};
-use rusqlite::{params, Connection};
+use rusqlite::{params, Connection, OptionalExtension};
 
 use crate::error::CommsResult;
 use crate::model::{AdapterKind, AllowlistRule, InboundEntry, OutboxEntry};
@@ -300,6 +305,33 @@ impl CommsStore {
         Ok(changed > 0)
     }
 
+    pub fn get_outbox_entry(&self, outbox_id: i64) -> CommsResult<Option<OutboxEntry>> {
+        let conn = self.lock_conn();
+        let row = conn
+            .query_row(
+                "SELECT id, adapter, target_id, text, status, created_at, sent_at, error, thread_ts, parse_mode
+                 FROM outbox WHERE id = ?1",
+                params![outbox_id],
+                |r| {
+                    let adapter_s: String = r.get(1)?;
+                    Ok(OutboxEntry {
+                        id: r.get(0)?,
+                        adapter: adapter_s.parse().unwrap_or(AdapterKind::Discord),
+                        target_id: r.get(2)?,
+                        text: r.get(3)?,
+                        status: r.get(4)?,
+                        created_at: r.get(5)?,
+                        sent_at: r.get(6)?,
+                        error: r.get(7)?,
+                        thread_ts: r.get(8)?,
+                        parse_mode: r.get(9)?,
+                    })
+                },
+            )
+            .optional()?;
+        Ok(row)
+    }
+
     pub fn list_outbox(&self, status: Option<&str>, limit: usize) -> CommsResult<Vec<OutboxEntry>> {
         let conn = self.lock_conn();
         let lim = i64::try_from(limit.clamp(1, 200)).unwrap_or(50);
@@ -424,5 +456,7 @@ fn configure_connection(conn: &Connection) -> CommsResult<()> {
          PRAGMA busy_timeout=5000;",
     )?;
     conn.execute_batch(SCHEMA)?;
+    conn.execute_batch(search::FTS_SCHEMA)?;
+    conn.execute_batch(schedule::SCHEDULE_SCHEMA)?;
     Ok(())
 }

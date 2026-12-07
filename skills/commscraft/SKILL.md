@@ -11,7 +11,8 @@ Use `commscraft` for all real-time and social communications **except email** (`
 
 1. `commscraft_ops` -- unified operations:
    - Health & inventory: `status`, `adapters`
-   - Messaging & history: `send`, `fetch_recent`, `inbox_store`, `inbox_list`, `inbox_prune`, `outbox_list`
+   - Messaging & history: `send`, `fetch_recent`, `broadcast`, `search`, `inbox_store`, `inbox_list`, `inbox_prune`, `outbox_list`, `outbox_retry`
+   - Scheduled jobs: `schedule_upsert`, `schedule_list`, `schedule_delete`, `schedule_run_due`
    - Safety allowlist: `allowlist_list`, `allowlist_set`, `allowlist_remove`
    - Universal Fleet Notify Bus: `notify_send`, `notify_route_set`, `notify_route_list`, `notify_history`
    - DevCraft bridge: `devcraft_status`, `devcraft_digest`, `devcraft_command`, `devcraft_sync_routes`

@@ -27,6 +27,13 @@ pub fn tools_list() -> Value {
                                 "inbox_list",
                                 "inbox_prune",
                                 "outbox_list",
+                                "outbox_retry",
+                                "broadcast",
+                                "search",
+                                "schedule_upsert",
+                                "schedule_list",
+                                "schedule_delete",
+                                "schedule_run_due",
                                 "allowlist_list",
                                 "allowlist_set",
                                 "allowlist_remove",
@@ -87,7 +94,11 @@ pub fn tools_list() -> Value {
                         "instruction": { "type": "string" },
                         "tone": { "type": "string" },
                         "event_kind": { "type": "string" },
-                        "entity_id": { "type": "string" }
+                        "entity_id": { "type": "string" },
+                        "query": { "type": "string" },
+                        "targets": { "type": "array" },
+                        "interval_minutes": { "type": "integer" },
+                        "next_run_at": { "type": "string" }
                     }
                 }
             },

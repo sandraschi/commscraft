@@ -10,6 +10,7 @@ pub mod adapters;
 pub mod ai_workflows;
 pub mod biz;
 pub mod bus;
+pub mod bus_ext;
 pub mod config;
 pub mod devcraft;
 pub mod distiller;
