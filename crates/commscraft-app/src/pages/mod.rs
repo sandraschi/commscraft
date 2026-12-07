@@ -1,3 +1,4 @@
+pub mod ai_biz;
 pub mod bridge;
 pub mod channels;
 pub mod discord;

@@ -254,6 +254,16 @@ pub fn draw_page_icon(ui: &mut egui::Ui, page: Page, color: Color32) {
             p.line_segment([Pos2::new(r.left(), c.y), Pos2::new(r.right(), c.y)], s);
             p.line_segment([Pos2::new(c.x, r.top()), Pos2::new(c.x, r.bottom())], s);
         }
+        Page::AiBiz => {
+            let diamond = vec![
+                Pos2::new(c.x, r.top()),
+                Pos2::new(r.right(), c.y),
+                Pos2::new(c.x, r.bottom()),
+                Pos2::new(r.left(), c.y),
+            ];
+            p.add(egui::Shape::closed_line(diamond, s));
+            p.circle_filled(c, 1.8, color);
+        }
         Page::Settings => {
             let top = Rect::from_min_max(
                 Pos2::new(r.left(), r.top() + 2.0),

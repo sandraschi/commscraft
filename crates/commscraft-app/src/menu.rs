@@ -90,6 +90,20 @@ pub fn show_menu_bar(ui: &mut egui::Ui, state: &mut AppState) {
                 );
                 ui.close();
             }
+            if ui.button("AI Triage Inbox").clicked() {
+                state.spawn_ops("ai_triage_inbox", "ai_triage_inbox", json!({ "limit": 20 }));
+                ui.close();
+            }
+        });
+
+        ui.menu_button("Window", |ui| {
+            if ui
+                .selectable_label(state.chat.open, "Chat Dock  [Ctrl+J]")
+                .clicked()
+            {
+                state.chat.open = !state.chat.open;
+                ui.close();
+            }
         });
 
         ui.menu_button("Help", |ui| {
@@ -138,6 +152,7 @@ pub fn show_help_dialog(ui: &mut egui::Ui, state: &mut AppState) {
         .show(ui.ctx(), |ui| match kind {
             HelpDialog::Shortcuts => {
                 ui.label("Ctrl + K : Toggle Command Palette");
+                ui.label("Ctrl + J : Toggle In-App Chat Dock");
                 ui.label("Esc : Close Command Palette");
                 ui.label("Ctrl + MouseWheel : Global UI Zoom (60% - 250%)");
                 ui.label("Click zoom pill in topbar : Reset zoom to 100%");

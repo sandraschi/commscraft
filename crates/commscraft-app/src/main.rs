@@ -7,6 +7,7 @@
 )]
 
 mod brand;
+mod chat_dock;
 mod menu;
 mod pages;
 mod palette;
@@ -47,10 +48,16 @@ impl eframe::App for CommsCraftApp {
         }
         handle_zoom(&ctx);
         self.state.poll_replies();
+        let engine_arc = Arc::clone(&self.state.engine);
+        let rt_arc = Arc::clone(&self.state.runtime);
+        self.state.chat.poll(&engine_arc, &rt_arc);
 
-        // Ctrl+K toggles command palette; Esc closes it.
+        // Ctrl+K toggles command palette; Ctrl+J toggles Chat Dock; Esc closes palette.
         if ctx.input(|i| (i.modifiers.ctrl || i.modifiers.command) && i.key_pressed(egui::Key::K)) {
             self.state.palette_open = !self.state.palette_open;
+        }
+        if ctx.input(|i| (i.modifiers.ctrl || i.modifiers.command) && i.key_pressed(egui::Key::J)) {
+            self.state.chat.open = !self.state.chat.open;
         }
         if self.state.palette_open && ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
             self.state.palette_open = false;
@@ -73,6 +80,12 @@ impl eframe::App for CommsCraftApp {
                 ui.separator();
                 if ui.button("Command Palette [Ctrl+K]").clicked() {
                     self.state.palette_open = true;
+                }
+                if ui
+                    .selectable_label(self.state.chat.open, "Chat [Ctrl+J]")
+                    .clicked()
+                {
+                    self.state.chat.open = !self.state.chat.open;
                 }
                 if ui.button("Refresh").clicked() {
                     self.state.refresh_local();
@@ -129,7 +142,13 @@ impl eframe::App for CommsCraftApp {
                 let groups: [(&str, &[Page]); 3] = [
                     (
                         "WORKSPACE",
-                        &[Page::Today, Page::Outbox, Page::Fleet, Page::Bridge],
+                        &[
+                            Page::Today,
+                            Page::Outbox,
+                            Page::Fleet,
+                            Page::Bridge,
+                            Page::AiBiz,
+                        ],
                     ),
                     (
                         "CHANNELS",
@@ -207,12 +226,37 @@ impl eframe::App for CommsCraftApp {
                 );
             });
 
+        let status_summary = json!({
+            "version": APP_VERSION,
+            "page": self.state.page.label(),
+            "inbox_count": self.state.inbound.len(),
+            "outbox_count": self.state.outbox.len(),
+            "pending_approvals": self.state.approvals.iter().filter(|a| a.status == "pending").count(),
+            "configured_adapters": self.state.adapters.iter().filter(|a| a.configured).map(|a| a.adapter.as_str()).collect::<Vec<_>>(),
+        })
+        .to_string();
+        let selection_summary = json!({
+            "active_page": self.state.page.label(),
+            "discord_channel": self.state.discord_channel_id,
+        })
+        .to_string();
+
+        self.state.chat.show(
+            ui,
+            pal,
+            &engine_arc,
+            &rt_arc,
+            &status_summary,
+            &selection_summary,
+        );
+
         egui::CentralPanel::default().show(ui, |ui| {
             match self.state.page {
                 Page::Today => pages::today::show(ui, &mut self.state, pal),
                 Page::Outbox => pages::outbox::show(ui, &mut self.state, pal),
                 Page::Fleet => pages::fleet::show(ui, &mut self.state, pal),
                 Page::Bridge => pages::bridge::show(ui, &mut self.state, pal),
+                Page::AiBiz => pages::ai_biz::show(ui, &mut self.state, pal),
                 Page::Discord => pages::discord::show(ui, &mut self.state, pal),
                 Page::Telegram => pages::channels::show_telegram(ui, &mut self.state, pal),
                 Page::Slack => pages::channels::show_slack(ui, &mut self.state, pal),
@@ -309,6 +353,7 @@ mod tests {
         let files = [
             ("main.rs", include_str!("main.rs")),
             ("brand.rs", include_str!("brand.rs")),
+            ("chat_dock.rs", include_str!("chat_dock.rs")),
             ("menu.rs", include_str!("menu.rs")),
             ("skins.rs", include_str!("skins.rs")),
             ("palette.rs", include_str!("palette.rs")),
@@ -318,6 +363,7 @@ mod tests {
             ("pages/outbox.rs", include_str!("pages/outbox.rs")),
             ("pages/fleet.rs", include_str!("pages/fleet.rs")),
             ("pages/bridge.rs", include_str!("pages/bridge.rs")),
+            ("pages/ai_biz.rs", include_str!("pages/ai_biz.rs")),
             ("pages/discord.rs", include_str!("pages/discord.rs")),
             ("pages/channels.rs", include_str!("pages/channels.rs")),
             ("pages/social.rs", include_str!("pages/social.rs")),
@@ -415,6 +461,7 @@ mod tests {
                         Page::Outbox => pages::outbox::show(ui, &mut state, pal),
                         Page::Fleet => pages::fleet::show(ui, &mut state, pal),
                         Page::Bridge => pages::bridge::show(ui, &mut state, pal),
+                        Page::AiBiz => pages::ai_biz::show(ui, &mut state, pal),
                         Page::Discord => pages::discord::show(ui, &mut state, pal),
                         Page::Telegram => pages::channels::show_telegram(ui, &mut state, pal),
                         Page::Slack => pages::channels::show_slack(ui, &mut state, pal),

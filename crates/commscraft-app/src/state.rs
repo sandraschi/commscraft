@@ -7,6 +7,7 @@ use commscraft_core::model::{
 use commscraft_core::CommsEngine;
 use serde_json::{json, Value};
 
+use crate::chat_dock::ChatDock;
 use crate::skins::SkinKind;
 use crate::ui_prefs::UiPrefs;
 
@@ -24,6 +25,7 @@ pub enum Page {
     Outbox,
     Fleet,
     Bridge,
+    AiBiz,
     Discord,
     Telegram,
     Slack,
@@ -32,11 +34,12 @@ pub enum Page {
 }
 
 impl Page {
-    pub const ALL: [Self; 9] = [
+    pub const ALL: [Self; 10] = [
         Self::Today,
         Self::Outbox,
         Self::Fleet,
         Self::Bridge,
+        Self::AiBiz,
         Self::Discord,
         Self::Telegram,
         Self::Slack,
@@ -50,6 +53,7 @@ impl Page {
             Self::Outbox => "Outbox & Allowlist",
             Self::Fleet => "Fleet Notify & DevCraft",
             Self::Bridge => "Bridge & Rules",
+            Self::AiBiz => "AI & Craft-Biz",
             Self::Discord => "Discord",
             Self::Telegram => "Telegram",
             Self::Slack => "Slack",
@@ -149,6 +153,16 @@ pub struct AppState {
     pub bridge_adapter: AdapterKind,
     pub bridge_target: String,
     pub bridge_text: String,
+
+    // AI Workflows & Craft-Biz forms + Chat Dock
+    pub chat: ChatDock,
+    pub ai_reply_context: String,
+    pub ai_reply_instruction: String,
+    pub ai_reply_tone: String,
+    pub biz_event_kind: String,
+    pub biz_entity_id: String,
+    pub biz_title: String,
+    pub biz_summary: String,
 }
 
 impl AppState {
@@ -156,6 +170,10 @@ impl AppState {
         let (tx, rx) = mpsc::channel();
         let prefs = UiPrefs::load();
         let skin = prefs.skin_kind();
+        let chat = ChatDock::new(
+            engine.config.ollama_base_url.clone(),
+            engine.config.ollama_model.clone(),
+        );
         let guild_default = engine.config.discord_guild_id.clone().unwrap_or_default();
         let ch_default = engine
             .config
@@ -230,6 +248,14 @@ impl AppState {
             bridge_adapter: AdapterKind::Signal,
             bridge_target: String::new(),
             bridge_text: String::new(),
+            chat,
+            ai_reply_context: String::new(),
+            ai_reply_instruction: String::new(),
+            ai_reply_tone: "concise".to_string(),
+            biz_event_kind: "invoice_overdue".to_string(),
+            biz_entity_id: String::new(),
+            biz_title: String::new(),
+            biz_summary: String::new(),
         };
         s.refresh_local();
         s
