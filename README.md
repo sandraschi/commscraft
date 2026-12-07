@@ -21,6 +21,9 @@ Pure-Rust ArtCraft unified communications cockpit and MCP server covering **all 
 | WAL SQLite Store (inbox TTL, outbox, allowlist, routes, dedupe threads, approvals, rules, telemetry) | Implemented | Bundled `rusqlite` `0.43` in WAL mode |
 | Universal Fleet Notify Bus (`repo:*` / `topic:*` / `default`, severity embeds, rate limiter, `dedupe_key` threads) | Implemented | Dry-run + live dispatch |
 | DevCraft Bridge (`devcraft-mcp tool ...`, morning digest, repo-channel auto-mapper, CI dedupe router, `!todo`/`!claim`/`!release`/`!status`/`!ci`, remote approvals) | Implemented | Invokes local `devcraft-mcp.exe` |
+| Craft-Biz / SMBCraft Bridge (`biz_status`, `biz_invoices`, `biz_tasks`, `biz_notify_event` -> `topic:biz`, invoice reminder drafts) | Implemented | Invokes local `smbcraft-mcp.exe` (zero sibling path deps) |
+| Local-First AI Chat Dock (`Ctrl+J`, 6-part skill preprompt, native tool calling, read-only auto-run, explicit Allow-once/Deny confirm cards, View Prompt, JSONL transcripts) | Implemented | Ollama / LM Studio / OpenAI-compat; errors never fake text |
+| AI Comms Workflows (`ai_triage_inbox`, `ai_draft_reply`, `ai_daily_briefing`) | Implemented | Local-first LLM over sanitized WAL SQLite store |
 | Memops Distiller & Reaction Engine (Ollama -> `http://localhost:10705`, emoji workflows) | Implemented | Clean raw-transcript fallback when Ollama is offline |
 | Discord Adapter (REST: guilds, channels, tree, messages, edit/delete, pins, reactions, threads, forums, roles, permission overwrites, bans, timeouts, invites, webhooks, audit log) | Implemented | Direct REST v10 |
 | Discord Gateway WS (`HELLO`, `HEARTBEAT`, `IDENTIFY`, `RECONNECT`, `INVALID_SESSION`, `MESSAGE_CREATE`, `MESSAGE_REACTION_ADD`, exponential backoff + watcher bridge) | Implemented | Direct `tokio-tungstenite` WS |
@@ -32,8 +35,8 @@ Pure-Rust ArtCraft unified communications cockpit and MCP server covering **all 
 | Signal Bridge (`signal-cli-rest-api`: `POST /v2/send` + `GET /v1/receive/{number}`) | Implemented | Direct local REST bridge |
 | Microsoft Teams Bridge (Adaptive Card Incoming Webhook / Workflow URL) | Partial | Outbound send implemented; history pull returns explicit `not_implemented` |
 | WhatsApp Cloud API Bridge (`POST /{phone_number_id}/messages`) | Partial | Outbound send implemented; history pull returns explicit `not_implemented` |
-| L2 MCP `2024-11-05` stdio server + `--json` CLI + bundled `skill://commscraft` MCP resource & `skills` CLI | Implemented | `commscraft_ops` + `commscraft_discord` + `resources/list` + `resources/read` |
-| L3 `egui`/`eframe` Desktop Cockpit (9 pages, Broadcast Prism SVG + GPU brand mark, 64x64 native icon, 4 studio skins, vector rail icons, Today KPI strip, per-adapter pills, Craft menu bar + 5-item Help suite, GPU telemetry chart, `ui.json` prefs, `Ctrl+K`, `Ctrl+Wheel`, `--smoke`) | Implemented | Zero localhost HTTP ports |
+| L2 MCP `2024-11-05` stdio server + `--json` CLI + bundled `skill://commscraft` MCP resource & `commscraft_skill_read` tool + `skills` CLI | Implemented | `commscraft_ops` + `commscraft_discord` + `commscraft_skill_read` + `resources/list`/`read` (`-32002`) |
+| L3 `egui`/`eframe` Desktop Cockpit (10 pages, Chat Dock `Ctrl+J`, Broadcast Prism SVG + GPU brand mark, 64x64 native icon, 4 studio skins, vector rail icons, Today KPI strip, per-adapter pills, Craft menu bar + Window + 5-item Help suite, GPU telemetry chart, `ui.json` prefs, `Ctrl+K`, `Ctrl+Wheel`, `--smoke`) | Implemented | Zero localhost HTTP ports |
 | Release Packaging (`scripts/release.ps1`, `installer/installer.nsi`, plain exes + NSIS setup + `SHA256SUMS.txt`) | Implemented | Current-user NSIS, no admin UAC |
 
 ## Quick Start
@@ -59,13 +62,13 @@ just smoke
 just run
 ```
 
-## Verification (v0.5.0)
+## Verification (v0.6.0)
 
-- `cargo test --workspace`: **79 passed, 0 failed, 0 ignored** (T2 floor >= 50 exceeded; includes 36 headless page renders across all 9 pages x 4 studio skins + 64x64 RGBA window icon test + tofu glyph guard)
+- `cargo test --workspace`: **87 passed, 0 failed, 0 ignored** (T2 floor >= 50 exceeded; includes 40 headless page renders across all 10 pages x 4 studio skins, LLM/tool-calling/confirm-gate tests, AI workflows, Craft-Biz bridge, 64x64 RGBA icon test, and tofu glyph guard)
 - `cargo clippy --workspace --all-targets --all-features -- -D warnings`: clean
 - `cargo fmt --all --check`: clean
 - Release artifacts (`just release-dry` -> gitignored `dist/` + `SHA256SUMS.txt`):
-  - `commscraft-mcp.exe`: **7.56 MB**
-  - `commscraft.exe`: **21.10 MB**
-  - `commscraft-0.5.0-setup.exe` (current-user NSIS): **11.63 MB**
-- `commscraft.exe --smoke`: `ok=true version=0.5.0 pages=9`
+  - `commscraft-mcp.exe`: **7.86 MB**
+  - `commscraft.exe`: **21.98 MB**
+  - `commscraft-0.6.0-setup.exe` (current-user NSIS): **11.93 MB**
+- `start.ps1 -Release -NoBuild -Smoke`: verified (`ok=true version=0.6.0 pages=10`)

@@ -2,6 +2,15 @@
 
 Running record of release and NSIS installer builds for `commscraft`.
 
+## 2026-12-07 -- v0.6.0 (Chat Dock, AI Workflows, Craft-Biz Bridge + NSIS)
+
+- **Pre-build Gates:** `cargo fmt --all --check` clean, `cargo clippy --workspace --all-targets --all-features -- -D warnings` clean, `cargo test --workspace`: **87 passed, 0 failed, 0 ignored**.
+- **Issues Encountered & Fixed:** Added `#![recursion_limit = "256"]` to `commscraft-mcp/src/main.rs` for the expanded `serde_json::json!` tool schema.
+- **Measured Artifacts (gitignored `dist/` + `SHA256SUMS.txt`):**
+  - `commscraft-mcp.exe`: **7.86 MB**
+  - `commscraft.exe`: **21.98 MB**
+  - `commscraft-0.6.0-setup.exe`: **11.93 MB**
+
 ## 2026-12-07 -- v0.5.0 (UI Trade Dress Release + Current-User NSIS)
 
 - **Pre-build Gates:** `cargo fmt --all --check` clean, `cargo clippy --workspace --all-targets --all-features -- -D warnings` clean, `cargo test --workspace`: **79 passed, 0 failed, 0 ignored**.

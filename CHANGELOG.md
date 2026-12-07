@@ -2,6 +2,16 @@
 
 All notable changes to `commscraft` are documented in this file.
 
+## [0.6.0] - 2026-12-07
+
+### Added
+- **Local-First LLM & Chat Engine (`llm.rs`)**: OpenAI-compatible / Ollama `/api/chat` client with native tool calling, 6-part skill-grounded preprompt (`CRAFT_SKILLS_AND_CHAT_STANDARD` sec 3.2), read-only vs write tool classification, and honest error reporting (never invents fallback text).
+- **In-App Chat Dock (`chat_dock.rs`, `Ctrl+J`, `Window > Chat Dock`)**: maximizable right panel with provider/model selector, context token meter, `View Prompt` inspector, `Tools` toggle, cloud privacy banner, explicit `Allow once` / `Deny` confirm cards for mutating tools, and daily JSONL transcript logging (`%LOCALAPPDATA%\commscraft\chat\<YYYY-MM-DD>.jsonl`).
+- **AI Comms Workflows (`ai_workflows.rs`)**: `ai_triage_inbox`, `ai_draft_reply` (tone-controlled, never auto-sends), and `ai_daily_briefing` (synthesizes inbox, outbox failures, approvals, and Craft-Biz context).
+- **Craft-Biz / SMBCraft Integration (`biz.rs`)**: `biz_status`, `biz_invoices`, `biz_tasks`, `biz_notify_event` (deduplicated routing to `topic:biz`), and client invoice reminder draft builder (`smbcraft-mcp.exe` subprocess bridge, zero sibling crate path deps).
+- **L3 AI & Craft-Biz Page (`pages/ai_biz.rs`, 10 pages total)** + MCP `commscraft_skill_read` tool and `-32002` resource-not-found error code.
+- 8 new LLM, AI workflow, and Craft-Biz integration tests (`87 passed, 0 failed` total).
+
 ## [0.5.0] - 2026-12-07
 
 ### Added
