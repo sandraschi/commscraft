@@ -2,6 +2,16 @@
 
 All notable changes to `commscraft` are documented in this file.
 
+## [0.3.0] - 2026-12-07
+
+### Added
+- Tier-2 Bridge adapters: Microsoft Teams Adaptive Card webhook (`adapters/teams.rs`), WhatsApp Cloud API (`adapters/whatsapp.rs`), and Signal `signal-cli-rest-api` send + receive (`adapters/signal.rs`). Outbound-only bridges honestly report `Partial` and return explicit `not_implemented` on history pull.
+- Slack Socket Mode WS client (`adapters/slack_ws.rs`): `apps.connections.open` URL negotiation, envelope ACK framing, and `hello` / `events_api` (`message`, `reaction_added`) / `disconnect` parser.
+- L3 desktop cockpit Tier-2 Bridges controls in `pages/social.rs`.
+- Release packaging pipeline: `scripts/release.ps1` (gates + release build + plain `.exe` staging + `SHA256SUMS.txt` into gitignored `dist/`), `just release-dry`, and current-user NSIS script `installer/installer.nsi`.
+- Measured release binary sizes: `commscraft-mcp.exe` (7.5 MB), `commscraft.exe` (20.8 MB).
+- 7 new mocked-HTTP and Socket Mode integration tests (`74 passed, 0 failed` total).
+
 ## [0.2.0] - 2026-12-07
 
 ### Added

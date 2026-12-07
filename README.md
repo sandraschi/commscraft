@@ -25,13 +25,16 @@ Pure-Rust ArtCraft unified communications cockpit and MCP server covering **all 
 | Discord Adapter (REST: guilds, channels, tree, messages, edit/delete, pins, reactions, threads, forums, roles, permission overwrites, bans, timeouts, invites, webhooks, audit log) | Implemented | Direct REST v10 |
 | Discord Gateway WS (`HELLO`, `HEARTBEAT`, `IDENTIFY`, `RECONNECT`, `INVALID_SESSION`, `MESSAGE_CREATE`, `MESSAGE_REACTION_ADD`, exponential backoff + watcher bridge) | Implemented | Direct `tokio-tungstenite` WS |
 | Telegram Adapter (Bot API: `getMe`, `getUpdates`, `sendMessage`, reply, `setMessageReaction`) | Implemented | Direct Bot API |
-| Slack Adapter (Web API: `auth.test`, `conversations.list`, `conversations.history`, `chat.postMessage`, `reactions.add` + incoming webhook) | Implemented | Socket Mode bridge planned |
+| Slack Adapter (Web API + incoming webhook + Socket Mode WS `apps.connections.open` / ACK / events) | Implemented | Direct Web API + `tokio-tungstenite` |
 | Matrix Adapter (Client-Server API v3: `whoami`, `joined_rooms`, `room_messages`, `send_message`, `send_reaction`) | Implemented | Direct REST v3 |
 | Bluesky Adapter (AT Protocol XRPC: `createSession`, `createRecord`, `getAuthorFeed`, `listNotifications`) | Implemented | Direct ATProto XRPC |
 | Mastodon Adapter (REST v1: `verify_credentials`, `post_status`, `home_timeline`, `notifications`, `favourite`) | Implemented | Direct REST v1 |
-| Tier-2 Bridge Slots (Teams, WhatsApp, Signal) | Planned | Explicit `not_implemented` stubs |
+| Signal Bridge (`signal-cli-rest-api`: `POST /v2/send` + `GET /v1/receive/{number}`) | Implemented | Direct local REST bridge |
+| Microsoft Teams Bridge (Adaptive Card Incoming Webhook / Workflow URL) | Partial | Outbound send implemented; history pull returns explicit `not_implemented` |
+| WhatsApp Cloud API Bridge (`POST /{phone_number_id}/messages`) | Partial | Outbound send implemented; history pull returns explicit `not_implemented` |
 | L2 MCP `2024-11-05` stdio server + `--json` CLI | Implemented | `commscraft_ops` + `commscraft_discord` |
 | L3 `egui`/`eframe` Desktop Cockpit (9 pages, skins, `Ctrl+K`, `Ctrl+Wheel`, `--smoke`) | Implemented | Zero localhost HTTP ports |
+| Release Packaging (`scripts/release.ps1`, `installer/installer.nsi`, plain exes + `SHA256SUMS.txt`) | Implemented | Current-user NSIS, no admin UAC |
 
 ## Quick Start
 
@@ -56,11 +59,14 @@ just smoke
 just run
 ```
 
-## Verification (v0.2.0)
+## Verification (v0.3.0)
 
-- `cargo test --workspace`: **67 passed, 0 failed, 0 ignored** (T2 floor >= 50 exceeded)
+- `cargo test --workspace`: **74 passed, 0 failed, 0 ignored** (T2 floor >= 50 exceeded)
 - `cargo clippy --workspace --all-targets --all-features -- -D warnings`: clean
 - `cargo fmt --all --check`: clean
+- Release binaries (`just release-dry` -> gitignored `dist/`):
+  - `commscraft-mcp.exe`: **7.5 MB**
+  - `commscraft.exe`: **20.8 MB**
 - Stdio MCP probe (`initialize` -> `tools/list` -> `tools/call`): verified pure JSON-RPC on stdout
-- Live DevCraft bridge probe (`commscraft-mcp tool commscraft_ops --operation devcraft_status --json`): verified against local `devcraft-mcp.exe`
-- `commscraft --smoke`: `ok=true version=0.2.0 pages=9`
+- Live DevCraft bridge probe (`commscraft-mcp tool commscraft_ops --operation devcraft_status --json`): verified against local `devcraft-mcp.exe` (`98` crafts)
+- `commscraft.exe --smoke`: `ok=true version=0.3.0 pages=9`

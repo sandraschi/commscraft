@@ -251,7 +251,7 @@ async fn ops_reaction_trigger_ignore_unknown_emoji() -> TestResult {
 }
 
 #[tokio::test]
-async fn ops_send_to_planned_adapter_records_failed_outbox() -> TestResult {
+async fn ops_send_to_unconfigured_adapter_records_failed_outbox() -> TestResult {
     let engine = mem_engine()?;
     let res = engine
         .dispatch_ops(
@@ -260,7 +260,7 @@ async fn ops_send_to_planned_adapter_records_failed_outbox() -> TestResult {
         )
         .await;
     assert_eq!(res["success"], json!(false));
-    assert_eq!(res["code"], json!("not_implemented"));
+    assert_eq!(res["code"], json!("not_configured"));
 
     let failed = engine
         .dispatch_ops("outbox_list", &json!({"status": "failed"}))
