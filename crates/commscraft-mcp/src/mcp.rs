@@ -1,0 +1,258 @@
+use std::io::{BufRead, Write};
+
+use commscraft_core::{CommsEngine, APP_VERSION};
+use serde_json::{json, Value};
+
+pub const MCP_PROTOCOL_VERSION: &str = "2024-11-05";
+
+/// Pure-function MCP `tools/list` schema for the two portmanteau tools.
+pub fn tools_list() -> Value {
+    json!({
+        "tools": [
+            {
+                "name": "commscraft_ops",
+                "description": "Unified non-email communications cockpit: status, adapters, send, inbox (list/store/prune), outbox, allowlist, Universal Fleet Notify Bus, DevCraft bridge (status/digest/mobile commands), remote approvals, Memops distiller, emoji reaction triggers, and automation rules.",
+                "inputSchema": {
+                    "type": "object",
+                    "required": ["operation"],
+                    "properties": {
+                        "operation": {
+                            "type": "string",
+                            "enum": [
+                                "status",
+                                "adapters",
+                                "send",
+                                "inbox_store",
+                                "inbox_list",
+                                "inbox_prune",
+                                "outbox_list",
+                                "allowlist_list",
+                                "allowlist_set",
+                                "allowlist_remove",
+                                "notify_send",
+                                "notify_route_set",
+                                "notify_route_list",
+                                "notify_history",
+                                "devcraft_status",
+                                "devcraft_digest",
+                                "devcraft_command",
+                                "approval_create",
+                                "approval_list",
+                                "approval_resolve",
+                                "memops_distill",
+                                "reaction_trigger",
+                                "rules_list",
+                                "rules_upsert"
+                            ]
+                        },
+                        "adapter": { "type": "string" },
+                        "target_id": { "type": "string" },
+                        "channel_id": { "type": "string" },
+                        "text": { "type": "string" },
+                        "title": { "type": "string" },
+                        "body": { "type": "string" },
+                        "severity": { "type": "string" },
+                        "topic": { "type": "string" },
+                        "repo": { "type": "string" },
+                        "dedupe_key": { "type": "string" },
+                        "route_key": { "type": "string" },
+                        "label": { "type": "string" },
+                        "command": { "type": "string" },
+                        "id": { "type": "string" },
+                        "action": { "type": "string" },
+                        "details": { "type": "string" },
+                        "approved": { "type": "boolean" },
+                        "resolved_by": { "type": "string" },
+                        "folder": { "type": "string" },
+                        "message_id": { "type": "string" },
+                        "emoji": { "type": "string" },
+                        "user_id": { "type": "string" },
+                        "message_text": { "type": "string" },
+                        "status": { "type": "string" },
+                        "limit": { "type": "integer" },
+                        "enabled": { "type": "boolean" },
+                        "dry_run": { "type": "boolean" }
+                    }
+                }
+            },
+            {
+                "name": "commscraft_discord",
+                "description": "Deep Discord operations: bot identity, guilds, channels, channel tree, messages (read/send/edit/delete), pins, reactions, threads, forum posts, roles, permission overwrites, bans, timeouts, invites, webhooks, and audit logs.",
+                "inputSchema": {
+                    "type": "object",
+                    "required": ["operation"],
+                    "properties": {
+                        "operation": {
+                            "type": "string",
+                            "enum": [
+                                "me",
+                                "guilds",
+                                "channels",
+                                "tree",
+                                "messages",
+                                "send",
+                                "edit",
+                                "delete",
+                                "pins",
+                                "pin",
+                                "unpin",
+                                "react",
+                                "threads",
+                                "create_thread",
+                                "forum_post",
+                                "roles",
+                                "permission_overwrite",
+                                "ban",
+                                "timeout",
+                                "invites",
+                                "webhooks",
+                                "audit_log"
+                            ]
+                        },
+                        "guild_id": { "type": "string" },
+                        "channel_id": { "type": "string" },
+                        "message_id": { "type": "string" },
+                        "user_id": { "type": "string" },
+                        "overwrite_id": { "type": "string" },
+                        "overwrite_type": { "type": "integer" },
+                        "allow": { "type": "string" },
+                        "deny": { "type": "string" },
+                        "content": { "type": "string" },
+                        "title": { "type": "string" },
+                        "name": { "type": "string" },
+                        "emoji": { "type": "string" },
+                        "until_iso": { "type": "string" },
+                        "delete_message_seconds": { "type": "integer" },
+                        "limit": { "type": "integer" }
+                    }
+                }
+            }
+        ]
+    })
+}
+
+/// Pure-function MCP `tools/call` dispatcher.
+pub async fn call_tool(engine: &CommsEngine, name: &str, args: &Value) -> Value {
+    let op = args
+        .get("operation")
+        .and_then(Value::as_str)
+        .unwrap_or("status");
+    match name {
+        "commscraft_ops" | "commscraft.ops" => engine.dispatch_ops(op, args).await,
+        "commscraft_discord" | "commscraft.discord" => engine.dispatch_discord(op, args).await,
+        other => json!({
+            "success": false,
+            "code": "unknown_tool",
+            "error": format!("unknown tool '{other}'; expected 'commscraft_ops' or 'commscraft_discord'")
+        }),
+    }
+}
+
+/// Handle a single JSON-RPC 2.0 request line. Returns `None` for notifications.
+pub async fn handle_jsonrpc_message(engine: &CommsEngine, msg: &Value) -> Option<Value> {
+    let method = msg.get("method").and_then(Value::as_str).unwrap_or("");
+    let id = msg.get("id").cloned();
+
+    // Notifications (no id) get no response.
+    if method.starts_with("notifications/") || id.is_none() {
+        return None;
+    }
+
+    let req_id = id.unwrap_or(Value::Null);
+    match method {
+        "initialize" => Some(json!({
+            "jsonrpc": "2.0",
+            "id": req_id,
+            "result": {
+                "protocolVersion": MCP_PROTOCOL_VERSION,
+                "capabilities": {
+                    "tools": { "listChanged": false }
+                },
+                "serverInfo": {
+                    "name": "commscraft-mcp",
+                    "version": APP_VERSION
+                }
+            }
+        })),
+        "ping" => Some(json!({
+            "jsonrpc": "2.0",
+            "id": req_id,
+            "result": {}
+        })),
+        "tools/list" => Some(json!({
+            "jsonrpc": "2.0",
+            "id": req_id,
+            "result": tools_list()
+        })),
+        "tools/call" => {
+            let params = msg.get("params").unwrap_or(&Value::Null);
+            let tool_name = params.get("name").and_then(Value::as_str).unwrap_or("");
+            let args = params.get("arguments").unwrap_or(&Value::Null);
+            let payload = call_tool(engine, tool_name, args).await;
+            let is_error = payload.get("success").and_then(Value::as_bool) == Some(false);
+            let text = serde_json::to_string_pretty(&payload).unwrap_or_else(|_| {
+                "{\"success\":false,\"error\":\"serialization error\"}".to_string()
+            });
+            Some(json!({
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "result": {
+                    "content": [{ "type": "text", "text": text }],
+                    "isError": is_error
+                }
+            }))
+        }
+        other => Some(json!({
+            "jsonrpc": "2.0",
+            "id": req_id,
+            "error": {
+                "code": -32601,
+                "message": format!("Method not found: {other}")
+            }
+        })),
+    }
+}
+
+/// Run the line-delimited MCP 2024-11-05 stdio server.
+/// Stdout is 100% pure JSON-RPC; diagnostics go strictly to stderr.
+pub async fn run_mcp_stdio(engine: &CommsEngine) -> Result<(), String> {
+    eprintln!("commscraft-mcp v{APP_VERSION} ready on stdio (MCP {MCP_PROTOCOL_VERSION})");
+    let stdin = std::io::stdin();
+    let stdout = std::io::stdout();
+    let mut out = stdout.lock();
+
+    for line_res in stdin.lock().lines() {
+        let line = match line_res {
+            Ok(l) => l,
+            Err(err) => {
+                eprintln!("commscraft-mcp stdin read error: {err}");
+                break;
+            }
+        };
+        let trimmed = line.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        let parsed: Value = match serde_json::from_str(trimmed) {
+            Ok(v) => v,
+            Err(err) => {
+                let err_resp = json!({
+                    "jsonrpc": "2.0",
+                    "id": Value::Null,
+                    "error": { "code": -32700, "message": format!("Parse error: {err}") }
+                });
+                let _ = writeln!(out, "{err_resp}");
+                let _ = out.flush();
+                continue;
+            }
+        };
+        if let Some(resp) = handle_jsonrpc_message(engine, &parsed).await {
+            if let Err(err) = writeln!(out, "{resp}") {
+                eprintln!("commscraft-mcp stdout write error: {err}");
+                break;
+            }
+            let _ = out.flush();
+        }
+    }
+    Ok(())
+}
