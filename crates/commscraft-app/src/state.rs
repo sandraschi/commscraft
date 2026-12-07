@@ -134,6 +134,9 @@ pub struct AppState {
     pub bsky_text: String,
     pub masto_visibility: String,
     pub masto_text: String,
+    pub bridge_adapter: AdapterKind,
+    pub bridge_target: String,
+    pub bridge_text: String,
 }
 
 impl AppState {
@@ -207,6 +210,9 @@ impl AppState {
             bsky_text: String::new(),
             masto_visibility: "public".to_string(),
             masto_text: String::new(),
+            bridge_adapter: AdapterKind::Signal,
+            bridge_target: String::new(),
+            bridge_text: String::new(),
         };
         s.refresh_local();
         s

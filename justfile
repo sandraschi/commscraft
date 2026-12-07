@@ -23,3 +23,6 @@ mcp:
 
 build-release:
     $env:Path = "$env:USERPROFILE\.cargo\bin;$env:Path"; cargo build --release --workspace
+
+release-dry:
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/release.ps1

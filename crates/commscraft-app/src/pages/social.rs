@@ -178,5 +178,70 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
                     }
                 });
             });
+
+            ui.add_space(8.0);
+
+            card_frame(ui, pal, Some(pal.accent), |ui| {
+                ui.label(
+                    egui::RichText::new("Tier-2 Bridges (Teams / WhatsApp / Signal)").strong(),
+                );
+                ui.horizontal(|ui| {
+                    for kind in [
+                        commscraft_core::AdapterKind::Teams,
+                        commscraft_core::AdapterKind::WhatsApp,
+                        commscraft_core::AdapterKind::Signal,
+                    ] {
+                        ui.selectable_value(&mut state.bridge_adapter, kind, kind.as_str());
+                    }
+                    if state.bridge_adapter == commscraft_core::AdapterKind::Signal
+                        && ui.button("Receive Signal").clicked()
+                    {
+                        state.spawn_ops(
+                            "signal_receive",
+                            "fetch_recent",
+                            json!({ "adapter": "signal", "channel_id": "self", "limit": 20 }),
+                        );
+                    }
+                });
+                ui.horizontal(|ui| {
+                    let t_lbl = ui.label("Target:");
+                    ui.add(
+                        egui::TextEdit::singleline(&mut state.bridge_target)
+                            .hint_text("Card title (Teams) or E.164 phone (WhatsApp/Signal)"),
+                    )
+                    .labelled_by(t_lbl.id);
+                });
+                ui.horizontal(|ui| {
+                    let b_lbl = ui.label("Message:");
+                    ui.add(
+                        egui::TextEdit::singleline(&mut state.bridge_text)
+                            .hint_text("Message text..."),
+                    )
+                    .labelled_by(b_lbl.id);
+                    if ui.button("Send").clicked() {
+                        state.spawn_ops(
+                            "bridge_send",
+                            "send",
+                            json!({
+                                "adapter": state.bridge_adapter.as_str(),
+                                "target_id": state.bridge_target,
+                                "text": state.bridge_text,
+                            }),
+                        );
+                    }
+                    if ui.button("Dry Run").clicked() {
+                        state.spawn_ops(
+                            "bridge_dry_run",
+                            "send",
+                            json!({
+                                "adapter": state.bridge_adapter.as_str(),
+                                "target_id": state.bridge_target,
+                                "text": state.bridge_text,
+                                "dry_run": true,
+                            }),
+                        );
+                    }
+                });
+            });
         });
 }

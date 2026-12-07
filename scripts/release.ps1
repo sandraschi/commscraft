@@ -1,0 +1,47 @@
+param(
+    [switch]$SkipTests
+)
+
+$ErrorActionPreference = "Stop"
+$env:Path = "$env:USERPROFILE\.cargo\bin;$env:Path"
+$repoRoot = Split-Path -Parent $PSScriptRoot
+Set-Location $repoRoot
+
+Write-Host "[commscraft] Running format & clippy gates..."
+cargo fmt --all --check
+if ($LASTEXITCODE -ne 0) { throw "cargo fmt --all --check failed" }
+
+cargo clippy --workspace --all-targets --all-features -- -D warnings
+if ($LASTEXITCODE -ne 0) { throw "cargo clippy failed" }
+
+if (-not $SkipTests) {
+    Write-Host "[commscraft] Running workspace test suite..."
+    cargo test --workspace
+    if ($LASTEXITCODE -ne 0) { throw "cargo test failed" }
+}
+
+Write-Host "[commscraft] Building release binaries..."
+cargo build --release --workspace
+if ($LASTEXITCODE -ne 0) { throw "cargo build --release failed" }
+
+$distDir = Join-Path $repoRoot "dist"
+New-Item -ItemType Directory -Force -Path $distDir | Out-Null
+
+$exes = @(
+    (Join-Path $repoRoot "target\release\commscraft.exe"),
+    (Join-Path $repoRoot "target\release\commscraft-mcp.exe")
+)
+foreach ($exe in $exes) {
+    if (-not (Test-Path $exe)) { throw "Missing release binary: $exe" }
+    Copy-Item -Force $exe $distDir
+}
+
+$sums = @()
+Get-ChildItem -Path $distDir -Filter "*.exe" | Sort-Object Name | ForEach-Object {
+    $hash = (Get-FileHash -Algorithm SHA256 $_.FullName).Hash.ToLowerInvariant()
+    $sums += "$hash  $($_.Name)"
+    $mb = [math]::Round($_.Length / 1MB, 2)
+    Write-Host ("  staged {0} ({1} MB)" -f $_.Name, $mb)
+}
+Set-Content -Path (Join-Path $distDir "SHA256SUMS.txt") -Value ($sums -join "`n") -Encoding ascii
+Write-Host "[commscraft] Release staging complete in dist/ (plain exes + SHA256SUMS.txt)."
