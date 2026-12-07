@@ -26,6 +26,7 @@ impl UiPrefs {
         match self.skin.as_str() {
             "crisp_light" => SkinKind::CrispLight,
             "midnight_indigo" => SkinKind::MidnightIndigo,
+            "warm_sand" => SkinKind::WarmSand,
             _ => SkinKind::SlateDark,
         }
     }
@@ -35,6 +36,7 @@ impl UiPrefs {
             SkinKind::SlateDark => "slate_dark".to_string(),
             SkinKind::CrispLight => "crisp_light".to_string(),
             SkinKind::MidnightIndigo => "midnight_indigo".to_string(),
+            SkinKind::WarmSand => "warm_sand".to_string(),
         };
     }
 

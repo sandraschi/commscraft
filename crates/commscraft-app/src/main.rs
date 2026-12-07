@@ -6,6 +6,7 @@
     clippy::todo
 )]
 
+mod brand;
 mod menu;
 mod pages;
 mod palette;
@@ -61,7 +62,14 @@ impl eframe::App for CommsCraftApp {
             menu::show_menu_bar(ui, &mut self.state);
             ui.separator();
             ui.horizontal(|ui| {
-                ui.label(egui::RichText::new(format!("commscraft v{APP_VERSION}")).strong());
+                brand::draw_brand_mark(ui, 22.0);
+                ui.label(
+                    egui::RichText::new(format!("CommsCraft v{APP_VERSION}"))
+                        .strong()
+                        .size(15.5),
+                );
+                ui.label(egui::RichText::new("/").color(pal.muted));
+                ui.label(egui::RichText::new(self.state.page.label()).color(pal.accent));
                 ui.separator();
                 if ui.button("Command Palette [Ctrl+K]").clicked() {
                     self.state.palette_open = true;
@@ -82,6 +90,11 @@ impl eframe::App for CommsCraftApp {
                         ctx.set_zoom_factor(1.0);
                         self.state.save_prefs(1.0);
                     }
+                    ui.label(
+                        egui::RichText::new(self.state.skin.label())
+                            .size(12.5)
+                            .color(pal.muted),
+                    );
                 });
             });
         });
@@ -105,20 +118,93 @@ impl eframe::App for CommsCraftApp {
 
         egui::Panel::left("commscraft_nav")
             .resizable(false)
-            .exact_size(196.0)
+            .exact_size(214.0)
+            .frame(
+                egui::Frame::new()
+                    .fill(pal.rail)
+                    .stroke(egui::Stroke::new(1.0, pal.border))
+                    .inner_margin(egui::Margin::symmetric(10, 10)),
+            )
             .show(ui, |ui| {
-                ui.add_space(6.0);
-                for page in Page::ALL {
-                    if ui
-                        .selectable_label(self.state.page == page, page.label())
-                        .clicked()
-                    {
-                        self.state.page = page;
+                let groups: [(&str, &[Page]); 3] = [
+                    (
+                        "WORKSPACE",
+                        &[Page::Today, Page::Outbox, Page::Fleet, Page::Bridge],
+                    ),
+                    (
+                        "CHANNELS",
+                        &[Page::Discord, Page::Telegram, Page::Slack, Page::Social],
+                    ),
+                    ("SYSTEM", &[Page::Settings]),
+                ];
+                for (g_idx, (heading, pages)) in groups.iter().enumerate() {
+                    if g_idx > 0 {
+                        ui.add_space(8.0);
+                    }
+                    ui.label(
+                        egui::RichText::new(*heading)
+                            .size(11.0)
+                            .strong()
+                            .color(pal.muted),
+                    );
+                    ui.add_space(2.0);
+                    for &page in *pages {
+                        let active = self.state.page == page;
+                        let fill = if active {
+                            pal.accent_soft
+                        } else {
+                            egui::Color32::TRANSPARENT
+                        };
+                        let resp =
+                            egui::Frame::new()
+                                .fill(fill)
+                                .corner_radius(egui::CornerRadius::same(6))
+                                .inner_margin(egui::Margin::symmetric(8, 5))
+                                .show(ui, |ui| {
+                                    ui.set_min_width(ui.available_width());
+                                    ui.horizontal(|ui| {
+                                        let icon_col = if active { pal.accent } else { pal.muted };
+                                        brand::draw_page_icon(ui, page, icon_col);
+                                        let txt = egui::RichText::new(page.label())
+                                            .color(if active { pal.text } else { pal.muted });
+                                        ui.label(if active { txt.strong() } else { txt });
+                                    });
+                                });
+                        let click = ui.interact(
+                            resp.response.rect,
+                            ui.scope_id().with(("nav_item", page.label())),
+                            egui::Sense::click(),
+                        );
+                        if active {
+                            let r = resp.response.rect;
+                            let pill = egui::Rect::from_min_max(
+                                r.left_top() + egui::vec2(0.0, 4.0),
+                                egui::pos2(r.left() + 3.0, r.bottom() - 4.0),
+                            );
+                            ui.painter()
+                                .rect_filled(pill, egui::CornerRadius::same(2), pal.accent);
+                        }
+                        if click.clicked() {
+                            self.state.page = page;
+                        }
                     }
                 }
+                ui.add_space(12.0);
                 ui.separator();
-                ui.label(egui::RichText::new("Zero HTTP sidecars").color(pal.muted));
-                ui.label(egui::RichText::new("Email: emailops").color(pal.muted));
+                let configured = self.state.adapters.iter().filter(|a| a.configured).count();
+                ui.label(
+                    egui::RichText::new(format!(
+                        "Adapters: {configured}/{} active",
+                        self.state.adapters.len()
+                    ))
+                    .size(12.0)
+                    .color(pal.muted),
+                );
+                ui.label(
+                    egui::RichText::new("Zero HTTP sidecars | Email: emailops")
+                        .size(11.5)
+                        .color(pal.muted),
+                );
             });
 
         egui::CentralPanel::default().show(ui, |ui| {
@@ -194,7 +280,8 @@ fn main() -> ExitCode {
         viewport: egui::ViewportBuilder::default()
             .with_inner_size([1280.0, 820.0])
             .with_min_inner_size([920.0, 620.0])
-            .with_title(format!("commscraft v{APP_VERSION}")),
+            .with_icon(Arc::new(brand::window_icon_data()))
+            .with_title(format!("CommsCraft v{APP_VERSION}")),
         ..Default::default()
     };
 
@@ -221,6 +308,7 @@ mod tests {
     fn glyph_allowlist_no_tofu_chars_in_ui_sources() {
         let files = [
             ("main.rs", include_str!("main.rs")),
+            ("brand.rs", include_str!("brand.rs")),
             ("menu.rs", include_str!("menu.rs")),
             ("skins.rs", include_str!("skins.rs")),
             ("palette.rs", include_str!("palette.rs")),
@@ -307,7 +395,7 @@ mod tests {
         let mut state = AppState::new(Arc::new(engine), Arc::new(rt));
         let ctx = egui::Context::default();
 
-        for skin in [skins::SkinKind::SlateDark, skins::SkinKind::CrispLight] {
+        for skin in skins::SkinKind::ALL {
             state.skin = skin;
             apply_skin(&ctx, skin);
             let pal = palette_for(skin);
@@ -348,5 +436,23 @@ mod tests {
         assert_eq!(prefs.skin_kind(), skins::SkinKind::CrispLight);
         prefs.set_skin_kind(skins::SkinKind::MidnightIndigo);
         assert_eq!(prefs.skin_kind(), skins::SkinKind::MidnightIndigo);
+        prefs.set_skin_kind(skins::SkinKind::WarmSand);
+        assert_eq!(prefs.skin_kind(), skins::SkinKind::WarmSand);
+    }
+
+    #[test]
+    fn window_icon_is_64x64_rgba_with_opaque_pixels() {
+        let icon = brand::window_icon_data();
+        assert_eq!(icon.width, 64);
+        assert_eq!(icon.height, 64);
+        assert_eq!(icon.rgba.len(), 64 * 64 * 4);
+        let opaque_pixels = icon
+            .rgba
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .filter(|px| px[3] > 0)
+            .count();
+        assert!(opaque_pixels > 2000);
     }
 }

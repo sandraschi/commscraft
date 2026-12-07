@@ -1,3 +1,4 @@
+use crate::brand::adapter_pill;
 use crate::skins::{apply_skin, card_frame, status_dot, Palette, SkinKind};
 use crate::state::AppState;
 
@@ -42,7 +43,7 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
                     pal.muted
                 };
                 status_dot(ui, dot_color);
-                ui.label(egui::RichText::new(h.adapter.as_str()).strong());
+                adapter_pill(ui, h.adapter);
                 ui.label(format!("[{} | {}]", h.tier, h.status));
                 ui.label(egui::RichText::new(&h.detail).color(pal.muted));
             });

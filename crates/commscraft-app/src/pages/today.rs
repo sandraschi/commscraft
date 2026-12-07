@@ -1,12 +1,67 @@
 use commscraft_core::AdapterKind;
 use serde_json::json;
 
+use crate::brand::{adapter_pill, kpi_card};
 use crate::skins::{card_frame, Palette};
 use crate::state::AppState;
 
 pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
     ui.heading("Today / Unified Inbox");
-    ui.label("Sanitized inbound messages across non-email adapters (7-day TTL default).");
+    ui.label(
+        egui::RichText::new(
+            "Sanitized inbound messages across non-email adapters (7-day TTL default).",
+        )
+        .color(pal.muted),
+    );
+    ui.add_space(8.0);
+
+    let configured_count = state.adapters.iter().filter(|a| a.configured).count();
+    let sent_count = state.outbox.iter().filter(|o| o.status == "sent").count();
+    let fail_count = state.outbox.iter().filter(|o| o.status == "failed").count();
+    let pending_approvals = state
+        .approvals
+        .iter()
+        .filter(|a| a.status == "pending")
+        .count();
+
+    ui.horizontal_wrapped(|ui| {
+        kpi_card(
+            ui,
+            pal,
+            "CONFIGURED ADAPTERS",
+            &format!("{configured_count}/{}", state.adapters.len()),
+            "Direct native Rust",
+            pal.accent,
+        );
+        kpi_card(
+            ui,
+            pal,
+            "INBOX CACHED",
+            &state.inbound.len().to_string(),
+            "Sanitized WAL SQLite",
+            pal.ok,
+        );
+        kpi_card(
+            ui,
+            pal,
+            "OUTBOX SENT / FAIL",
+            &format!("{sent_count} / {fail_count}"),
+            "Durable delivery ledger",
+            if fail_count > 0 { pal.err } else { pal.ok },
+        );
+        kpi_card(
+            ui,
+            pal,
+            "PENDING APPROVALS",
+            &pending_approvals.to_string(),
+            "Phone-in-the-loop gate",
+            if pending_approvals > 0 {
+                pal.warn
+            } else {
+                pal.muted
+            },
+        );
+    });
     ui.add_space(8.0);
 
     card_frame(ui, pal, Some(pal.accent), |ui| {
@@ -117,9 +172,7 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
                 }
                 card_frame(ui, pal, None, |ui| {
                     ui.horizontal(|ui| {
-                        ui.label(
-                            egui::RichText::new(format!("[{}]", item.adapter.as_str())).strong(),
-                        );
+                        adapter_pill(ui, item.adapter);
                         ui.label(format!("#{}", item.channel_id));
                         ui.label(format!("by {}", item.author_name));
                         ui.label(egui::RichText::new(&item.received_at).color(pal.muted));
