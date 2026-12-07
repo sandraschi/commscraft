@@ -1,5 +1,8 @@
+pub mod bluesky;
 pub mod discord;
 pub mod discord_ws;
+pub mod mastodon;
+pub mod matrix;
 pub mod slack;
 pub mod stubs;
 pub mod telegram;
@@ -39,6 +42,30 @@ pub fn list_adapter_health(cfg: &CommsConfig) -> Vec<AdapterHealth> {
                         "Incoming webhook configured".to_string()
                     } else {
                         "Set SLACK_BOT_TOKEN or SLACK_WEBHOOK_URL in .env".to_string()
+                    },
+                ),
+                AdapterKind::Matrix => (
+                    cfg.matrix_homeserver.is_some() && cfg.matrix_access_token.is_some(),
+                    if let Some(hs) = cfg.matrix_homeserver.as_deref() {
+                        format!("Client-Server v3 ({hs})")
+                    } else {
+                        "Set MATRIX_HOMESERVER + MATRIX_ACCESS_TOKEN in .env".to_string()
+                    },
+                ),
+                AdapterKind::Bluesky => (
+                    cfg.bluesky_handle.is_some() && cfg.bluesky_app_password.is_some(),
+                    if let Some(h) = cfg.bluesky_handle.as_deref() {
+                        format!("AT Protocol ({h} @ {})", cfg.bluesky_pds_url)
+                    } else {
+                        "Set BLUESKY_HANDLE + BLUESKY_APP_PASSWORD in .env".to_string()
+                    },
+                ),
+                AdapterKind::Mastodon => (
+                    cfg.mastodon_instance_url.is_some() && cfg.mastodon_access_token.is_some(),
+                    if let Some(inst) = cfg.mastodon_instance_url.as_deref() {
+                        format!("Mastodon REST v1 ({inst})")
+                    } else {
+                        "Set MASTODON_INSTANCE_URL + MASTODON_ACCESS_TOKEN in .env".to_string()
                     },
                 ),
                 other => (
@@ -95,6 +122,18 @@ pub async fn send_unified(
             let client = slack::SlackClient::from_config(cfg)?;
             client.send_message(target_id, text, thread_ts).await
         }
+        AdapterKind::Matrix => {
+            let client = matrix::MatrixClient::from_config(cfg)?;
+            client.send_message(target_id, text).await
+        }
+        AdapterKind::Bluesky => {
+            let client = bluesky::BlueskyClient::from_config(cfg)?;
+            client.create_post(text).await
+        }
+        AdapterKind::Mastodon => {
+            let client = mastodon::MastodonClient::from_config(cfg)?;
+            client.post_status(text, parse_mode, thread_ts).await
+        }
         other => stubs::StubAdapter::new(other).send(target_id, text),
     }
 }
@@ -118,6 +157,18 @@ pub async fn fetch_recent(
         AdapterKind::Slack => {
             let client = slack::SlackClient::from_config(cfg)?;
             client.conversations_history(channel_id, limit).await
+        }
+        AdapterKind::Matrix => {
+            let client = matrix::MatrixClient::from_config(cfg)?;
+            client.room_messages(channel_id, limit).await
+        }
+        AdapterKind::Bluesky => {
+            let client = bluesky::BlueskyClient::from_config(cfg)?;
+            client.get_author_feed(channel_id, limit).await
+        }
+        AdapterKind::Mastodon => {
+            let client = mastodon::MastodonClient::from_config(cfg)?;
+            client.home_timeline(limit).await
         }
         other => stubs::StubAdapter::new(other).fetch_recent(channel_id, limit),
     }

@@ -1,3 +1,5 @@
+use std::time::Duration;
+
 use futures_util::{SinkExt, StreamExt};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -17,6 +19,10 @@ pub enum GatewayEvent {
         heartbeat_interval_ms: u64,
     },
     HeartbeatAck,
+    Reconnect,
+    InvalidSession {
+        resumable: bool,
+    },
     Ready {
         session_id: String,
         username: String,
@@ -70,6 +76,10 @@ pub fn parse_gateway_frame(raw: &str) -> CommsResult<(Option<u64>, GatewayEvent)
     let d = v.get("d").unwrap_or(&Value::Null);
 
     let event = match op {
+        7 => GatewayEvent::Reconnect,
+        9 => GatewayEvent::InvalidSession {
+            resumable: d.as_bool().unwrap_or(false),
+        },
         10 => {
             let interval = d
                 .get("heartbeat_interval")
@@ -154,8 +164,13 @@ pub fn parse_gateway_frame(raw: &str) -> CommsResult<(Option<u64>, GatewayEvent)
     Ok((seq, event))
 }
 
-/// Connect to Discord Gateway WS and forward parsed events until the channel closes
-/// or the socket terminates.
+/// Compute bounded exponential backoff duration in seconds for reconnect attempts.
+pub fn reconnect_backoff_secs(attempt: u32) -> u64 {
+    let shift = attempt.min(5);
+    (1_u64 << shift).min(30)
+}
+
+/// Run a single Discord Gateway WS session with active heartbeat timer and sequence tracking.
 pub async fn run_gateway_session(
     ws_url: &str,
     token: &str,
@@ -168,24 +183,72 @@ pub async fn run_gateway_session(
     let (mut write, mut read) = ws_stream.split();
 
     let mut identified = false;
-    while let Some(frame_res) = read.next().await {
-        let frame = frame_res.map_err(|e| CommsError::WebSocket(e.to_string()))?;
-        if let WsMessage::Text(text) = frame {
-            let (_seq, ev) = parse_gateway_frame(text.as_str())?;
-            if let GatewayEvent::Hello { .. } = ev {
-                if !identified {
-                    let identify = build_identify_payload(token, intents);
-                    write
-                        .send(WsMessage::Text(identify.to_string().into()))
-                        .await
-                        .map_err(|e| CommsError::WebSocket(e.to_string()))?;
-                    identified = true;
-                }
+    let mut last_seq: Option<u64> = None;
+    let mut hb_interval = tokio::time::interval(Duration::from_secs(41));
+    hb_interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+
+    loop {
+        tokio::select! {
+            _ = hb_interval.tick(), if identified => {
+                let hb = build_heartbeat_payload(last_seq);
+                write
+                    .send(WsMessage::Text(hb.to_string().into()))
+                    .await
+                    .map_err(|e| CommsError::WebSocket(e.to_string()))?;
             }
-            if tx.send(ev).await.is_err() {
-                break;
+            maybe_frame = read.next() => {
+                let Some(frame_res) = maybe_frame else {
+                    break;
+                };
+                let frame = frame_res.map_err(|e| CommsError::WebSocket(e.to_string()))?;
+                if let WsMessage::Text(text) = frame {
+                    let (seq, ev) = parse_gateway_frame(text.as_str())?;
+                    if seq.is_some() {
+                        last_seq = seq;
+                    }
+                    if let GatewayEvent::Hello { heartbeat_interval_ms } = ev {
+                        let ms = heartbeat_interval_ms.clamp(5_000, 120_000);
+                        hb_interval = tokio::time::interval(Duration::from_millis(ms));
+                        hb_interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+                        if !identified {
+                            let identify = build_identify_payload(token, intents);
+                            write
+                                .send(WsMessage::Text(identify.to_string().into()))
+                                .await
+                                .map_err(|e| CommsError::WebSocket(e.to_string()))?;
+                            identified = true;
+                        }
+                    }
+                    let should_reconnect = matches!(ev, GatewayEvent::Reconnect | GatewayEvent::InvalidSession { .. });
+                    if tx.send(ev).await.is_err() || should_reconnect {
+                        break;
+                    }
+                }
             }
         }
     }
     Ok(())
+}
+
+/// Run Gateway WS with bounded exponential backoff reconnect until `max_reconnects` or receiver drop.
+pub async fn run_gateway_with_reconnect(
+    ws_url: &str,
+    token: &str,
+    intents: u64,
+    tx: mpsc::Sender<GatewayEvent>,
+    max_reconnects: u32,
+) -> CommsResult<()> {
+    let mut attempt: u32 = 0;
+    loop {
+        if tx.is_closed() {
+            return Ok(());
+        }
+        let _ = run_gateway_session(ws_url, token, intents, tx.clone()).await;
+        if tx.is_closed() || attempt >= max_reconnects {
+            return Ok(());
+        }
+        let wait = reconnect_backoff_secs(attempt);
+        attempt = attempt.saturating_add(1);
+        tokio::time::sleep(Duration::from_secs(wait)).await;
+    }
 }

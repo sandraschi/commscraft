@@ -16,6 +16,7 @@ pub mod model;
 pub mod notify;
 pub mod sanitize;
 pub mod store;
+pub mod watcher;
 
 pub use bus::{CommsEngine, APP_VERSION};
 pub use config::CommsConfig;

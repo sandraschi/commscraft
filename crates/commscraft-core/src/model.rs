@@ -48,21 +48,25 @@ impl AdapterKind {
 
     pub fn tier(self) -> &'static str {
         match self {
-            Self::Discord | Self::Telegram | Self::Slack => "tier1-native",
-            Self::Matrix | Self::Bluesky | Self::Mastodon => "tier1-planned",
+            Self::Discord
+            | Self::Telegram
+            | Self::Slack
+            | Self::Matrix
+            | Self::Bluesky
+            | Self::Mastodon => "tier1-native",
             Self::Teams | Self::WhatsApp | Self::Signal => "tier2-bridge",
         }
     }
 
     pub fn implementation_status(self) -> &'static str {
         match self {
-            Self::Discord | Self::Telegram | Self::Slack => "Implemented",
-            Self::Matrix
+            Self::Discord
+            | Self::Telegram
+            | Self::Slack
+            | Self::Matrix
             | Self::Bluesky
-            | Self::Mastodon
-            | Self::Teams
-            | Self::WhatsApp
-            | Self::Signal => "Planned",
+            | Self::Mastodon => "Implemented",
+            Self::Teams | Self::WhatsApp | Self::Signal => "Planned",
         }
     }
 }
