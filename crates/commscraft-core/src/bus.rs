@@ -253,8 +253,14 @@ impl CommsEngine {
             "devcraft_sync_routes" => {
                 let guild_id = req_guild(p, &self.config)?;
                 let root = opt_str(p, "repos_root")
+                    .or_else(|| std::env::var("COMMSCRAFT_REPOS_ROOT").ok())
+                    .filter(|s| !s.trim().is_empty())
                     .map(std::path::PathBuf::from)
-                    .unwrap_or_else(|| std::path::PathBuf::from(r"D:\Dev\repos"));
+                    .ok_or_else(|| {
+                        CommsError::InvalidInput(
+                            "repos_root is required (or set COMMSCRAFT_REPOS_ROOT)".to_string(),
+                        )
+                    })?;
                 devcraft::sync_repo_channel_routes(&self.store, &self.config, &guild_id, &root)
                     .await
             }

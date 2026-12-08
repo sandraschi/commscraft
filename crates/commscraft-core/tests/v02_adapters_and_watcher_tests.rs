@@ -420,7 +420,7 @@ async fn devcraft_sync_repo_channel_routes_rejects_missing_dir() -> TestResult {
         &store,
         &cfg,
         "10",
-        &PathBuf::from("D:/Dev/repos/does-not-exist-99999"),
+        &std::env::temp_dir().join("commscraft-does-not-exist-99999"),
     )
     .await;
     assert!(err.is_err());

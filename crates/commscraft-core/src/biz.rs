@@ -12,22 +12,7 @@ use crate::store::CommsStore;
 
 /// Resolve local `smbcraft-mcp.exe` (craft-biz cockpit CLI) without any sibling crate path deps.
 pub fn resolve_smbcraft_bin(explicit: Option<&str>) -> Option<PathBuf> {
-    if let Some(raw) = explicit {
-        let p = PathBuf::from(raw.trim());
-        if p.is_file() {
-            return Some(p);
-        }
-    }
-    let candidates = [
-        PathBuf::from(r"D:\Dev\repos\smbcraft\target\release\smbcraft-mcp.exe"),
-        std::env::var("LOCALAPPDATA")
-            .map(PathBuf::from)
-            .unwrap_or_default()
-            .join("Programs")
-            .join("SMBCraft")
-            .join("smbcraft-mcp.exe"),
-    ];
-    candidates.into_iter().find(|p| p.is_file())
+    crate::config::resolve_sibling_bin(explicit, "smbcraft-mcp", "SMBCraft")
 }
 
 /// Execute `smbcraft-mcp.exe tool <tool_name> [args...]` and return parsed JSON.

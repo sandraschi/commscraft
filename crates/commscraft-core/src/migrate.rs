@@ -19,11 +19,19 @@ pub struct MigrationReport {
     pub outbox_imported: usize,
 }
 
-/// Discover sibling legacy `discord-mcp` and `comms-mcp` SQLite databases (read-only).
+/// Locate legacy `discord-mcp` and `comms-mcp` SQLite databases (read-only). Nothing is guessed:
+/// set `COMMSCRAFT_LEGACY_DISCORD_DB` and/or `COMMSCRAFT_LEGACY_COMMS_DB`, or pass paths
+/// explicitly to the `migrate_legacy` operation.
 pub fn default_legacy_paths() -> (Option<PathBuf>, Option<PathBuf>) {
-    let dc = PathBuf::from(r"D:\Dev\repos\discord-mcp\data\discord_mcp.db");
-    let cm = PathBuf::from(r"D:\Dev\repos\comms-mcp\data\comms.db");
-    (dc.is_file().then_some(dc), cm.is_file().then_some(cm))
+    let from_env = |key: &str| {
+        std::env::var_os(key)
+            .map(PathBuf::from)
+            .filter(|p| p.is_file())
+    };
+    (
+        from_env("COMMSCRAFT_LEGACY_DISCORD_DB"),
+        from_env("COMMSCRAFT_LEGACY_COMMS_DB"),
+    )
 }
 
 /// Non-destructively import routes, dedupe threads, approvals, inbound, and outbox rows

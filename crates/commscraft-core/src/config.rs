@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 /// 1. Explicit override (builder / test)
 /// 2. Process environment variables
 /// 3. Repo `.env` file
-/// 4. Sibling legacy repo `.env` files (`discord-mcp`, `comms-mcp`, read-only fallback)
+/// 4. Optional extra env files listed in `COMMSCRAFT_LEGACY_ENV_FILES` (opt-in, read-only)
 #[derive(Debug, Clone)]
 pub struct CommsConfig {
     pub db_path: PathBuf,
@@ -44,14 +44,17 @@ pub struct CommsConfig {
 impl CommsConfig {
     pub fn load() -> Self {
         let mut fallback_env: HashMap<String, String> = HashMap::new();
-        // Lowest precedence first so higher precedence overwrites.
-        for sibling in [
-            PathBuf::from(r"D:\Dev\repos\comms-mcp\.env"),
-            PathBuf::from(r"D:\Dev\repos\discord-mcp\.env"),
-            PathBuf::from(".env"),
-        ] {
-            if sibling.is_file() {
-                for (k, v) in parse_dotenv(&sibling) {
+        // Lowest precedence first so higher precedence overwrites. Extra legacy env files are
+        // opt-in only via COMMSCRAFT_LEGACY_ENV_FILES (platform path-list separator), so no
+        // other repo's secrets are ever read implicitly.
+        let mut env_files: Vec<PathBuf> = Vec::new();
+        if let Some(list) = std::env::var_os("COMMSCRAFT_LEGACY_ENV_FILES") {
+            env_files.extend(std::env::split_paths(&list));
+        }
+        env_files.push(PathBuf::from(".env"));
+        for env_file in env_files {
+            if env_file.is_file() {
+                for (k, v) in parse_dotenv(&env_file) {
                     fallback_env.insert(k, v);
                 }
             }
@@ -198,20 +201,38 @@ fn default_db_path() -> PathBuf {
 }
 
 fn resolve_devcraft_bin(explicit: Option<String>) -> Option<PathBuf> {
+    resolve_sibling_bin(explicit.as_deref(), "devcraft-mcp", "DevCraft")
+}
+
+/// Locate a sibling craft executable without machine-specific paths: explicit override first,
+/// then the per-user install dir (`%LOCALAPPDATA%\Programs\<install_dir>`), then `PATH`.
+pub fn resolve_sibling_bin(
+    explicit: Option<&str>,
+    bin_stem: &str,
+    install_dir: &str,
+) -> Option<PathBuf> {
     if let Some(raw) = explicit {
-        let p = PathBuf::from(raw);
+        let p = PathBuf::from(raw.trim());
         if p.is_file() {
             return Some(p);
         }
     }
-    let candidates = [
-        PathBuf::from(r"D:\Dev\repos\devcraft\target\release\devcraft-mcp.exe"),
-        std::env::var("LOCALAPPDATA")
-            .map(PathBuf::from)
-            .unwrap_or_default()
+    let file_name = if cfg!(windows) {
+        format!("{bin_stem}.exe")
+    } else {
+        bin_stem.to_string()
+    };
+    if let Some(local) = std::env::var_os("LOCALAPPDATA") {
+        let p = PathBuf::from(local)
             .join("Programs")
-            .join("DevCraft")
-            .join("devcraft-mcp.exe"),
-    ];
-    candidates.into_iter().find(|p| p.is_file())
+            .join(install_dir)
+            .join(&file_name);
+        if p.is_file() {
+            return Some(p);
+        }
+    }
+    let path_var = std::env::var_os("PATH")?;
+    std::env::split_paths(&path_var)
+        .map(|dir| dir.join(&file_name))
+        .find(|p| p.is_file())
 }
