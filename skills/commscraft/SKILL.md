@@ -19,7 +19,8 @@ Use `commscraft` for all real-time and social communications **except email** (`
    - Craft-Biz / SMBCraft bridge: `biz_status`, `biz_invoices`, `biz_tasks`, `biz_notify_event`
    - Local-first AI workflows: `ai_triage_inbox`, `ai_draft_reply`, `ai_daily_briefing`
    - Remote approvals: `approval_create`, `approval_list`, `approval_resolve`
-   - Memops & reactions: `memops_distill`, `reaction_trigger`, `rules_list`, `rules_upsert`
+   - Memops & reactions: `memops_distill`, `reaction_trigger`, `rules_list`, `rules_upsert`, `rules_evaluate`
+   - Migration & backups: `migrate_legacy`, `export_snapshot`
 
 2. `commscraft_discord` -- deep Discord REST v10 operations:
    - `me`, `guilds`, `channels`, `tree`, `messages`, `send`, `edit`, `delete`, `pins`, `pin`, `unpin`, `react`, `threads`, `create_thread`, `forum_post`, `roles`, `permission_overwrite`, `ban`, `timeout`, `invites`, `webhooks`, `audit_log`

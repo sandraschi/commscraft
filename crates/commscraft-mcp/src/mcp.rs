@@ -52,6 +52,9 @@ pub fn tools_list() -> Value {
                                 "reaction_trigger",
                                 "rules_list",
                                 "rules_upsert",
+                                "rules_evaluate",
+                                "migrate_legacy",
+                                "export_snapshot",
                                 "ai_triage_inbox",
                                 "ai_draft_reply",
                                 "ai_daily_briefing",
@@ -98,7 +101,10 @@ pub fn tools_list() -> Value {
                         "query": { "type": "string" },
                         "targets": { "type": "array" },
                         "interval_minutes": { "type": "integer" },
-                        "next_run_at": { "type": "string" }
+                        "next_run_at": { "type": "string" },
+                        "discord_db": { "type": "string" },
+                        "comms_db": { "type": "string" },
+                        "out_path": { "type": "string" }
                     }
                 }
             },

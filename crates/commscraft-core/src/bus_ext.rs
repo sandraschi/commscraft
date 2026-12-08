@@ -22,6 +22,9 @@ pub async fn dispatch_ext(
         "schedule_list" => Some(op_schedule_list(engine)),
         "schedule_delete" => Some(op_schedule_delete(engine, p)),
         "schedule_run_due" => Some(op_schedule_run_due(engine, p).await),
+        "migrate_legacy" => Some(op_migrate_legacy(engine, p)),
+        "rules_evaluate" => Some(op_rules_evaluate(engine, p)),
+        "export_snapshot" => Some(op_export_snapshot(engine, p)),
         "ai_triage_inbox" => {
             let limit = opt_usize(p, "limit", 20);
             Some(crate::ai_workflows::triage_inbox(&engine.store, &engine.config, limit).await)
@@ -331,6 +334,68 @@ async fn op_schedule_run_due(engine: &CommsEngine, p: &Value) -> CommsResult<Val
         "due_count": ran.len(),
         "results": ran,
     }))
+}
+
+fn op_migrate_legacy(engine: &CommsEngine, p: &Value) -> CommsResult<Value> {
+    let dry_run = opt_bool(p, "dry_run", true);
+    let (def_dc, def_cm) = crate::migrate::default_legacy_paths();
+    let dc = opt_str(p, "discord_db")
+        .map(std::path::PathBuf::from)
+        .or(def_dc);
+    let cm = opt_str(p, "comms_db")
+        .map(std::path::PathBuf::from)
+        .or(def_cm);
+    let report = crate::migrate::migrate_legacy_dbs(
+        &engine.store,
+        dc.as_deref(),
+        cm.as_deref(),
+        engine.config.retention_days,
+        dry_run,
+    )?;
+    Ok(json!({ "success": true, "report": report }))
+}
+
+fn op_rules_evaluate(engine: &CommsEngine, p: &Value) -> CommsResult<Value> {
+    let adapter: AdapterKind = opt_str(p, "adapter")
+        .map(|s| s.parse())
+        .transpose()?
+        .unwrap_or(AdapterKind::Discord);
+    let trigger_kind = opt_str(p, "trigger_kind").unwrap_or_else(|| "message".to_string());
+    let text = req_str(p, "text")?;
+    let rules = engine.store.list_rules()?;
+    let matches = crate::rules_engine::evaluate_rules(&rules, adapter, &trigger_kind, &text);
+    Ok(json!({
+        "success": true,
+        "matched_count": matches.len(),
+        "matches": matches,
+    }))
+}
+
+fn op_export_snapshot(engine: &CommsEngine, p: &Value) -> CommsResult<Value> {
+    let snapshot = json!({
+        "version": crate::APP_VERSION,
+        "exported_at": chrono::Utc::now().to_rfc3339(),
+        "allowlist": engine.store.list_allowlist(None)?,
+        "notify_routes": engine.store.list_notify_routes()?,
+        "rules": engine.store.list_rules()?,
+        "scheduled_jobs": engine.store.list_scheduled_jobs()?,
+        "approvals": engine.store.list_approvals(None)?,
+        "telemetry": engine.store.load_telemetry()?,
+    });
+    if let Some(out_path) = opt_str(p, "out_path") {
+        let path = std::path::PathBuf::from(&out_path);
+        if let Some(parent) = path.parent() {
+            if !parent.as_os_str().is_empty() {
+                std::fs::create_dir_all(parent)?;
+            }
+        }
+        std::fs::write(&path, serde_json::to_string_pretty(&snapshot)?)?;
+        return Ok(json!({
+            "success": true,
+            "written_to": path.display().to_string(),
+        }));
+    }
+    Ok(json!({ "success": true, "snapshot": snapshot }))
 }
 
 async fn op_biz_notify(engine: &CommsEngine, p: &Value) -> CommsResult<Value> {
