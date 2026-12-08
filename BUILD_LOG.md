@@ -2,6 +2,14 @@
 
 Running record of release and NSIS installer builds for `commscraft`.
 
+## 2026-12-08 -- v0.9.0 (Legacy Migrator, Rule Engine, Live Slack Watcher, Snapshot Export, xtask Gate)
+
+- **Pre-build Gates:** `cargo fmt --all --check` clean, `cargo clippy --workspace --all-targets --all-features -- -D warnings` clean, `cargo xtask layers` OK (64 `.rs` files, max 575 lines), `cargo test --workspace`: **113 passed, 0 failed, 0 ignored**.
+- **Measured Artifacts (gitignored `dist/` + `SHA256SUMS.txt`):**
+  - `commscraft-mcp.exe`: **8.13 MB**
+  - `commscraft.exe`: **23.03 MB**
+  - `commscraft-0.9.0-setup.exe`: **12.43 MB**
+
 ## 2026-12-08 -- v0.8.0 (CRAFT_MENU_BAR_STANDARD 10-Item Help Suite + Safe Rust + NSIS)
 
 - **Pre-build Gates:** `cargo fmt --all --check` clean, `cargo clippy --workspace --all-targets --all-features -- -D warnings` clean (`#![forbid(unsafe_code)]`), `cargo test --workspace`: **103 passed, 0 failed, 0 ignored**.

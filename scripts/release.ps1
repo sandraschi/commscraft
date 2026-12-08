@@ -14,6 +14,9 @@ if ($LASTEXITCODE -ne 0) { throw "cargo fmt --all --check failed" }
 cargo clippy --workspace --all-targets --all-features -- -D warnings
 if ($LASTEXITCODE -ne 0) { throw "cargo clippy failed" }
 
+cargo xtask layers
+if ($LASTEXITCODE -ne 0) { throw "cargo xtask layers failed" }
+
 if (-not $SkipTests) {
     Write-Host "[commscraft] Running workspace test suite..."
     cargo test --workspace
@@ -36,7 +39,7 @@ foreach ($exe in $exes) {
     Copy-Item -Force $exe $distDir
 }
 
-$version = "0.8.0"
+$version = "0.9.0"
 $makensis = (Get-Command makensis -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source)
 if (-not $makensis -and (Test-Path "C:\Program Files (x86)\NSIS\makensis.exe")) {
     $makensis = "C:\Program Files (x86)\NSIS\makensis.exe"

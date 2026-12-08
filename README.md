@@ -20,7 +20,9 @@ Pure-Rust ArtCraft unified communications cockpit and MCP server covering **all 
 |------|--------|-------|
 | WAL SQLite Store (inbox TTL + FTS5 full-text search, outbox + retry, allowlist, routes, dedupe threads, approvals, rules, scheduled jobs, telemetry) | Implemented | Bundled `rusqlite` `0.43` in WAL mode with FTS5 |
 | Cross-Adapter Broadcast (`broadcast`) & Outbox Retry (`outbox_retry`) | Implemented | Allowlist-enforced multi-adapter fan-out + durable retry |
-| Scheduled Comms Jobs (`schedule_upsert`/`list`/`delete`/`run_due`) & Live Discord Gateway Watcher toggle | Implemented | Persistent SQLite schedule + background WS runner |
+| Scheduled Comms Jobs (`schedule_upsert`/`list`/`delete`/`run_due`) & Live Discord Gateway / Slack Socket Mode Watchers | Implemented | Persistent SQLite schedule + background WS runners |
+| Automation Rule Engine (`rules_evaluate`), Legacy DB Migrator (`migrate_legacy` from `discord-mcp`/`comms-mcp`), & Non-Secret Snapshot Export (`export_snapshot`) | Implemented | Read-only legacy migration + safe JSON backup |
+| Architectural Layer Gate (`cargo xtask layers`) | Implemented | Verifies L1 purity, zero `../../../` deps, `#![forbid(unsafe_code)]`, all `.rs` < 600 lines |
 | Universal Fleet Notify Bus (`repo:*` / `topic:*` / `default`, severity embeds, rate limiter, `dedupe_key` threads) | Implemented | Dry-run + live dispatch |
 | DevCraft Bridge (`devcraft-mcp tool ...`, morning digest, repo-channel auto-mapper, CI dedupe router, `!todo`/`!claim`/`!release`/`!status`/`!ci`, remote approvals) | Implemented | Invokes local `devcraft-mcp.exe` |
 | Craft-Biz / SMBCraft Bridge (`biz_status`, `biz_invoices`, `biz_tasks`, `biz_notify_event` -> `topic:biz`, invoice reminder drafts) | Implemented | Invokes local `smbcraft-mcp.exe` (zero sibling path deps) |
@@ -64,12 +66,13 @@ just smoke
 just run
 ```
 
-## Verification (v0.8.0)
+## Verification (v0.9.0)
 
-- `cargo test --workspace`: **103 passed, 0 failed, 0 ignored** (includes `HELP.md` 7-section ASCII check, headless render of all 9 Help Center tabs + 3 modals, 40 headless page renders across 10 pages x 4 skins, FTS5 search, outbox retry, broadcast, scheduled jobs, LLM/confirm-gate, Craft-Biz bridge, 64x64 RGBA icon, and tofu glyph guard)
-- `cargo clippy --workspace --all-targets --all-features -- -D warnings`: clean (`#![forbid(unsafe_code)]` across all 3 crates)
+- `cargo test --workspace`: **113 passed, 0 failed, 0 ignored** (includes legacy SQLite migration, rule evaluator, Slack Socket Mode watcher, snapshot export, `HELP.md` 7-section ASCII check, headless render of all 9 Help Center tabs & 3 modals, 40 page renders across 10 pages x 4 skins, FTS5 search, outbox retry, broadcast, scheduled jobs, LLM/confirm-gate, Craft-Biz bridge, 64x64 RGBA icon, and tofu glyph guard)
+- `cargo xtask layers`: **OK** (L1 clean, zero sibling path deps, `#![forbid(unsafe_code)]`, 64 `.rs` files all < 600 lines, max 575)
+- `cargo clippy --workspace --all-targets --all-features -- -D warnings`: clean
 - `cargo fmt --all --check`: clean
 - Release artifacts (`just release-dry` -> gitignored `dist/` + `SHA256SUMS.txt`):
-  - `commscraft-mcp.exe`: **8.05 MB**
-  - `commscraft.exe`: **22.84 MB**
-  - `commscraft-0.8.0-setup.exe` (current-user NSIS): **12.35 MB**
+  - `commscraft-mcp.exe`: **8.13 MB**
+  - `commscraft.exe`: **23.03 MB**
+  - `commscraft-0.9.0-setup.exe` (current-user NSIS): **12.43 MB**

@@ -2,6 +2,16 @@
 
 All notable changes to `commscraft` are documented in this file.
 
+## [0.9.0] - 2026-12-08
+
+### Added
+- **Legacy SQLite Migrator (`migrate.rs`, `migrate_legacy` op)**: non-destructive read-only import of routes, dedupe threads, pending approvals, inbound, and outbox rows from sibling `discord-mcp` and `comms-mcp` SQLite databases (supports `dry_run: true`).
+- **Automation Rule Engine (`rules_engine.rs`, `rules_evaluate` op)**: deterministic keyword, prefix, exact, and reaction matching wired into both Discord Gateway and Slack Socket Mode watchers.
+- **Live Slack Socket Mode Watcher (`watcher.rs`, `state.rs`, `pages/bridge.rs`)**: Start/Stop background Slack `events_api` streaming alongside the Discord Gateway watcher.
+- **Non-Secret Snapshot Export (`export_snapshot` op + `File > Export Snapshot JSON`)**: exports allowlist, routes, rules, scheduled jobs, approvals, and telemetry as JSON with zero secrets.
+- **Architectural Layer Gate (`xtask`, `.cargo/config.toml`)**: `cargo xtask layers` wired into `scripts/release.ps1` enforcing L1 purity, zero `../../../` sibling deps, `#![forbid(unsafe_code)]`, and `< 600` lines per `.rs` file.
+- 10 new integration tests (**113 passed, 0 failed**).
+
 ## [0.8.0] - 2026-12-08
 
 ### Added
