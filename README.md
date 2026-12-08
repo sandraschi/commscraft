@@ -16,6 +16,8 @@ Pure-Rust ArtCraft unified communications cockpit and MCP server covering **all 
 
 ## Feature Matrix (Honest Status)
 
+"Implemented" means code-complete and tested against local mock servers. Only Discord REST has been confirmed against the real service so far (see "Live verification" below).
+
 | Area | Status | Notes |
 |------|--------|-------|
 | WAL SQLite Store (inbox TTL + FTS5 full-text search, outbox + retry, allowlist, routes, dedupe threads, approvals, rules, scheduled jobs, telemetry) | Implemented | Bundled `rusqlite` `0.43` in WAL mode with FTS5 |
@@ -52,7 +54,7 @@ Copy `.env.example` to `.env` and fill in tokens for the adapters you use (`comm
 just fmt-check
 just check
 
-# Run full workspace test suite (55 tests)
+# Run full workspace test suite (119 tests; 6 are live smoke tests that skip by default)
 just test
 
 # Run MCP stdio server
@@ -66,10 +68,25 @@ just smoke
 just run
 ```
 
+## Configuration notes
+
+- Precedence: process env, then `./.env`, then optional extra env files listed in `COMMSCRAFT_LEGACY_ENV_FILES` (path-list separated; opt-in, read-only). Other repos' `.env` files are never read implicitly.
+- Sibling binaries (`devcraft-mcp`, `smbcraft-mcp`): `DEVCRAFT_MCP_BIN` / `SMBCRAFT_MCP_BIN`, then `%LOCALAPPDATA%\Programs\<Craft>`, then `PATH`.
+- `devcraft_sync_routes` needs `repos_root` (or `COMMSCRAFT_REPOS_ROOT`); `migrate_legacy` takes explicit DB paths or `COMMSCRAFT_LEGACY_DISCORD_DB` / `COMMSCRAFT_LEGACY_COMMS_DB`.
+
+## Live verification
+
+```powershell
+$env:COMMSCRAFT_LIVE = "1"
+cargo test -p commscraft-core --test live_smoke_tests -- --nocapture
+```
+
+Read-only identity and auth checks per adapter (Discord, Telegram, Slack Web API + Socket Mode URL, Matrix, Bluesky, Mastodon). Skipped unless `COMMSCRAFT_LIVE=1`, and each adapter is skipped when its credentials are missing. Nothing is sent or posted. Status: Discord REST passed on 2026-12-08; the rest are pending credentials. Not covered yet: Discord Gateway session, Slack Socket Mode session, Signal, Teams, WhatsApp (no read-only call available).
+
 ## Verification (v0.9.0)
 
-- `cargo test --workspace`: **113 passed, 0 failed, 0 ignored** (includes legacy SQLite migration, rule evaluator, Slack Socket Mode watcher, snapshot export, `HELP.md` 7-section ASCII check, headless render of all 9 Help Center tabs & 3 modals, 40 page renders across 10 pages x 4 skins, FTS5 search, outbox retry, broadcast, scheduled jobs, LLM/confirm-gate, Craft-Biz bridge, 64x64 RGBA icon, and tofu glyph guard)
-- `cargo xtask layers`: **OK** (L1 clean, zero sibling path deps, `#![forbid(unsafe_code)]`, 64 `.rs` files all < 600 lines, max 575)
+- `cargo test --workspace`: **119 passed, 0 failed, 0 ignored** (113 mock-based plus 6 opt-in live smoke tests that skip without `COMMSCRAFT_LIVE=1`; includes legacy SQLite migration, rule evaluator, Slack Socket Mode watcher, snapshot export, `HELP.md` 7-section ASCII check, headless render of all 9 Help Center tabs & 3 modals, 40 page renders across 10 pages x 4 skins, FTS5 search, outbox retry, broadcast, scheduled jobs, LLM/confirm-gate, Craft-Biz bridge, 64x64 RGBA icon, and tofu glyph guard)
+- `cargo xtask layers`: **OK** (L1 clean, zero sibling path deps, `#![forbid(unsafe_code)]`, 65 `.rs` files all < 600 lines, max 580)
 - `cargo clippy --workspace --all-targets --all-features -- -D warnings`: clean
 - `cargo fmt --all --check`: clean
 - Release artifacts (`just release-dry` -> gitignored `dist/` + `SHA256SUMS.txt`):
