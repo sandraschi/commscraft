@@ -11,3 +11,8 @@
 .env.*
 !.env.example
 .stig/
+
+# Fleet backup artifacts (BUG-097; see mcp-central-docs/standards/GIT_AND_GITHUB.md)
+*.bak-*
+*.bak_*
+*.bak-sync
