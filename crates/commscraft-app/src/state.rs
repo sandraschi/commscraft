@@ -99,6 +99,7 @@ pub struct AppState {
     pub scheduled_jobs: Vec<ScheduledJob>,
     pub hourly_telemetry: Vec<(String, i64)>,
     pub watcher_handle: Option<tokio::task::JoinHandle<()>>,
+    pub slack_watcher_handle: Option<tokio::task::JoinHandle<()>>,
     pub sched_name: String,
     pub sched_target: String,
     pub sched_payload: String,
@@ -216,6 +217,7 @@ impl AppState {
             scheduled_jobs: Vec::new(),
             hourly_telemetry: Vec::new(),
             watcher_handle: None,
+            slack_watcher_handle: None,
             sched_name: String::new(),
             sched_target: ch_default.clone(),
             sched_payload: String::new(),
@@ -353,6 +355,45 @@ impl AppState {
         });
         self.watcher_handle = Some(handle);
         self.status_line = "Discord Gateway watcher running in background.".to_string();
+    }
+
+    pub fn toggle_slack_watcher(&mut self) {
+        if let Some(handle) = self.slack_watcher_handle.take() {
+            handle.abort();
+            self.status_line = "Slack Socket Mode watcher stopped.".to_string();
+            return;
+        }
+        let Some(app_token) = self.engine.config.slack_app_token.clone() else {
+            self.status_line = "[ERR] SLACK_APP_TOKEN not configured for Socket Mode".to_string();
+            return;
+        };
+        let api_base = self.engine.config.slack_api_base.clone();
+        let engine = Arc::clone(&self.engine);
+        let handle = self.runtime.spawn(async move {
+            let Ok(ws_url) =
+                commscraft_core::adapters::slack_ws::open_socket_mode_url(&api_base, &app_token)
+                    .await
+            else {
+                return;
+            };
+            let (tx, mut rx) = tokio::sync::mpsc::channel(64);
+            let ws_task = tokio::spawn(async move {
+                let _ = commscraft_core::adapters::slack_ws::run_slack_socket_session(&ws_url, tx)
+                    .await;
+            });
+            while let Some(ev) = rx.recv().await {
+                let _ = commscraft_core::watcher::process_slack_socket_event(
+                    &engine.store,
+                    &engine.config,
+                    &ev,
+                    false,
+                )
+                .await;
+            }
+            ws_task.abort();
+        });
+        self.slack_watcher_handle = Some(handle);
+        self.status_line = "Slack Socket Mode watcher running in background.".to_string();
     }
 
     pub fn spawn_ops(&mut self, tag: impl Into<String>, op: impl Into<String>, params: Value) {

@@ -29,6 +29,28 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
                 .color(if running { pal.ok } else { pal.muted }),
             );
         });
+        ui.horizontal(|ui| {
+            ui.label(egui::RichText::new("Live Slack Socket Mode Watcher").strong());
+            let slack_running = state.slack_watcher_handle.is_some();
+            if ui
+                .button(if slack_running {
+                    "Stop Slack Watcher"
+                } else {
+                    "Start Slack Watcher"
+                })
+                .clicked()
+            {
+                state.toggle_slack_watcher();
+            }
+            ui.label(
+                egui::RichText::new(if slack_running {
+                    "[RUNNING] streaming Slack events_api"
+                } else {
+                    "[STOPPED] requires SLACK_APP_TOKEN (xapp-...)"
+                })
+                .color(if slack_running { pal.ok } else { pal.muted }),
+            );
+        });
         ui.separator();
         ui.label(egui::RichText::new("Mobile Command Tester").strong());
         ui.horizontal(|ui| {

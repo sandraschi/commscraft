@@ -35,6 +35,18 @@ pub fn show_menu_bar(ui: &mut egui::Ui, state: &mut AppState) {
                 state.spawn_ops("status", "status", json!({}));
                 ui.close();
             }
+            if ui.button("Export Snapshot JSON").clicked() {
+                state.spawn_ops("export_snapshot", "export_snapshot", json!({}));
+                ui.close();
+            }
+            if ui.button("Migrate Legacy DBs (Dry Run)").clicked() {
+                state.spawn_ops(
+                    "migrate_legacy_dry",
+                    "migrate_legacy",
+                    json!({ "dry_run": true }),
+                );
+                ui.close();
+            }
             ui.separator();
             if ui.button("Quit").clicked() {
                 ctx.send_viewport_cmd(egui::ViewportCommand::Close);
