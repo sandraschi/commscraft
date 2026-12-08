@@ -2,6 +2,16 @@
 
 All notable changes to `commscraft` are documented in this file.
 
+## [0.8.0] - 2026-12-08
+
+### Added
+- **Full `CRAFT_MENU_BAR_STANDARD` Help & Menu Suite**:
+  - Real user-facing `HELP.md` at repo root with all 7 mandatory sections (`Get Started`, `Functions`, `Usage (GUI, CLI & MCP)`, `Tips & Tricks`, `Common Pitfalls & Safety`, `Planned Extensions`, `Other Crafts`).
+  - Tabbed in-app **Help Center** (`help_center.rs`) with 9 tabs (`Get Started`, `Functions`, `Usage`, `Tips & Tricks`, `Pitfalls & Safety`, `Planned Extensions`, `Other Crafts`, `Skills`, `HELP.md`) plus `Keyboard Shortcuts` (`F1` / `Ctrl+/`), `Licenses & Notices`, and `About CommsCraft`.
+  - Expanded 10-item `Help` menu, `switch_on_hover` across all top menu headers (`File`, `Edit`, `View`, `Comms`, `Window`, `Help`), `View -> Show Sidebar Rail` (`Ctrl+B`), and `Window -> Reset Panel Layout`.
+- Enforced `#![forbid(unsafe_code)]` across all 3 workspace crates (`commscraft-core`, `commscraft-mcp`, `commscraft-app`).
+- 2 new Help Center & `HELP.md` compliance tests (**103 passed, 0 failed**).
+
 ## [0.7.0] - 2026-12-07
 
 ### Added

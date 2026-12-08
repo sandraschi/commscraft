@@ -38,7 +38,7 @@ Pure-Rust ArtCraft unified communications cockpit and MCP server covering **all 
 | Microsoft Teams Bridge (Adaptive Card Incoming Webhook / Workflow URL) | Partial | Outbound send implemented; history pull returns explicit `not_implemented` |
 | WhatsApp Cloud API Bridge (`POST /{phone_number_id}/messages`) | Partial | Outbound send implemented; history pull returns explicit `not_implemented` |
 | L2 MCP `2024-11-05` stdio server + `--json` CLI + bundled `skill://commscraft` MCP resource & `commscraft_skill_read` tool + `skills` CLI | Implemented | `commscraft_ops` + `commscraft_discord` + `commscraft_skill_read` + `resources/list`/`read` (`-32002`) |
-| L3 `egui`/`eframe` Desktop Cockpit (10 pages, Chat Dock `Ctrl+J`, Broadcast Prism SVG + GPU brand mark, 64x64 native icon, 4 studio skins, vector rail icons, Today KPI strip, per-adapter pills, Craft menu bar + Window + 5-item Help suite, GPU telemetry chart, `ui.json` prefs, `Ctrl+K`, `Ctrl+Wheel`, `--smoke`) | Implemented | Zero localhost HTTP ports |
+| L3 `egui`/`eframe` Desktop Cockpit (10 pages, Chat Dock `Ctrl+J`, Broadcast Prism SVG + GPU brand mark, 64x64 native icon, 4 studio skins, vector rail icons, Today KPI strip, per-adapter pills, 10-item Craft Menu Bar + `switch_on_hover` + Tabbed Help Center + `HELP.md` + `Ctrl+B` sidebar + `F1` shortcuts, GPU telemetry chart, `ui.json` prefs, `Ctrl+K`, `Ctrl+Wheel`, `--smoke`, `#![forbid(unsafe_code)]`) | Implemented | Zero localhost HTTP ports |
 | Release Packaging (`scripts/release.ps1`, `installer/installer.nsi`, plain exes + NSIS setup + `SHA256SUMS.txt`) | Implemented | Current-user NSIS, no admin UAC |
 
 ## Quick Start
@@ -64,12 +64,12 @@ just smoke
 just run
 ```
 
-## Verification (v0.7.0)
+## Verification (v0.8.0)
 
-- `cargo test --workspace`: **101 passed, 0 failed, 0 ignored** (T2 floor >= 50 doubled; includes SQLite FTS5 search, outbox retry, cross-adapter broadcast, scheduled jobs, 40 headless page renders across 10 pages x 4 studio skins, LLM/tool-calling/confirm-gate tests, AI workflows, Craft-Biz bridge, 64x64 RGBA icon test, and tofu glyph guard)
-- `cargo clippy --workspace --all-targets --all-features -- -D warnings`: clean
+- `cargo test --workspace`: **103 passed, 0 failed, 0 ignored** (includes `HELP.md` 7-section ASCII check, headless render of all 9 Help Center tabs + 3 modals, 40 headless page renders across 10 pages x 4 skins, FTS5 search, outbox retry, broadcast, scheduled jobs, LLM/confirm-gate, Craft-Biz bridge, 64x64 RGBA icon, and tofu glyph guard)
+- `cargo clippy --workspace --all-targets --all-features -- -D warnings`: clean (`#![forbid(unsafe_code)]` across all 3 crates)
 - `cargo fmt --all --check`: clean
 - Release artifacts (`just release-dry` -> gitignored `dist/` + `SHA256SUMS.txt`):
   - `commscraft-mcp.exe`: **8.05 MB**
-  - `commscraft.exe`: **22.76 MB**
-  - `commscraft-0.7.0-setup.exe` (current-user NSIS): **12.33 MB**
+  - `commscraft.exe`: **22.84 MB**
+  - `commscraft-0.8.0-setup.exe` (current-user NSIS): **12.35 MB**
