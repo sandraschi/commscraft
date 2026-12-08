@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 #![deny(
     clippy::unwrap_used,
     clippy::expect_used,
@@ -8,6 +9,7 @@
 
 mod brand;
 mod chat_dock;
+mod help_center;
 mod menu;
 mod pages;
 mod palette;
@@ -52,12 +54,21 @@ impl eframe::App for CommsCraftApp {
         let rt_arc = Arc::clone(&self.state.runtime);
         self.state.chat.poll(&engine_arc, &rt_arc);
 
-        // Ctrl+K toggles command palette; Ctrl+J toggles Chat Dock; Esc closes palette.
+        // Ctrl+K toggles command palette; Ctrl+J toggles Chat Dock; Ctrl+B toggles sidebar; F1 / Ctrl+/ opens shortcuts.
         if ctx.input(|i| (i.modifiers.ctrl || i.modifiers.command) && i.key_pressed(egui::Key::K)) {
             self.state.palette_open = !self.state.palette_open;
         }
         if ctx.input(|i| (i.modifiers.ctrl || i.modifiers.command) && i.key_pressed(egui::Key::J)) {
             self.state.chat.open = !self.state.chat.open;
+        }
+        if ctx.input(|i| (i.modifiers.ctrl || i.modifiers.command) && i.key_pressed(egui::Key::B)) {
+            self.state.show_sidebar = !self.state.show_sidebar;
+        }
+        if ctx.input(|i| {
+            i.key_pressed(egui::Key::F1)
+                || ((i.modifiers.ctrl || i.modifiers.command) && i.key_pressed(egui::Key::Slash))
+        }) {
+            self.state.help_dialog = Some(state::HelpDialog::Shortcuts);
         }
         if self.state.palette_open && ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
             self.state.palette_open = false;
@@ -129,53 +140,53 @@ impl eframe::App for CommsCraftApp {
             });
         });
 
-        egui::Panel::left("commscraft_nav")
-            .resizable(false)
-            .exact_size(214.0)
-            .frame(
-                egui::Frame::new()
-                    .fill(pal.rail)
-                    .stroke(egui::Stroke::new(1.0, pal.border))
-                    .inner_margin(egui::Margin::symmetric(10, 10)),
-            )
-            .show(ui, |ui| {
-                let groups: [(&str, &[Page]); 3] = [
-                    (
-                        "WORKSPACE",
-                        &[
-                            Page::Today,
-                            Page::Outbox,
-                            Page::Fleet,
-                            Page::Bridge,
-                            Page::AiBiz,
-                        ],
-                    ),
-                    (
-                        "CHANNELS",
-                        &[Page::Discord, Page::Telegram, Page::Slack, Page::Social],
-                    ),
-                    ("SYSTEM", &[Page::Settings]),
-                ];
-                for (g_idx, (heading, pages)) in groups.iter().enumerate() {
-                    if g_idx > 0 {
-                        ui.add_space(8.0);
-                    }
-                    ui.label(
-                        egui::RichText::new(*heading)
-                            .size(11.0)
-                            .strong()
-                            .color(pal.muted),
-                    );
-                    ui.add_space(2.0);
-                    for &page in *pages {
-                        let active = self.state.page == page;
-                        let fill = if active {
-                            pal.accent_soft
-                        } else {
-                            egui::Color32::TRANSPARENT
-                        };
-                        let resp =
-                            egui::Frame::new()
+        if self.state.show_sidebar {
+            egui::Panel::left("commscraft_nav")
+                .resizable(false)
+                .exact_size(214.0)
+                .frame(
+                    egui::Frame::new()
+                        .fill(pal.rail)
+                        .stroke(egui::Stroke::new(1.0, pal.border))
+                        .inner_margin(egui::Margin::symmetric(10, 10)),
+                )
+                .show(ui, |ui| {
+                    let groups: [(&str, &[Page]); 3] = [
+                        (
+                            "WORKSPACE",
+                            &[
+                                Page::Today,
+                                Page::Outbox,
+                                Page::Fleet,
+                                Page::Bridge,
+                                Page::AiBiz,
+                            ],
+                        ),
+                        (
+                            "CHANNELS",
+                            &[Page::Discord, Page::Telegram, Page::Slack, Page::Social],
+                        ),
+                        ("SYSTEM", &[Page::Settings]),
+                    ];
+                    for (g_idx, (heading, pages)) in groups.iter().enumerate() {
+                        if g_idx > 0 {
+                            ui.add_space(8.0);
+                        }
+                        ui.label(
+                            egui::RichText::new(*heading)
+                                .size(11.0)
+                                .strong()
+                                .color(pal.muted),
+                        );
+                        ui.add_space(2.0);
+                        for &page in *pages {
+                            let active = self.state.page == page;
+                            let fill = if active {
+                                pal.accent_soft
+                            } else {
+                                egui::Color32::TRANSPARENT
+                            };
+                            let resp = egui::Frame::new()
                                 .fill(fill)
                                 .corner_radius(egui::CornerRadius::same(6))
                                 .inner_margin(egui::Margin::symmetric(8, 5))
@@ -189,42 +200,46 @@ impl eframe::App for CommsCraftApp {
                                         ui.label(if active { txt.strong() } else { txt });
                                     });
                                 });
-                        let click = ui.interact(
-                            resp.response.rect,
-                            ui.scope_id().with(("nav_item", page.label())),
-                            egui::Sense::click(),
-                        );
-                        if active {
-                            let r = resp.response.rect;
-                            let pill = egui::Rect::from_min_max(
-                                r.left_top() + egui::vec2(0.0, 4.0),
-                                egui::pos2(r.left() + 3.0, r.bottom() - 4.0),
+                            let click = ui.interact(
+                                resp.response.rect,
+                                ui.scope_id().with(("nav_item", page.label())),
+                                egui::Sense::click(),
                             );
-                            ui.painter()
-                                .rect_filled(pill, egui::CornerRadius::same(2), pal.accent);
-                        }
-                        if click.clicked() {
-                            self.state.page = page;
+                            if active {
+                                let r = resp.response.rect;
+                                let pill = egui::Rect::from_min_max(
+                                    r.left_top() + egui::vec2(0.0, 4.0),
+                                    egui::pos2(r.left() + 3.0, r.bottom() - 4.0),
+                                );
+                                ui.painter().rect_filled(
+                                    pill,
+                                    egui::CornerRadius::same(2),
+                                    pal.accent,
+                                );
+                            }
+                            if click.clicked() {
+                                self.state.page = page;
+                            }
                         }
                     }
-                }
-                ui.add_space(12.0);
-                ui.separator();
-                let configured = self.state.adapters.iter().filter(|a| a.configured).count();
-                ui.label(
-                    egui::RichText::new(format!(
-                        "Adapters: {configured}/{} active",
-                        self.state.adapters.len()
-                    ))
-                    .size(12.0)
-                    .color(pal.muted),
-                );
-                ui.label(
-                    egui::RichText::new("Zero HTTP sidecars | Email: emailops")
-                        .size(11.5)
+                    ui.add_space(12.0);
+                    ui.separator();
+                    let configured = self.state.adapters.iter().filter(|a| a.configured).count();
+                    ui.label(
+                        egui::RichText::new(format!(
+                            "Adapters: {configured}/{} active",
+                            self.state.adapters.len()
+                        ))
+                        .size(12.0)
                         .color(pal.muted),
-                );
-            });
+                    );
+                    ui.label(
+                        egui::RichText::new("Zero HTTP sidecars | Email: emailops")
+                            .size(11.5)
+                            .color(pal.muted),
+                    );
+                });
+        }
 
         let status_summary = json!({
             "version": APP_VERSION,
@@ -277,7 +292,12 @@ impl eframe::App for CommsCraftApp {
             }
 
             palette::show_command_palette(ui, &mut self.state, pal);
-            menu::show_help_dialog(ui, &mut self.state);
+            help_center::show_help_dialog(
+                ui,
+                &mut self.state.help_dialog,
+                &mut self.state.help_tab,
+                pal,
+            );
         });
     }
 }
@@ -354,6 +374,7 @@ mod tests {
             ("main.rs", include_str!("main.rs")),
             ("brand.rs", include_str!("brand.rs")),
             ("chat_dock.rs", include_str!("chat_dock.rs")),
+            ("help_center.rs", include_str!("help_center.rs")),
             ("menu.rs", include_str!("menu.rs")),
             ("skins.rs", include_str!("skins.rs")),
             ("palette.rs", include_str!("palette.rs")),
@@ -501,5 +522,54 @@ mod tests {
             .filter(|px| px[3] > 0)
             .count();
         assert!(opaque_pixels > 2000);
+    }
+
+    #[test]
+    fn help_md_contains_all_seven_standard_sections_and_is_ascii() {
+        let doc = help_center::HELP_MD_BODY;
+        for section in [
+            "## 1. Get Started",
+            "## 2. Functions",
+            "## 3. Usage (GUI, CLI & MCP)",
+            "## 4. Tips & Tricks",
+            "## 5. Common Pitfalls & Safety",
+            "## 6. Planned Extensions",
+            "## 7. Other Crafts",
+        ] {
+            assert!(doc.contains(section), "HELP.md missing section: {section}");
+        }
+        assert!(
+            doc.is_ascii(),
+            "HELP.md must be pure ASCII (no em-dashes or smart quotes)"
+        );
+    }
+
+    #[test]
+    fn headless_render_help_center_all_tabs_and_dialogs() {
+        let ctx = egui::Context::default();
+        let pal = palette_for(skins::SkinKind::SlateDark);
+        let mut dialog = Some(state::HelpDialog::HelpCenter);
+        let mut tab = help_center::HelpTab::GetStarted;
+
+        for next_tab in help_center::HelpTab::ALL {
+            tab = next_tab;
+            let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
+                help_center::show_help_dialog(ui, &mut dialog, &mut tab, pal);
+            });
+            assert!(!out.shapes.is_empty());
+            out.textures_delta.clear();
+        }
+        for d in [
+            state::HelpDialog::Shortcuts,
+            state::HelpDialog::Licenses,
+            state::HelpDialog::About,
+        ] {
+            dialog = Some(d);
+            let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
+                help_center::show_help_dialog(ui, &mut dialog, &mut tab, pal);
+            });
+            assert!(!out.shapes.is_empty());
+            out.textures_delta.clear();
+        }
     }
 }

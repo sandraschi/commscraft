@@ -1,14 +1,32 @@
-use commscraft_core::{skills, APP_VERSION};
 use serde_json::json;
 
+use crate::help_center::HelpTab;
 use crate::skins::{apply_skin, SkinKind};
 use crate::state::{AppState, HelpDialog, Page};
 
-/// Universal Craft top menu bar: File | Edit | View | Comms | Help (5-item Help suite).
+/// SOTA `switch_on_hover` per CRAFT_MENU_BAR_STANDARD section 3.1:
+/// while any top menu popup is open, hovering another top menu title switches immediately.
+fn switch_on_hover(ctx: &egui::Context, titles: &[egui::Response]) {
+    let is_open =
+        |t: &egui::Response| egui::Popup::is_id_open(ctx, egui::Popup::default_response_id(t));
+    if !titles.iter().any(is_open) {
+        return;
+    }
+    if let Some(title) = titles
+        .iter()
+        .find(|t| t.hovered() && !t.clicked() && !is_open(t))
+    {
+        egui::Popup::open_id(ctx, egui::Popup::default_response_id(title));
+    }
+}
+
+/// Universal Craft top menu bar: File | Edit | View | Comms | Window | Help (10-item Help suite).
 pub fn show_menu_bar(ui: &mut egui::Ui, state: &mut AppState) {
     let ctx = ui.ctx().clone();
     egui::MenuBar::new().ui(ui, |ui| {
-        ui.menu_button("File", |ui| {
+        let mut titles = Vec::with_capacity(6);
+
+        let r_file = ui.menu_button("File", |ui| {
             if ui.button("Refresh Store & Health").clicked() {
                 state.refresh_local();
                 ui.close();
@@ -23,8 +41,9 @@ pub fn show_menu_bar(ui: &mut egui::Ui, state: &mut AppState) {
                 ui.close();
             }
         });
+        titles.push(r_file.response);
 
-        ui.menu_button("Edit", |ui| {
+        let r_edit = ui.menu_button("Edit", |ui| {
             if ui.button("Clear Last Response").clicked() {
                 state.last_json.clear();
                 ui.close();
@@ -33,9 +52,23 @@ pub fn show_menu_bar(ui: &mut egui::Ui, state: &mut AppState) {
                 state.spawn_ops("inbox_prune", "inbox_prune", json!({}));
                 ui.close();
             }
+            ui.separator();
+            if ui.button("Preferences...").clicked() {
+                state.page = Page::Settings;
+                ui.close();
+            }
         });
+        titles.push(r_edit.response);
 
-        ui.menu_button("View", |ui| {
+        let r_view = ui.menu_button("View", |ui| {
+            if ui
+                .selectable_label(state.show_sidebar, "Show Sidebar Rail  [Ctrl+B]")
+                .clicked()
+            {
+                state.show_sidebar = !state.show_sidebar;
+                ui.close();
+            }
+            ui.separator();
             for skin in SkinKind::ALL {
                 if ui
                     .selectable_label(state.skin == skin, format!("Theme: {}", skin.label()))
@@ -76,8 +109,9 @@ pub fn show_menu_bar(ui: &mut egui::Ui, state: &mut AppState) {
                 }
             }
         });
+        titles.push(r_view.response);
 
-        ui.menu_button("Comms", |ui| {
+        let r_comms = ui.menu_button("Comms", |ui| {
             if ui.button("Morning Digest (Dry Run)").clicked() {
                 state.trigger_digest(true);
                 ui.close();
@@ -94,9 +128,34 @@ pub fn show_menu_bar(ui: &mut egui::Ui, state: &mut AppState) {
                 state.spawn_ops("ai_triage_inbox", "ai_triage_inbox", json!({ "limit": 20 }));
                 ui.close();
             }
+            if ui.button("Run Due Scheduled Jobs (Dry Run)").clicked() {
+                state.spawn_ops(
+                    "schedule_run_due",
+                    "schedule_run_due",
+                    json!({ "dry_run": true }),
+                );
+                ui.close();
+            }
         });
+        titles.push(r_comms.response);
 
-        ui.menu_button("Window", |ui| {
+        let r_win = ui.menu_button("Window", |ui| {
+            if ui.button("Reset Panel Layout").clicked() {
+                state.show_sidebar = true;
+                state.chat.open = false;
+                state.chat.maximized = false;
+                ctx.set_zoom_factor(1.0);
+                state.save_prefs(1.0);
+                ui.close();
+            }
+            ui.separator();
+            if ui
+                .selectable_label(state.show_sidebar, "Sidebar Rail  [Ctrl+B]")
+                .clicked()
+            {
+                state.show_sidebar = !state.show_sidebar;
+                ui.close();
+            }
             if ui
                 .selectable_label(state.chat.open, "Chat Dock  [Ctrl+J]")
                 .clicked()
@@ -105,79 +164,58 @@ pub fn show_menu_bar(ui: &mut egui::Ui, state: &mut AppState) {
                 ui.close();
             }
         });
+        titles.push(r_win.response);
 
-        ui.menu_button("Help", |ui| {
+        let r_help = ui.menu_button("Help", |ui| {
             if ui.button("Command Palette...  [Ctrl+K]").clicked() {
                 state.palette_open = true;
                 ui.close();
             }
-            if ui.button("Keyboard Shortcuts...").clicked() {
+            if ui.button("Keyboard Shortcuts...  [F1]").clicked() {
                 state.help_dialog = Some(HelpDialog::Shortcuts);
                 ui.close();
             }
-            if ui.button("Bundled Skill & Docs...").clicked() {
-                state.help_dialog = Some(HelpDialog::SkillDocs);
+            ui.separator();
+            if ui.button("Getting Started...").clicked() {
+                state.open_help_tab(HelpTab::GetStarted);
                 ui.close();
             }
+            if ui.button("Usage (GUI, CLI & MCP)...").clicked() {
+                state.open_help_tab(HelpTab::Usage);
+                ui.close();
+            }
+            if ui.button("Tips & Tricks...").clicked() {
+                state.open_help_tab(HelpTab::Tips);
+                ui.close();
+            }
+            if ui.button("Common Pitfalls & Safety...").clicked() {
+                state.open_help_tab(HelpTab::Pitfalls);
+                ui.close();
+            }
+            if ui.button("Planned Extensions...").clicked() {
+                state.open_help_tab(HelpTab::Planned);
+                ui.close();
+            }
+            if ui.button("Bundled Skills...").clicked() {
+                state.open_help_tab(HelpTab::Skills);
+                ui.close();
+            }
+            if ui.button("Help & Docs...").clicked() {
+                state.open_help_tab(HelpTab::GetStarted);
+                ui.close();
+            }
+            ui.separator();
             if ui.button("Licenses & Notices...").clicked() {
                 state.help_dialog = Some(HelpDialog::Licenses);
                 ui.close();
             }
-            ui.separator();
             if ui.button("About CommsCraft").clicked() {
                 state.help_dialog = Some(HelpDialog::About);
                 ui.close();
             }
         });
-    });
-}
+        titles.push(r_help.response);
 
-/// Non-modal popup windows for the 5-item Help suite.
-pub fn show_help_dialog(ui: &mut egui::Ui, state: &mut AppState) {
-    let Some(kind) = state.help_dialog else {
-        return;
-    };
-    let mut open = true;
-    let title = match kind {
-        HelpDialog::Shortcuts => "Keyboard Shortcuts",
-        HelpDialog::SkillDocs => "Bundled Skill & Docs (skill://commscraft)",
-        HelpDialog::Licenses => "Licenses & Notices",
-        HelpDialog::About => "About CommsCraft",
-    };
-    egui::Window::new(title)
-        .open(&mut open)
-        .collapsible(false)
-        .resizable(true)
-        .default_size(egui::vec2(520.0, 360.0))
-        .show(ui.ctx(), |ui| match kind {
-            HelpDialog::Shortcuts => {
-                ui.label("Ctrl + K : Toggle Command Palette");
-                ui.label("Ctrl + J : Toggle In-App Chat Dock");
-                ui.label("Esc : Close Command Palette");
-                ui.label("Ctrl + MouseWheel : Global UI Zoom (60% - 250%)");
-                ui.label("Click zoom pill in topbar : Reset zoom to 100%");
-            }
-            HelpDialog::SkillDocs => {
-                let body = skills::get_skill("commscraft")
-                    .map(|s| s.body)
-                    .unwrap_or("No bundled skill found.");
-                egui::ScrollArea::vertical()
-                    .id_salt("skill_doc_scroll")
-                    .show(ui, |ui| {
-                        ui.monospace(body);
-                    });
-            }
-            HelpDialog::Licenses => {
-                ui.label("commscraft is dual-licensed under MIT OR Apache-2.0.");
-                ui.label("Built with Pure-Rust ArtCraft stack: egui/eframe, tokio, reqwest (rustls), tokio-tungstenite, rusqlite (bundled SQLite), clap, serde.");
-            }
-            HelpDialog::About => {
-                ui.heading(format!("commscraft v{APP_VERSION}"));
-                ui.label("Pure-Rust ArtCraft unified non-email communications cockpit and MCP server.");
-                ui.label("Zero localhost HTTP sidecar ports. Email stays in emailops.");
-            }
-        });
-    if !open {
-        state.help_dialog = None;
-    }
+        switch_on_hover(&ctx, &titles);
+    });
 }

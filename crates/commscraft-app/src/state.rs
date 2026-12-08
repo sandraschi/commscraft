@@ -9,13 +9,14 @@ use commscraft_core::CommsEngine;
 use serde_json::{json, Value};
 
 use crate::chat_dock::ChatDock;
+use crate::help_center::HelpTab;
 use crate::skins::SkinKind;
 use crate::ui_prefs::UiPrefs;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum HelpDialog {
+    HelpCenter,
     Shortcuts,
-    SkillDocs,
     Licenses,
     About,
 }
@@ -78,7 +79,9 @@ pub struct AppState {
     pub page: Page,
     pub skin: SkinKind,
     pub prefs: UiPrefs,
+    pub show_sidebar: bool,
     pub help_dialog: Option<HelpDialog>,
+    pub help_tab: HelpTab,
     pub palette_open: bool,
     pub palette_query: String,
     pub status_line: String,
@@ -195,7 +198,9 @@ impl AppState {
             page: Page::Today,
             skin,
             prefs,
+            show_sidebar: true,
             help_dialog: None,
+            help_tab: HelpTab::GetStarted,
             palette_open: false,
             palette_query: String::new(),
             status_line: "Ready (in-process L1 engine, zero localhost ports)".to_string(),
@@ -304,6 +309,11 @@ impl AppState {
         self.prefs.set_skin_kind(self.skin);
         self.prefs.zoom_factor = zoom.clamp(0.6, 2.5);
         self.prefs.save();
+    }
+
+    pub fn open_help_tab(&mut self, tab: HelpTab) {
+        self.help_tab = tab;
+        self.help_dialog = Some(HelpDialog::HelpCenter);
     }
 
     pub fn toggle_gateway_watcher(&mut self) {
