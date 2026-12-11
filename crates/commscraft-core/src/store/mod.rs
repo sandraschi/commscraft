@@ -1,7 +1,9 @@
+pub mod directory;
 mod fleet;
 pub mod schedule;
 pub mod search;
 
+pub use directory::{ContactRecord, TemplateRecord};
 pub use schedule::ScheduledJob;
 pub use search::SearchHit;
 
@@ -458,5 +460,6 @@ fn configure_connection(conn: &Connection) -> CommsResult<()> {
     conn.execute_batch(SCHEMA)?;
     conn.execute_batch(search::FTS_SCHEMA)?;
     conn.execute_batch(schedule::SCHEDULE_SCHEMA)?;
+    conn.execute_batch(directory::DIRECTORY_SCHEMA)?;
     Ok(())
 }
