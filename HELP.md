@@ -64,6 +64,10 @@ commscraft-mcp skills export --to ~/.claude/skills
 - **Fast keyboard navigation**: `Ctrl+K` jumps to any page or action; `Ctrl+J` toggles the Chat Dock; `Ctrl+B` hides/shows the sidebar rail; `F1` opens shortcuts; `Ctrl+Wheel` zooms the entire GPU UI.
 - **Inspect the exact AI prompt**: In the Chat Dock, click **View Prompt** to see all 6 preprompt parts and token counts before sending.
 - **FTS5 search**: Click **FTS5 Search** on **Today / Inbox** to search across `inbound`, `outbox`, and `notify_history` in one query.
+- **Check adapters before sending**: open **Adapters & Settings** first; it shows which tokens
+  were found (process env, `.env`, read-only fallbacks).
+- **Script it with JSON**: every CLI command takes `--json`, for example
+  `commscraft-mcp status --json`.
 
 ---
 
