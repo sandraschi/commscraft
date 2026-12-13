@@ -68,6 +68,10 @@ commscraft-mcp skills export --to ~/.claude/skills
   were found (process env, `.env`, read-only fallbacks).
 - **Script it with JSON**: every CLI command takes `--json`, for example
   `commscraft-mcp status --json`.
+- **Check adapters before sending**: open **Adapters & Settings** first; it shows which tokens
+  were found (process env, `.env`, read-only fallbacks).
+- **Script it with JSON**: every CLI command takes `--json`, for example
+  `commscraft-mcp status --json`.
 
 ---
 
