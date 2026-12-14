@@ -191,6 +191,57 @@ pub fn ingest_webhook(
     retention_days: i64,
     dry_run: bool,
 ) -> CommsResult<Value> {
+    ingest_webhook_verified(
+        store,
+        source,
+        payload,
+        None,
+        None,
+        None,
+        retention_days,
+        dry_run,
+    )
+}
+
+/// Ingest webhook messages with optional constant-time HMAC-SHA256 signature verification.
+/// If `secret` or `signature` is provided, verification runs and fails closed on mismatch.
+#[allow(clippy::too_many_arguments)]
+pub fn ingest_webhook_verified(
+    store: &CommsStore,
+    source: &str,
+    payload: &Value,
+    raw_body: Option<&str>,
+    signature: Option<&str>,
+    secret: Option<&str>,
+    retention_days: i64,
+    dry_run: bool,
+) -> CommsResult<Value> {
+    let signature_verified = match (signature, secret) {
+        (Some(sig), Some(sec)) => {
+            let owned_body;
+            let body_bytes = match raw_body {
+                Some(raw) => raw.as_bytes(),
+                None => {
+                    owned_body = serde_json::to_string(payload)?;
+                    owned_body.as_bytes()
+                }
+            };
+            crate::webhook_sig::verify_webhook_signature(source, body_bytes, sig, sec)?;
+            true
+        }
+        (None, Some(_)) => {
+            return Err(CommsError::InvalidInput(
+                "webhook signature required when a webhook secret is configured".into(),
+            ));
+        }
+        (Some(_), None) => {
+            return Err(CommsError::InvalidInput(
+                "webhook signature supplied but no secret was provided or configured in env".into(),
+            ));
+        }
+        (None, None) => false,
+    };
+
     let parsed = parse_webhook_payload(source, payload)?;
     let rules = store.list_rules()?;
     let mut stored_ids = Vec::new();
@@ -225,6 +276,7 @@ pub fn ingest_webhook(
         "success": true,
         "source": source,
         "dry_run": dry_run,
+        "signature_verified": signature_verified,
         "parsed_count": parsed.len(),
         "stored_count": stored_ids.len(),
         "stored_ids": stored_ids,

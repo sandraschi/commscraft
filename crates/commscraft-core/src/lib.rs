@@ -28,6 +28,7 @@ pub mod store;
 pub mod templates;
 pub mod watcher;
 pub mod webhook;
+pub mod webhook_sig;
 
 pub use bus::{CommsEngine, APP_VERSION};
 pub use config::CommsConfig;

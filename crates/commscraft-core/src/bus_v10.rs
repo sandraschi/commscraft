@@ -413,14 +413,39 @@ fn op_ingest_webhook(engine: &CommsEngine, p: &Value) -> CommsResult<Value> {
     let source = opt_str(p, "source")
         .or_else(|| opt_str(p, "adapter"))
         .unwrap_or_else(|| "generic".to_string());
+    let raw_body = opt_str(p, "raw_body");
+    let parsed_from_raw: Option<Value> = match &raw_body {
+        Some(raw) if p.get("payload").is_none() => Some(serde_json::from_str(raw)?),
+        _ => None,
+    };
     let payload = p
         .get("payload")
-        .ok_or_else(|| CommsError::InvalidInput("ingest_webhook requires 'payload' JSON".into()))?;
+        .or(parsed_from_raw.as_ref())
+        .ok_or_else(|| {
+            CommsError::InvalidInput(
+                "ingest_webhook requires 'payload' JSON or 'raw_body' string".into(),
+            )
+        })?;
+    let signature = opt_str(p, "signature");
+    let env_secret_key = match source.trim().to_ascii_lowercase().as_str() {
+        "whatsapp" => "WHATSAPP_APP_SECRET",
+        "teams" => "TEAMS_WEBHOOK_SECRET",
+        _ => "COMMSCRAFT_WEBHOOK_SECRET",
+    };
+    let secret = opt_str(p, "secret").or_else(|| {
+        std::env::var(env_secret_key)
+            .ok()
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty())
+    });
     let dry_run = opt_bool(p, "dry_run", false);
-    webhook::ingest_webhook(
+    webhook::ingest_webhook_verified(
         &engine.store,
         &source,
         payload,
+        raw_body.as_deref(),
+        signature.as_deref(),
+        secret.as_deref(),
         engine.config.retention_days,
         dry_run,
     )

@@ -130,7 +130,10 @@ pub fn tools_list() -> Value {
                         "vars": { "type": "object" },
                         "strict": { "type": "boolean" },
                         "source": { "type": "string" },
-                        "payload": { "type": "object" }
+                        "payload": { "type": "object" },
+                        "raw_body": { "type": "string" },
+                        "signature": { "type": "string" },
+                        "secret": { "type": "string" }
                     }
                 }
             },
