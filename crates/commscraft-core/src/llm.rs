@@ -217,6 +217,10 @@ pub fn is_read_only_call(tool_name: &str, args: &Value) -> bool {
                     | "ai_triage_inbox"
                     | "ai_draft_reply"
                     | "ai_daily_briefing"
+                    | "contact_list"
+                    | "contact_resolve"
+                    | "template_list"
+                    | "template_render"
             )
         }
         "commscraft_discord" | "commscraft.discord" => {

@@ -12,6 +12,7 @@ pub mod ai_workflows;
 pub mod biz;
 pub mod bus;
 pub mod bus_ext;
+pub mod bus_v10;
 pub mod config;
 pub mod devcraft;
 pub mod distiller;
@@ -24,7 +25,9 @@ pub mod rules_engine;
 pub mod sanitize;
 pub mod skills;
 pub mod store;
+pub mod templates;
 pub mod watcher;
+pub mod webhook;
 
 pub use bus::{CommsEngine, APP_VERSION};
 pub use config::CommsConfig;

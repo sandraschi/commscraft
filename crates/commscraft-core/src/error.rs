@@ -13,6 +13,9 @@ pub enum CommsError {
     #[error("target not allowed by allowlist: {0}")]
     NotAllowed(String),
 
+    #[error("not found: {0}")]
+    NotFound(String),
+
     #[error("not_implemented: {0}")]
     NotImplemented(String),
 
@@ -44,6 +47,7 @@ impl CommsError {
             Self::InvalidInput(_) => "invalid_input",
             Self::NotConfigured(_) => "not_configured",
             Self::NotAllowed(_) => "not_allowed",
+            Self::NotFound(_) => "not_found",
             Self::NotImplemented(_) => "not_implemented",
             Self::RateLimited(_) => "rate_limited",
             Self::Http(_) => "http_error",
