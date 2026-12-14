@@ -11,7 +11,7 @@ pub fn tools_list() -> Value {
         "tools": [
             {
                 "name": "commscraft_ops",
-                "description": "Unified non-email communications cockpit: status, adapters, send, inbox (list/store/prune), outbox, allowlist, Universal Fleet Notify Bus, DevCraft bridge (status/digest/mobile commands), remote approvals, Memops distiller, emoji reaction triggers, and automation rules.",
+                "description": "Unified non-email communications cockpit: status, adapters, send, inbox (list/store/prune), outbox, allowlist, Universal Fleet Notify Bus, DevCraft bridge (status/digest/mobile commands), remote approvals, Memops distiller, emoji reaction triggers, automation rules, contacts directory, message templates, snapshot export/import, and inbound webhook ingestion.",
                 "inputSchema": {
                     "type": "object",
                     "required": ["operation"],
@@ -61,7 +61,18 @@ pub fn tools_list() -> Value {
                                 "biz_status",
                                 "biz_invoices",
                                 "biz_tasks",
-                                "biz_notify_event"
+                                "biz_notify_event",
+                                "contact_upsert",
+                                "contact_list",
+                                "contact_delete",
+                                "contact_resolve",
+                                "template_upsert",
+                                "template_list",
+                                "template_delete",
+                                "template_render",
+                                "template_send",
+                                "import_snapshot",
+                                "ingest_webhook"
                             ]
                         },
                         "adapter": { "type": "string" },
@@ -104,7 +115,22 @@ pub fn tools_list() -> Value {
                         "next_run_at": { "type": "string" },
                         "discord_db": { "type": "string" },
                         "comms_db": { "type": "string" },
-                        "out_path": { "type": "string" }
+                        "out_path": { "type": "string" },
+                        "in_path": { "type": "string" },
+                        "snapshot": { "type": "object" },
+                        "name": { "type": "string" },
+                        "display_name": { "type": "string" },
+                        "tags": { "type": "array", "items": { "type": "string" } },
+                        "tag": { "type": "string" },
+                        "notes": { "type": "string" },
+                        "preferred_adapter": { "type": "string" },
+                        "preferred_target": { "type": "string" },
+                        "handles": { "type": "object" },
+                        "description": { "type": "string" },
+                        "vars": { "type": "object" },
+                        "strict": { "type": "boolean" },
+                        "source": { "type": "string" },
+                        "payload": { "type": "object" }
                     }
                 }
             },

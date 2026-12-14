@@ -20,7 +20,10 @@ Use `commscraft` for all real-time and social communications **except email** (`
    - Local-first AI workflows: `ai_triage_inbox`, `ai_draft_reply`, `ai_daily_briefing`
    - Remote approvals: `approval_create`, `approval_list`, `approval_resolve`
    - Memops & reactions: `memops_distill`, `reaction_trigger`, `rules_list`, `rules_upsert`, `rules_evaluate`
-   - Migration & backups: `migrate_legacy`, `export_snapshot`
+   - Migration & backups: `migrate_legacy`, `export_snapshot`, `import_snapshot` (defaults to `dry_run: true`; restores allowlist, routes, rules, contacts, templates)
+   - Contacts directory: `contact_upsert`, `contact_list`, `contact_delete`, `contact_resolve` (per-adapter `handles` map)
+   - Message templates: `template_upsert`, `template_list`, `template_delete`, `template_render`, `template_send` (`{{var}}` placeholders; send is allowlist-gated and goes through the outbox)
+   - Inbound webhooks: `ingest_webhook` with `source` = `teams`, `whatsapp` or `generic` and a `payload` JSON object (no HTTP port is opened; the caller relays the payload)
 
 2. `commscraft_discord` -- deep Discord REST v10 operations:
    - `me`, `guilds`, `channels`, `tree`, `messages`, `send`, `edit`, `delete`, `pins`, `pin`, `unpin`, `react`, `threads`, `create_thread`, `forum_post`, `roles`, `permission_overwrite`, `ban`, `timeout`, `invites`, `webhooks`, `audit_log`
