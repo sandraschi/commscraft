@@ -72,7 +72,7 @@ pub async fn dispatch_ext(
             .await,
         ),
         "biz_notify_event" => Some(op_biz_notify(engine, p).await),
-        _ => None,
+        _ => crate::bus_v10::dispatch_v10(engine, operation, p).await,
     }
 }
 
@@ -380,6 +380,8 @@ fn op_export_snapshot(engine: &CommsEngine, p: &Value) -> CommsResult<Value> {
         "rules": engine.store.list_rules()?,
         "scheduled_jobs": engine.store.list_scheduled_jobs()?,
         "approvals": engine.store.list_approvals(None)?,
+        "contacts": engine.store.list_contacts(None)?,
+        "templates": engine.store.list_templates()?,
         "telemetry": engine.store.load_telemetry()?,
     });
     if let Some(out_path) = opt_str(p, "out_path") {
