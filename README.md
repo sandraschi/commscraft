@@ -24,7 +24,7 @@ Pure-Rust ArtCraft unified communications cockpit and MCP server covering **all 
 | Cross-Adapter Broadcast (`broadcast`) & Outbox Retry (`outbox_retry`) | Implemented | Allowlist-enforced multi-adapter fan-out + durable retry |
 | Scheduled Comms Jobs (`schedule_upsert`/`list`/`delete`/`run_due`) & Live Discord Gateway / Slack Socket Mode Watchers | Implemented | Persistent SQLite schedule + background WS runners |
 | Automation Rule Engine (`rules_evaluate`), Legacy DB Migrator (`migrate_legacy` from `discord-mcp`/`comms-mcp`), & Non-Secret Snapshot Export (`export_snapshot`) | Implemented | Read-only legacy migration + safe JSON backup |
-| Contacts Directory (`contact_*`), Message Templates (`template_*`), Snapshot Import (`import_snapshot`), Inbound Webhook Ingestion (`ingest_webhook` for Teams / WhatsApp / generic relay) | Implemented (v0.10.0) | Webhook payload signatures are not verified yet; no HTTP port is opened, the caller relays payloads |
+| Contacts Directory (`contact_*`), Message Templates (`template_*`), Snapshot Import (`import_snapshot`), Inbound Webhook Ingestion (`ingest_webhook` for Teams / WhatsApp / generic relay) | Implemented (v0.10.0) | Constant-time HMAC-SHA256 verification (WhatsApp `X-Hub-Signature-256`, Teams `HMAC <base64>`, generic); no HTTP port is opened, the caller relays payloads |
 | Architectural Layer Gate (`cargo xtask layers`) | Implemented | Verifies L1 purity, zero `../../../` deps, `#![forbid(unsafe_code)]`, all `.rs` < 600 lines |
 | Universal Fleet Notify Bus (`repo:*` / `topic:*` / `default`, severity embeds, rate limiter, `dedupe_key` threads) | Implemented | Dry-run + live dispatch |
 | DevCraft Bridge (`devcraft-mcp tool ...`, morning digest, repo-channel auto-mapper, CI dedupe router, `!todo`/`!claim`/`!release`/`!status`/`!ci`, remote approvals) | Implemented | Invokes local `devcraft-mcp.exe` |
@@ -48,14 +48,14 @@ Pure-Rust ArtCraft unified communications cockpit and MCP server covering **all 
 
 ## Quick Start
 
-Copy `.env.example` to `.env` and fill in tokens for the adapters you use (`commscraft` also reads `DISCORD_BOT_TOKEN` / `TELEGRAM_BOT_TOKEN` / `SLACK_BOT_TOKEN` from process env or sibling legacy `.env` files as read-only fallback).
+Copy `.env.example` to `.env` and fill in tokens for the adapters you use (see Configuration notes below for opt-in `COMMSCRAFT_LEGACY_ENV_FILES`).
 
 ```powershell
 # Lint & format gates
 just fmt-check
 just check
 
-# Run full workspace test suite (125 tests; 6 are live smoke tests that skip by default)
+# Run full workspace test suite (129 tests; 6 are live smoke tests that skip by default)
 just test
 
 # Run MCP stdio server
@@ -86,11 +86,11 @@ Read-only identity and auth checks per adapter (Discord, Telegram, Slack Web API
 
 ## Verification (v0.10.0)
 
-- `cargo test --workspace`: **125 passed, 0 failed, 0 ignored** (119 mock-based plus 6 opt-in live smoke tests that skip without `COMMSCRAFT_LIVE=1`; includes legacy SQLite migration, rule evaluator, Slack Socket Mode watcher, snapshot export, `HELP.md` 7-section ASCII check, headless render of all 9 Help Center tabs & 3 modals, 40 page renders across 10 pages x 4 skins, FTS5 search, outbox retry, broadcast, scheduled jobs, LLM/confirm-gate, Craft-Biz bridge, 64x64 RGBA icon, and tofu glyph guard)
-- `cargo xtask layers`: **OK** (L1 clean, zero sibling path deps, `#![forbid(unsafe_code)]`, 70 `.rs` files all < 600 lines, max 580)
+- `cargo test --workspace`: **129 passed, 0 failed, 0 ignored** (123 mock-based plus 6 opt-in live smoke tests that skip without `COMMSCRAFT_LIVE=1`; includes HMAC-SHA256 webhook signature verification, contacts/templates/snapshot-import/webhook-ingest, headless L3 render of Contacts & Templates tabs, legacy SQLite migration, rule evaluator, Slack Socket Mode watcher, snapshot export, `HELP.md` 7-section ASCII check, headless render of all 9 Help Center tabs & 3 modals, 40 page renders across 10 pages x 4 skins, FTS5 search, outbox retry, broadcast, scheduled jobs, LLM/confirm-gate, Craft-Biz bridge, 64x64 RGBA icon, and tofu glyph guard)
+- `cargo xtask layers`: **OK** (L1 clean, zero sibling path deps, `#![forbid(unsafe_code)]`, 73 `.rs` files all < 600 lines, max 580)
 - `cargo clippy --workspace --all-targets --all-features -- -D warnings`: clean
 - `cargo fmt --all --check`: clean
 - Release artifacts (`just release-dry` -> gitignored `dist/` + `SHA256SUMS.txt`):
-  - `commscraft-mcp.exe`: **8.13 MB**
-  - `commscraft.exe`: **23.03 MB**
-  - `commscraft-0.9.0-setup.exe` (current-user NSIS): **12.43 MB**
+  - `commscraft-mcp.exe`: **8.34 MB**
+  - `commscraft.exe`: **23.32 MB**
+  - `commscraft-0.10.0-setup.exe` (current-user NSIS): **12.60 MB**

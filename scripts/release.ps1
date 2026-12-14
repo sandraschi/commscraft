@@ -39,7 +39,13 @@ foreach ($exe in $exes) {
     Copy-Item -Force $exe $distDir
 }
 
-$version = "0.9.0"
+$cargoToml = Get-Content -Raw (Join-Path $repoRoot "Cargo.toml")
+$verMatch = [regex]::Match($cargoToml, '(?m)^\s*version\s*=\s*"([^"]+)"')
+if (-not $verMatch.Success) { throw "Could not parse workspace version from Cargo.toml" }
+$version = $verMatch.Groups[1].Value
+
+Get-ChildItem -Path $distDir -Filter "commscraft-*-setup.exe" -ErrorAction SilentlyContinue | Remove-Item -Force
+
 $makensis = (Get-Command makensis -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source)
 if (-not $makensis -and (Test-Path "C:\Program Files (x86)\NSIS\makensis.exe")) {
     $makensis = "C:\Program Files (x86)\NSIS\makensis.exe"

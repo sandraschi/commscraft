@@ -8,13 +8,15 @@ All notable changes to `commscraft` are documented in this file.
 - **Contacts directory** (`store/directory.rs`, ops `contact_upsert` / `contact_list` / `contact_delete` / `contact_resolve`): one record per person with tags, notes, preferred adapter/target and a per-adapter `handles` map; resolve by id, name substring or handle, optionally scoped to one adapter.
 - **Message templates** (`templates.rs`, ops `template_upsert` / `template_list` / `template_delete` / `template_render` / `template_send`): `{{var}}` placeholders with strict or lenient rendering; `template_send` is allowlist-gated, records to the outbox and supports `dry_run`.
 - **Snapshot import** (`import_snapshot`): restores allowlist, notify routes, rules, contacts and templates from an `export_snapshot` JSON object or file. Defaults to `dry_run: true`; idempotent upserts. Scheduled jobs, approvals and telemetry are reported as not imported.
-- **Inbound webhook ingestion** (`webhook.rs`, `ingest_webhook`): parses Teams, WhatsApp Cloud API and generic relay payloads into the WAL inbox (sanitized, FTS-indexed) and evaluates automation rules. No HTTP port is opened; the caller relays the payload. Payload authenticity (HMAC / app-secret signatures) is not verified yet.
+- **Inbound webhook ingestion & HMAC-SHA256 verification** (`webhook.rs`, `webhook_sig.rs`, `ingest_webhook`): parses Teams, WhatsApp Cloud API and generic relay payloads into the WAL inbox (sanitized, FTS-indexed) and evaluates automation rules. No HTTP port is opened; the caller relays the payload. Includes pure-Rust constant-time HMAC-SHA256 verification for WhatsApp (`X-Hub-Signature-256: sha256=<hex>`), Teams (`Authorization: HMAC <base64>`), and generic relays (`raw_body`, `signature`, `secret` / env fallback), failing closed on mismatch or missing signature when a secret is configured.
+- **L3 Desktop Cockpit parity** (`pages/directory.rs`, `pages/outbox.rs`, `menu.rs`): sub-tabs in Outbox for **Contacts Directory** (upsert, resolve, delete) and **Templates & Webhooks** (upsert, render preview, dry-run/live send, snapshot import, signed webhook dry-run) plus `File > Import Snapshot JSON...`.
 - Contacts and templates are now included in `export_snapshot`.
 - New `not_found` error code.
 - Opt-in live smoke tests (`live_smoke_tests.rs`, `COMMSCRAFT_LIVE=1`); Discord REST verified live.
-- 6 new integration tests for v0.10 features.
+- 10 new tests for v0.10 features (6 integration + 3 HMAC-SHA256 verification + 1 headless L3 Contacts/Templates render; **129 passed, 0 failed, 0 ignored**).
 
 ### Fixed
+- `scripts/release.ps1` now reads the workspace version directly from `Cargo.toml` and removes stale `dist/commscraft-*-setup.exe` installers before building NSIS.
 - Template rendering is now a single pass: placeholders with irregular spacing are substituted instead of silently left in the output, and variable values containing `{{...}}` are never re-expanded.
 - Removed hardcoded `D:\Dev\repos` paths; sibling binaries resolve via env override, `%LOCALAPPDATA%\Programs\<Craft>`, then `PATH`. Other repos' `.env` files are only read when listed in `COMMSCRAFT_LEGACY_ENV_FILES`.
 

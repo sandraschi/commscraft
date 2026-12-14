@@ -2,6 +2,15 @@
 
 Running record of release and NSIS installer builds for `commscraft`.
 
+## 2026-12-14 -- v0.10.0 (Contacts, Templates, Snapshot Import, Signed Webhook Ingest, L3 UI Parity + NSIS)
+
+- **Pre-build Gates:** `cargo fmt --all --check` clean, `cargo clippy --workspace --all-targets --all-features -- -D warnings` clean, `cargo xtask layers` OK (73 `.rs` files, max 580 lines), `cargo test --workspace`: **129 passed, 0 failed, 0 ignored**, `commscraft --smoke` OK.
+- **Issues Encountered & Fixed:** `scripts/release.ps1` had a hardcoded `$version = "0.9.0"` causing NSIS to emit `commscraft-0.9.0-setup.exe`; updated to parse `version` dynamically from `Cargo.toml` and purge stale `dist/commscraft-*-setup.exe` before building.
+- **Measured Artifacts (gitignored `dist/` + `SHA256SUMS.txt`):**
+  - `commscraft-mcp.exe`: **8.34 MB**
+  - `commscraft.exe`: **23.32 MB**
+  - `commscraft-0.10.0-setup.exe`: **12.60 MB**
+
 ## 2026-12-08 -- v0.9.0 (Legacy Migrator, Rule Engine, Live Slack Watcher, Snapshot Export, xtask Gate)
 
 - **Pre-build Gates:** `cargo fmt --all --check` clean, `cargo clippy --workspace --all-targets --all-features -- -D warnings` clean, `cargo xtask layers` OK (64 `.rs` files, max 575 lines), `cargo test --workspace`: **113 passed, 0 failed, 0 ignored**.
