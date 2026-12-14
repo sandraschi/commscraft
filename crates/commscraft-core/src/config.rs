@@ -189,15 +189,16 @@ pub fn parse_dotenv(path: &Path) -> HashMap<String, String> {
     map
 }
 
+/// Per-user data directory for commscraft: `%LOCALAPPDATA%\commscraft` on Windows,
+/// `~/.local/share/commscraft` on Linux, `~/Library/Application Support/commscraft` on macOS.
+pub fn app_data_dir() -> Option<PathBuf> {
+    dirs::data_local_dir().map(|d| d.join("commscraft"))
+}
+
 fn default_db_path() -> PathBuf {
-    if let Ok(local) = std::env::var("LOCALAPPDATA") {
-        if !local.trim().is_empty() {
-            return PathBuf::from(local)
-                .join("commscraft")
-                .join("commscraft.sqlite3");
-        }
-    }
-    PathBuf::from("data").join("commscraft.sqlite3")
+    app_data_dir()
+        .map(|d| d.join("commscraft.sqlite3"))
+        .unwrap_or_else(|| PathBuf::from("data").join("commscraft.sqlite3"))
 }
 
 fn resolve_devcraft_bin(explicit: Option<String>) -> Option<PathBuf> {

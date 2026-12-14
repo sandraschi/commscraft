@@ -1,5 +1,4 @@
 use std::io::Write;
-use std::path::PathBuf;
 use std::sync::{mpsc, Arc};
 
 use chrono::Utc;
@@ -432,13 +431,10 @@ fn execute_chat_tool(
 }
 
 fn append_transcript_line(msg: &ChatMessage) {
-    let Ok(local) = std::env::var("LOCALAPPDATA") else {
+    let Some(base) = commscraft_core::config::app_data_dir() else {
         return;
     };
-    if local.trim().is_empty() {
-        return;
-    }
-    let dir = PathBuf::from(local).join("commscraft").join("chat");
+    let dir = base.join("chat");
     let _ = std::fs::create_dir_all(&dir);
     let stamp = Utc::now().format("%Y-%m-%d").to_string();
     let path = dir.join(format!("{stamp}.jsonl"));

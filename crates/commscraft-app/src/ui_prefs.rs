@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::skins::SkinKind;
 
-/// Non-secret desktop UI preferences persisted to `%LOCALAPPDATA%\commscraft\ui.json`.
+/// Non-secret desktop UI preferences persisted to `ui.json` in the per-user app data dir (`%LOCALAPPDATA%\commscraft` on Windows).
 /// Never stores tokens, passwords, or API keys.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct UiPrefs {
@@ -66,8 +66,5 @@ impl UiPrefs {
 }
 
 fn prefs_path() -> Option<PathBuf> {
-    std::env::var("LOCALAPPDATA")
-        .ok()
-        .filter(|s| !s.trim().is_empty())
-        .map(|base| PathBuf::from(base).join("commscraft").join("ui.json"))
+    commscraft_core::config::app_data_dir().map(|base| base.join("ui.json"))
 }
