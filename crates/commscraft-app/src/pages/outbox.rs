@@ -1,13 +1,41 @@
 use commscraft_core::AdapterKind;
 use serde_json::json;
 
+use crate::pages::directory::{self, OutboxTab};
 use crate::skins::{card_frame, Palette};
 use crate::state::AppState;
 
 pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
-    ui.heading("Outbox & Allowlist");
+    ui.heading("Outbox, Contacts & Templates");
+    ui.horizontal(|ui| {
+        ui.selectable_value(&mut state.dir.tab, OutboxTab::Ledger, "Outbox & Allowlist");
+        ui.selectable_value(
+            &mut state.dir.tab,
+            OutboxTab::Contacts,
+            format!("Contacts ({})", state.contacts.len()),
+        );
+        ui.selectable_value(
+            &mut state.dir.tab,
+            OutboxTab::Templates,
+            format!("Templates & Webhooks ({})", state.templates.len()),
+        );
+    });
+    ui.add_space(6.0);
+
+    match state.dir.tab {
+        OutboxTab::Contacts => {
+            directory::show_contacts(ui, state, pal);
+            return;
+        }
+        OutboxTab::Templates => {
+            directory::show_templates_and_tools(ui, state, pal);
+            return;
+        }
+        OutboxTab::Ledger => {}
+    }
+
     ui.label("Durable delivery ledger (pending/sent/failed + platform reason) and per-adapter target allowlist.");
-    ui.add_space(8.0);
+    ui.add_space(6.0);
 
     card_frame(ui, pal, Some(pal.accent), |ui| {
         ui.label(egui::RichText::new("Add / Update Allowlist Rule").strong());

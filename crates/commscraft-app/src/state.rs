@@ -4,12 +4,13 @@ use commscraft_core::model::{
     AdapterHealth, AdapterKind, AllowlistRule, ApprovalRecord, AutomationRule, InboundEntry,
     NotifyHistoryEntry, NotifyRoute, OutboxEntry,
 };
-use commscraft_core::store::ScheduledJob;
+use commscraft_core::store::{ContactRecord, ScheduledJob, TemplateRecord};
 use commscraft_core::CommsEngine;
 use serde_json::{json, Value};
 
 use crate::chat_dock::ChatDock;
 use crate::help_center::HelpTab;
+use crate::pages::directory::DirectoryUiState;
 use crate::skins::SkinKind;
 use crate::ui_prefs::UiPrefs;
 
@@ -97,6 +98,8 @@ pub struct AppState {
     pub approvals: Vec<ApprovalRecord>,
     pub rules: Vec<AutomationRule>,
     pub scheduled_jobs: Vec<ScheduledJob>,
+    pub contacts: Vec<ContactRecord>,
+    pub templates: Vec<TemplateRecord>,
     pub hourly_telemetry: Vec<(String, i64)>,
     pub watcher_handle: Option<tokio::task::JoinHandle<()>>,
     pub slack_watcher_handle: Option<tokio::task::JoinHandle<()>>,
@@ -174,6 +177,7 @@ pub struct AppState {
     pub biz_entity_id: String,
     pub biz_title: String,
     pub biz_summary: String,
+    pub dir: DirectoryUiState,
 }
 
 impl AppState {
@@ -215,6 +219,8 @@ impl AppState {
             approvals: Vec::new(),
             rules: Vec::new(),
             scheduled_jobs: Vec::new(),
+            contacts: Vec::new(),
+            templates: Vec::new(),
             hourly_telemetry: Vec::new(),
             watcher_handle: None,
             slack_watcher_handle: None,
@@ -276,6 +282,7 @@ impl AppState {
             biz_entity_id: String::new(),
             biz_title: String::new(),
             biz_summary: String::new(),
+            dir: DirectoryUiState::default(),
         };
         s.refresh_local();
         s
@@ -299,6 +306,8 @@ impl AppState {
         self.approvals = self.engine.store.list_approvals(None).unwrap_or_default();
         self.rules = self.engine.store.list_rules().unwrap_or_default();
         self.scheduled_jobs = self.engine.store.list_scheduled_jobs().unwrap_or_default();
+        self.contacts = self.engine.store.list_contacts(None).unwrap_or_default();
+        self.templates = self.engine.store.list_templates().unwrap_or_default();
         self.hourly_telemetry = self
             .engine
             .store

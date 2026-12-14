@@ -1,6 +1,7 @@
 use serde_json::json;
 
 use crate::help_center::HelpTab;
+use crate::pages::directory::OutboxTab;
 use crate::skins::{apply_skin, SkinKind};
 use crate::state::{AppState, HelpDialog, Page};
 
@@ -37,6 +38,11 @@ pub fn show_menu_bar(ui: &mut egui::Ui, state: &mut AppState) {
             }
             if ui.button("Export Snapshot JSON").clicked() {
                 state.spawn_ops("export_snapshot", "export_snapshot", json!({}));
+                ui.close();
+            }
+            if ui.button("Import Snapshot JSON...").clicked() {
+                state.page = Page::Outbox;
+                state.dir.tab = OutboxTab::Templates;
                 ui.close();
             }
             if ui.button("Migrate Legacy DBs (Dry Run)").clicked() {
