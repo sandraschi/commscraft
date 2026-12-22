@@ -174,6 +174,11 @@ pub async fn dispatch(
         })),
         "approval_get" => Some(op_approval_get(engine, p).await),
         "ai_catch_up" => Some(ai_workflows::catch_up(&engine.store, &engine.config).await),
+        "ai_models" => Some(
+            crate::llm::list_models(&engine.config.ollama_base_url)
+                .await
+                .map(|m| json!({ "success": true, "current": engine.config.ollama_model, "models": m })),
+        ),
         _ => None,
     }
 }

@@ -29,6 +29,7 @@ pub mod needs_me;
 pub mod notify;
 pub mod rules_engine;
 pub mod sanitize;
+pub mod secrets;
 pub mod skills;
 pub mod store;
 pub mod templates;

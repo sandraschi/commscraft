@@ -40,6 +40,44 @@ impl LlmProvider {
     }
 }
 
+/// Settings key for the model chosen on the settings page; it wins over `OLLAMA_MODEL`.
+pub const MODEL_SETTING: &str = "ai_model";
+
+/// Ollama runs models tagged `cloud` on its servers, even through the local address.
+pub fn is_cloud_model(model: &str) -> bool {
+    model.ends_with(":cloud") || model.ends_with("-cloud")
+}
+
+/// Ollama lists `name:latest` for a model that is asked for as `name`.
+pub fn is_installed(model: &str, installed: &[String]) -> bool {
+    installed
+        .iter()
+        .any(|m| m == model || m.strip_suffix(":latest") == Some(model))
+}
+
+/// Chat models offered by the configured server, by name.
+pub async fn list_models(base_url: &str) -> CommsResult<Vec<String>> {
+    let base = base_url.trim().trim_end_matches('/');
+    let base = base.strip_suffix("/v1").unwrap_or(base);
+    let client = Client::builder().timeout(Duration::from_secs(10)).build()?;
+    let resp = client.get(format!("{base}/v1/models")).send().await?;
+    if !resp.status().is_success() {
+        let status = resp.status().as_u16();
+        return Err(CommsError::Http(format!("model list: HTTP {status}")));
+    }
+    let list: Value = resp.json().await?;
+    let mut names: Vec<String> = list["data"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|m| m["id"].as_str())
+        .filter(|id| !id.contains("embed"))
+        .map(str::to_string)
+        .collect();
+    names.sort();
+    Ok(names)
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct LlmSettings {
     pub provider: LlmProvider,
@@ -231,6 +269,7 @@ pub fn is_read_only_call(tool_name: &str, args: &Value) -> bool {
                     | "needs_me"
                     | "approval_get"
                     | "ai_catch_up"
+                    | "ai_models"
             )
         }
         "commscraft_discord" | "commscraft.discord" => {
@@ -324,7 +363,10 @@ pub async fn chat_complete(
         }
     }
 
-    let client = Client::builder().timeout(Duration::from_secs(45)).build()?;
+    // Loading a large model from disk takes a while before the first answer.
+    let client = Client::builder()
+        .timeout(Duration::from_secs(120))
+        .build()?;
     let mut req = client.post(&url).json(&body);
     if let Some(key) = settings.api_key.as_deref() {
         if !key.trim().is_empty() {
@@ -335,6 +377,12 @@ pub async fn chat_complete(
     let resp = req.send().await?;
     let status = resp.status();
     let raw = resp.text().await?;
+    if status == reqwest::StatusCode::NOT_FOUND {
+        return Err(CommsError::NotConfigured(format!(
+            "the AI model '{}' is not available at {base}; choose another under Adapters & Settings",
+            settings.model.trim()
+        )));
+    }
     if !status.is_success() {
         return Err(CommsError::Http(format!(
             "LLM HTTP {} from {url}: {}",

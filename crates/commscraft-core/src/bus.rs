@@ -20,8 +20,11 @@ pub struct CommsEngine {
 }
 
 impl CommsEngine {
-    pub fn open(config: CommsConfig) -> CommsResult<Self> {
+    pub fn open(mut config: CommsConfig) -> CommsResult<Self> {
         let store = CommsStore::open(&config.db_path)?;
+        if let Some(model) = store.get_setting(crate::llm::MODEL_SETTING)? {
+            config.ollama_model = model;
+        }
         Ok(Self {
             config,
             store,

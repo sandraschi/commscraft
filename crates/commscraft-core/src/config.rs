@@ -3,11 +3,12 @@ use std::path::{Path, PathBuf};
 
 use crate::model::AdapterKind;
 
-/// Runtime configuration resolved with 4-level precedence:
+/// Runtime configuration resolved with this precedence:
 /// 1. Explicit override (builder / test)
 /// 2. Process environment variables
 /// 3. Repo `.env` file
 /// 4. Optional extra env files listed in `COMMSCRAFT_LEGACY_ENV_FILES` (opt-in, read-only)
+/// 5. For bot tokens, the operating system's credential store (`secrets.rs`)
 #[derive(Debug, Clone)]
 pub struct CommsConfig {
     pub db_path: PathBuf,
@@ -49,32 +50,10 @@ pub struct CommsConfig {
 
 impl CommsConfig {
     pub fn load() -> Self {
-        let mut fallback_env: HashMap<String, String> = HashMap::new();
-        // Lowest precedence first so higher precedence overwrites. Extra legacy env files are
-        // opt-in only via COMMSCRAFT_LEGACY_ENV_FILES (platform path-list separator), so no
-        // other repo's secrets are ever read implicitly.
-        let mut env_files: Vec<PathBuf> = Vec::new();
-        if let Some(list) = std::env::var_os("COMMSCRAFT_LEGACY_ENV_FILES") {
-            env_files.extend(std::env::split_paths(&list));
-        }
-        env_files.push(PathBuf::from(".env"));
-        for env_file in env_files {
-            if env_file.is_file() {
-                for (k, v) in parse_dotenv(&env_file) {
-                    fallback_env.insert(k, v);
-                }
-            }
-        }
-
-        let get = |key: &str| -> Option<String> {
-            if let Ok(val) = std::env::var(key) {
-                let trimmed = val.trim().to_string();
-                if !trimmed.is_empty() {
-                    return Some(trimmed);
-                }
-            }
-            fallback_env.get(key).cloned().filter(|v| !v.is_empty())
-        };
+        let files = env_files();
+        let get = |key: &str| lookup(key, &files);
+        // A token saved on the settings page is used when the environment has none.
+        let token = |key: &str| get(key).or_else(|| crate::secrets::stored(key));
 
         let db_path = get("COMMSCRAFT_DB")
             .map(PathBuf::from)
@@ -91,7 +70,7 @@ impl CommsConfig {
         Self {
             db_path,
             retention_days,
-            discord_token: get("DISCORD_BOT_TOKEN").or_else(|| get("DISCORD_TOKEN")),
+            discord_token: get("DISCORD_TOKEN").or_else(|| token("DISCORD_BOT_TOKEN")),
             discord_api_base: get("DISCORD_API_BASE")
                 .unwrap_or_else(|| "https://discord.com/api/v10".to_string()),
             discord_gateway_url: get("DISCORD_GATEWAY_URL")
@@ -100,11 +79,11 @@ impl CommsConfig {
             discord_guild_id: get("DISCORD_GUILD_ID"),
             discord_notify_channel_id: get("DISCORD_NOTIFY_CHANNEL_ID"),
             discord_approvals_channel_id: get("DISCORD_APPROVALS_CHANNEL_ID"),
-            telegram_token: get("TELEGRAM_BOT_TOKEN"),
+            telegram_token: token("TELEGRAM_BOT_TOKEN"),
             telegram_api_base: get("TELEGRAM_API_BASE")
                 .unwrap_or_else(|| "https://api.telegram.org".to_string()),
-            slack_bot_token: get("SLACK_BOT_TOKEN"),
-            slack_app_token: get("SLACK_APP_TOKEN"),
+            slack_bot_token: token("SLACK_BOT_TOKEN"),
+            slack_app_token: token("SLACK_APP_TOKEN"),
             slack_webhook_url: get("SLACK_WEBHOOK_URL"),
             slack_api_base: get("SLACK_API_BASE")
                 .unwrap_or_else(|| "https://slack.com/api".to_string()),
@@ -172,6 +151,35 @@ impl CommsConfig {
             ollama_model: "llama3.2".to_string(),
         }
     }
+}
+
+/// Values from `.env` and the opt-in legacy files, highest precedence last.
+fn env_files() -> HashMap<String, String> {
+    // Extra files are read only when listed in COMMSCRAFT_LEGACY_ENV_FILES (platform path-list
+    // separator), so no other repo's secrets are ever read implicitly.
+    let mut paths: Vec<PathBuf> = Vec::new();
+    if let Some(list) = std::env::var_os("COMMSCRAFT_LEGACY_ENV_FILES") {
+        paths.extend(std::env::split_paths(&list));
+    }
+    paths.push(PathBuf::from(".env"));
+    paths
+        .iter()
+        .filter(|p| p.is_file())
+        .flat_map(|p| parse_dotenv(p))
+        .collect()
+}
+
+fn lookup(key: &str, files: &HashMap<String, String>) -> Option<String> {
+    std::env::var(key)
+        .ok()
+        .map(|v| v.trim().to_string())
+        .filter(|v| !v.is_empty())
+        .or_else(|| files.get(key).cloned().filter(|v| !v.is_empty()))
+}
+
+/// A setting from the process environment or an env file.
+pub fn env_value(key: &str) -> Option<String> {
+    lookup(key, &env_files())
 }
 
 /// Parse `discord:123,telegram:456,slack:U1`. Entries without a known adapter are dropped.
