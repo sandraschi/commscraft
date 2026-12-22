@@ -72,7 +72,10 @@ pub fn tools_list() -> Value {
                                 "template_render",
                                 "template_send",
                                 "import_snapshot",
-                                "ingest_webhook"
+                                "ingest_webhook",
+                                "owner_list",
+                                "owner_set",
+                                "owner_remove"
                             ]
                         },
                         "adapter": { "type": "string" },

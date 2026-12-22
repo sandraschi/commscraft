@@ -4,12 +4,13 @@ use commscraft_core::model::{
     AdapterHealth, AdapterKind, AllowlistRule, ApprovalRecord, AutomationRule, InboundEntry,
     NotifyHistoryEntry, NotifyRoute, OutboxEntry,
 };
-use commscraft_core::store::{ContactRecord, ScheduledJob, TemplateRecord};
+use commscraft_core::store::{ContactRecord, OwnerRecord, ScheduledJob, TemplateRecord};
 use commscraft_core::CommsEngine;
 use serde_json::{json, Value};
 
 use crate::chat_dock::ChatDock;
 use crate::help_center::HelpTab;
+use crate::live::LiveHub;
 use crate::pages::directory::DirectoryUiState;
 use crate::skins::SkinKind;
 use crate::ui_prefs::UiPrefs;
@@ -101,8 +102,10 @@ pub struct AppState {
     pub contacts: Vec<ContactRecord>,
     pub templates: Vec<TemplateRecord>,
     pub hourly_telemetry: Vec<(String, i64)>,
-    pub watcher_handle: Option<tokio::task::JoinHandle<()>>,
-    pub slack_watcher_handle: Option<tokio::task::JoinHandle<()>>,
+    pub owners: Vec<OwnerRecord>,
+    pub live: LiveHub,
+    pub owner_adapter: AdapterKind,
+    pub owner_id: String,
     pub sched_name: String,
     pub sched_target: String,
     pub sched_payload: String,
@@ -222,8 +225,10 @@ impl AppState {
             contacts: Vec::new(),
             templates: Vec::new(),
             hourly_telemetry: Vec::new(),
-            watcher_handle: None,
-            slack_watcher_handle: None,
+            owners: Vec::new(),
+            live: LiveHub::default(),
+            owner_adapter: AdapterKind::Discord,
+            owner_id: String::new(),
             sched_name: String::new(),
             sched_target: ch_default.clone(),
             sched_payload: String::new(),
@@ -306,6 +311,7 @@ impl AppState {
         self.approvals = self.engine.store.list_approvals(None).unwrap_or_default();
         self.rules = self.engine.store.list_rules().unwrap_or_default();
         self.scheduled_jobs = self.engine.store.list_scheduled_jobs().unwrap_or_default();
+        self.owners = self.engine.store.list_owners().unwrap_or_default();
         self.contacts = self.engine.store.list_contacts(None).unwrap_or_default();
         self.templates = self.engine.store.list_templates().unwrap_or_default();
         self.hourly_telemetry = self
@@ -327,87 +333,19 @@ impl AppState {
         self.help_dialog = Some(HelpDialog::HelpCenter);
     }
 
-    pub fn toggle_gateway_watcher(&mut self) {
-        if let Some(handle) = self.watcher_handle.take() {
-            handle.abort();
-            self.status_line = "Discord Gateway watcher stopped.".to_string();
-            return;
+    /// Start the scheduler and, unless switched off, every configured listener.
+    pub fn go_live(&mut self, ctx: egui::Context) {
+        self.live.attach(ctx);
+        self.live.start_scheduler(&self.engine, &self.runtime);
+        if self.prefs.autostart_listeners {
+            self.live.start_configured(&self.engine, &self.runtime);
         }
-        let Some(token) = self.engine.config.discord_token.clone() else {
-            self.status_line =
-                "[ERR] DISCORD_BOT_TOKEN not configured for live watcher".to_string();
-            return;
-        };
-        let engine = Arc::clone(&self.engine);
-        let handle = self.runtime.spawn(async move {
-            let (tx, mut rx) = tokio::sync::mpsc::channel(64);
-            let ws_task = tokio::spawn(async move {
-                let _ = commscraft_core::adapters::discord_ws::run_gateway_with_reconnect(
-                    commscraft_core::adapters::discord_ws::DISCORD_GATEWAY_URL,
-                    &token,
-                    commscraft_core::adapters::discord_ws::DEFAULT_GATEWAY_INTENTS,
-                    tx,
-                    5,
-                )
-                .await;
-            });
-            while let Some(ev) = rx.recv().await {
-                let _ = commscraft_core::watcher::process_gateway_event(
-                    &engine.store,
-                    &engine.config,
-                    &ev,
-                    false,
-                )
-                .await;
-            }
-            ws_task.abort();
-        });
-        self.watcher_handle = Some(handle);
-        self.status_line = "Discord Gateway watcher running in background.".to_string();
-    }
-
-    pub fn toggle_slack_watcher(&mut self) {
-        if let Some(handle) = self.slack_watcher_handle.take() {
-            handle.abort();
-            self.status_line = "Slack Socket Mode watcher stopped.".to_string();
-            return;
-        }
-        let Some(app_token) = self.engine.config.slack_app_token.clone() else {
-            self.status_line = "[ERR] SLACK_APP_TOKEN not configured for Socket Mode".to_string();
-            return;
-        };
-        let api_base = self.engine.config.slack_api_base.clone();
-        let engine = Arc::clone(&self.engine);
-        let handle = self.runtime.spawn(async move {
-            let Ok(ws_url) =
-                commscraft_core::adapters::slack_ws::open_socket_mode_url(&api_base, &app_token)
-                    .await
-            else {
-                return;
-            };
-            let (tx, mut rx) = tokio::sync::mpsc::channel(64);
-            let ws_task = tokio::spawn(async move {
-                let _ = commscraft_core::adapters::slack_ws::run_slack_socket_session(&ws_url, tx)
-                    .await;
-            });
-            while let Some(ev) = rx.recv().await {
-                let _ = commscraft_core::watcher::process_slack_socket_event(
-                    &engine.store,
-                    &engine.config,
-                    &ev,
-                    false,
-                )
-                .await;
-            }
-            ws_task.abort();
-        });
-        self.slack_watcher_handle = Some(handle);
-        self.status_line = "Slack Socket Mode watcher running in background.".to_string();
     }
 
     pub fn spawn_ops(&mut self, tag: impl Into<String>, op: impl Into<String>, params: Value) {
         let engine = Arc::clone(&self.engine);
         let tx = self.tx.clone();
+        let ctx = self.live.repaint_handle();
         let tag_s = tag.into();
         let op_s = op.into();
         self.status_line = format!("Running {tag_s}...");
@@ -417,12 +355,16 @@ impl AppState {
                 tag: tag_s,
                 payload,
             });
+            if let Some(ctx) = ctx {
+                ctx.request_repaint();
+            }
         });
     }
 
     pub fn spawn_discord(&mut self, tag: impl Into<String>, op: impl Into<String>, params: Value) {
         let engine = Arc::clone(&self.engine);
         let tx = self.tx.clone();
+        let ctx = self.live.repaint_handle();
         let tag_s = tag.into();
         let op_s = op.into();
         self.status_line = format!("Running discord:{tag_s}...");
@@ -432,6 +374,9 @@ impl AppState {
                 tag: tag_s,
                 payload,
             });
+            if let Some(ctx) = ctx {
+                ctx.request_repaint();
+            }
         });
     }
 
@@ -445,7 +390,7 @@ impl AppState {
     }
 
     pub fn poll_replies(&mut self) {
-        let mut needs_refresh = false;
+        let mut needs_refresh = self.live.take_dirty();
         while let Ok(reply) = self.rx.try_recv() {
             let ok = reply
                 .payload

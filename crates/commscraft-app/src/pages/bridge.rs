@@ -1,5 +1,8 @@
+use commscraft_core::listeners::LIVE_KINDS;
+use commscraft_core::AdapterKind;
 use serde_json::json;
 
+use crate::live::{describe, Tone};
 use crate::skins::{card_frame, Palette};
 use crate::state::AppState;
 
@@ -9,48 +12,9 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
     ui.add_space(8.0);
 
     card_frame(ui, pal, Some(pal.accent), |ui| {
-        ui.horizontal(|ui| {
-            ui.label(egui::RichText::new("Live Discord Gateway Watcher").strong());
-            let running = state.watcher_handle.is_some();
-            let btn_label = if running {
-                "Stop Gateway Watcher"
-            } else {
-                "Start Gateway Watcher"
-            };
-            if ui.button(btn_label).clicked() {
-                state.toggle_gateway_watcher();
-            }
-            ui.label(
-                egui::RichText::new(if running {
-                    "[RUNNING] streaming MESSAGE_CREATE + REACTION_ADD"
-                } else {
-                    "[STOPPED] click to stream live Discord events into WAL SQLite"
-                })
-                .color(if running { pal.ok } else { pal.muted }),
-            );
-        });
-        ui.horizontal(|ui| {
-            ui.label(egui::RichText::new("Live Slack Socket Mode Watcher").strong());
-            let slack_running = state.slack_watcher_handle.is_some();
-            if ui
-                .button(if slack_running {
-                    "Stop Slack Watcher"
-                } else {
-                    "Start Slack Watcher"
-                })
-                .clicked()
-            {
-                state.toggle_slack_watcher();
-            }
-            ui.label(
-                egui::RichText::new(if slack_running {
-                    "[RUNNING] streaming Slack events_api"
-                } else {
-                    "[STOPPED] requires SLACK_APP_TOKEN (xapp-...)"
-                })
-                .color(if slack_running { pal.ok } else { pal.muted }),
-            );
-        });
+        show_listeners(ui, state, pal);
+        ui.separator();
+        show_owners(ui, state, pal);
         ui.separator();
         ui.label(egui::RichText::new("Mobile Command Tester").strong());
         ui.horizontal(|ui| {
@@ -84,7 +48,7 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
             let t_lbl = ui.label("Trigger:");
             ui.add(
                 egui::TextEdit::singleline(&mut state.rule_trigger)
-                    .hint_text("reaction | keyword | schedule"),
+                    .hint_text("reaction | keyword | prefix | exact"),
             )
             .labelled_by(t_lbl.id);
         });
@@ -98,7 +62,7 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
             let a_lbl = ui.label("Action:");
             ui.add(
                 egui::TextEdit::singleline(&mut state.rule_action)
-                    .hint_text("memops_distill | devcraft_todo | bookmark"),
+                    .hint_text("notify | memops_distill | devcraft_todo | bookmark"),
             )
             .labelled_by(a_lbl.id);
             if ui.button("Save Rule").clicked() {
@@ -202,6 +166,125 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
                     );
                 }
             });
+        }
+    });
+}
+
+fn show_listeners(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
+    ui.label(egui::RichText::new("Live Listeners").strong());
+    for kind in LIVE_KINDS {
+        ui.horizontal(|ui| {
+            let active = state.live.is_active(kind);
+            if ui.button(if active { "Stop" } else { "Start" }).clicked() {
+                if active {
+                    state.live.stop(kind);
+                } else {
+                    state.live.start(kind, &state.engine, &state.runtime);
+                }
+            }
+            ui.label(egui::RichText::new(kind.as_str()).strong());
+            let (text, tone) = describe(&state.live.status(kind));
+            let color = match tone {
+                Tone::Good => pal.ok,
+                Tone::Warn => pal.warn,
+                Tone::Bad => pal.err,
+                Tone::Neutral => pal.muted,
+            };
+            ui.label(egui::RichText::new(text).color(color));
+        });
+    }
+    if ui
+        .checkbox(
+            &mut state.prefs.autostart_listeners,
+            "Start configured listeners when CommsCraft opens",
+        )
+        .changed()
+    {
+        state.save_prefs(ui.ctx().zoom_factor());
+    }
+}
+
+/// Which chat accounts are "me". Commands, approvals and reaction workflows from anyone else
+/// are refused, so this list is what makes the phone remote work at all.
+fn show_owners(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
+    ui.label(egui::RichText::new("My Accounts").strong());
+    if state.owners.is_empty() && state.engine.config.owner_ids.is_empty() {
+        ui.label(
+            egui::RichText::new(
+                "None yet. Until you add one, ! commands and reactions from chat are ignored. Send the bot a message, then click This is me.",
+            )
+            .color(pal.warn),
+        );
+    }
+    for (kind, id) in &state.engine.config.owner_ids {
+        ui.label(format!(
+            "- {}: {id} (from COMMSCRAFT_OWNER_IDS)",
+            kind.as_str()
+        ));
+    }
+    for owner in state.owners.clone() {
+        ui.horizontal(|ui| {
+            ui.label(format!(
+                "- {}: {} {}",
+                owner.adapter.as_str(),
+                owner.label,
+                owner.user_id
+            ));
+            if ui.small_button("Remove").clicked() {
+                state.spawn_ops(
+                    "owner_remove",
+                    "owner_remove",
+                    json!({ "adapter": owner.adapter, "user_id": owner.user_id }),
+                );
+            }
+        });
+    }
+
+    let mut candidates: Vec<(AdapterKind, String, String)> = Vec::new();
+    for m in &state.inbound {
+        let known = state
+            .owners
+            .iter()
+            .any(|o| o.adapter == m.adapter && o.user_id == m.author_id)
+            || candidates
+                .iter()
+                .any(|(a, id, _)| *a == m.adapter && *id == m.author_id);
+        // Only messages from a live listener carry a verified platform account id.
+        if !known && !m.message_id.is_empty() && !m.author_id.is_empty() {
+            candidates.push((m.adapter, m.author_id.clone(), m.author_name.clone()));
+        }
+    }
+    for (kind, id, name) in candidates.into_iter().take(5) {
+        ui.horizontal(|ui| {
+            ui.label(format!("Seen on {}: {name} ({id})", kind.as_str()));
+            if ui.small_button("This is me").clicked() {
+                state.spawn_ops(
+                    "owner_set",
+                    "owner_set",
+                    json!({ "adapter": kind, "user_id": id, "label": name }),
+                );
+            }
+        });
+    }
+
+    ui.horizontal(|ui| {
+        egui::ComboBox::from_id_salt("owner_adapter")
+            .selected_text(state.owner_adapter.as_str())
+            .show_ui(ui, |ui| {
+                for kind in LIVE_KINDS {
+                    ui.selectable_value(&mut state.owner_adapter, kind, kind.as_str());
+                }
+            });
+        let lbl = ui.label("User ID:");
+        ui.add(egui::TextEdit::singleline(&mut state.owner_id).hint_text("numeric account id"))
+            .labelled_by(lbl.id);
+        if ui.button("Add").clicked() && !state.owner_id.trim().is_empty() {
+            let id = std::mem::take(&mut state.owner_id);
+            state.spawn_ops(
+                "owner_set",
+                "owner_set",
+                json!({ "adapter": state.owner_adapter, "user_id": id }),
+            );
         }
     });
 }

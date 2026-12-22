@@ -1,0 +1,132 @@
+//! Owns the background listeners and the scheduler for the lifetime of the window.
+
+use std::collections::BTreeMap;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
+
+use commscraft_core::listeners::{
+    missing_config, run_listener, run_scheduler, ListenerState, ListenerStatus, OnChange,
+    StatusBoard, LIVE_KINDS,
+};
+use commscraft_core::{AdapterKind, CommsEngine};
+use tokio::task::JoinHandle;
+
+#[derive(Default)]
+pub struct LiveHub {
+    board: StatusBoard,
+    tasks: BTreeMap<AdapterKind, JoinHandle<()>>,
+    scheduler: Option<JoinHandle<()>>,
+    /// Set by the background tasks when there is something new to show.
+    dirty: Arc<AtomicBool>,
+    ctx: Option<egui::Context>,
+}
+
+impl LiveHub {
+    /// Give background tasks a way to wake the window.
+    pub fn attach(&mut self, ctx: egui::Context) {
+        self.ctx = Some(ctx);
+    }
+
+    pub fn repaint_handle(&self) -> Option<egui::Context> {
+        self.ctx.clone()
+    }
+
+    fn on_change(&self) -> OnChange {
+        let dirty = Arc::clone(&self.dirty);
+        let ctx = self.ctx.clone();
+        Arc::new(move || {
+            dirty.store(true, Ordering::Relaxed);
+            if let Some(ctx) = &ctx {
+                ctx.request_repaint();
+            }
+        })
+    }
+
+    pub fn take_dirty(&self) -> bool {
+        self.dirty.swap(false, Ordering::Relaxed)
+    }
+
+    pub fn start_scheduler(&mut self, engine: &Arc<CommsEngine>, rt: &tokio::runtime::Runtime) {
+        if self.scheduler.is_none() {
+            self.scheduler = Some(rt.spawn(run_scheduler(Arc::clone(engine), self.on_change())));
+        }
+    }
+
+    pub fn start_configured(&mut self, engine: &Arc<CommsEngine>, rt: &tokio::runtime::Runtime) {
+        for kind in LIVE_KINDS {
+            if missing_config(&engine.config, kind).is_none() {
+                self.start(kind, engine, rt);
+            }
+        }
+    }
+
+    pub fn start(
+        &mut self,
+        kind: AdapterKind,
+        engine: &Arc<CommsEngine>,
+        rt: &tokio::runtime::Runtime,
+    ) {
+        self.stop(kind);
+        let task = run_listener(
+            Arc::clone(engine),
+            kind,
+            self.board.clone(),
+            self.on_change(),
+        );
+        self.tasks.insert(kind, rt.spawn(task));
+    }
+
+    pub fn stop(&mut self, kind: AdapterKind) {
+        if let Some(task) = self.tasks.remove(&kind) {
+            task.abort();
+        }
+        self.board.set_state(kind, ListenerState::Off);
+    }
+
+    pub fn is_active(&self, kind: AdapterKind) -> bool {
+        self.tasks.get(&kind).is_some_and(|t| !t.is_finished())
+    }
+
+    pub fn status(&self, kind: AdapterKind) -> ListenerStatus {
+        self.board.get(kind)
+    }
+}
+
+impl Drop for LiveHub {
+    fn drop(&mut self) {
+        for task in self.tasks.values().chain(self.scheduler.iter()) {
+            task.abort();
+        }
+    }
+}
+
+/// One-line, human-readable state plus whether it is good, bad or neutral.
+pub fn describe(status: &ListenerStatus) -> (String, Tone) {
+    match &status.state {
+        ListenerState::Off => ("Off".to_string(), Tone::Neutral),
+        ListenerState::NotConfigured { hint } => (format!("Not set up: {hint}"), Tone::Neutral),
+        ListenerState::Connecting => ("Connecting...".to_string(), Tone::Warn),
+        ListenerState::Connected => (
+            match status.last_event_at {
+                Some(t) => format!(
+                    "Connected, last message {}",
+                    t.with_timezone(&chrono::Local).format("%H:%M")
+                ),
+                None => "Connected".to_string(),
+            },
+            Tone::Good,
+        ),
+        ListenerState::Retrying { in_secs, error } => {
+            (format!("Retrying in {in_secs}s: {error}"), Tone::Warn)
+        }
+        ListenerState::Failed { error } => (format!("Stopped: {error}"), Tone::Bad),
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Tone {
+    Good,
+    Warn,
+    Bad,
+    Neutral,
+}

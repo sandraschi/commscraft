@@ -10,6 +10,12 @@ use crate::skins::SkinKind;
 pub struct UiPrefs {
     pub skin: String,
     pub zoom_factor: f32,
+    #[serde(default = "on")]
+    pub autostart_listeners: bool,
+}
+
+fn on() -> bool {
+    true
 }
 
 impl Default for UiPrefs {
@@ -17,6 +23,7 @@ impl Default for UiPrefs {
         Self {
             skin: "slate_dark".to_string(),
             zoom_factor: 1.0,
+            autostart_listeners: true,
         }
     }
 }
