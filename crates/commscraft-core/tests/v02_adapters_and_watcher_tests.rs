@@ -332,6 +332,8 @@ async fn watcher_processes_message_create_and_mobile_command() -> TestResult {
         author_name: "sandra".to_string(),
         content: "!todo ship v0.2".to_string(),
         is_bot: false,
+        direct: false,
+        mentions: vec![],
     };
     store.upsert_owner(AdapterKind::Discord, "u-1", "")?;
     let limiter = RateLimiter::default();

@@ -251,6 +251,8 @@ fn discord_ws_parses_hello_ready_message_and_reaction() -> TestResult {
             author_name: "sandra".to_string(),
             content: "!status".to_string(),
             is_bot: false,
+            direct: true,
+            mentions: vec![],
         }
     );
 

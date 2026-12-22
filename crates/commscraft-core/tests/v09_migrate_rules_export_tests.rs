@@ -216,6 +216,8 @@ async fn watcher_discord_message_evaluates_rules() -> TestResult {
         author_name: "sandra".to_string(),
         content: "build is broken".to_string(),
         is_bot: false,
+        direct: false,
+        mentions: vec![],
     };
     let limiter = RateLimiter::default();
     let ctx = IncomingCtx {

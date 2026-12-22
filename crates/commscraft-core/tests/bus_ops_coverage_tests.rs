@@ -160,7 +160,7 @@ async fn ops_approval_create_list_resolve_cycle() -> TestResult {
     let created = engine
         .dispatch_ops(
             "approval_create",
-            &json!({"title": "Cut release", "action": "tag", "dry_run": true}),
+            &json!({"title": "Cut release", "action": "tag"}),
         )
         .await;
     assert_eq!(created["success"], json!(true));

@@ -238,7 +238,7 @@ async fn approval_card_creation_and_reaction_resolution() -> TestResult {
         "publish",
         "All 60 tests green",
         "100",
-        true,
+        false,
     )
     .await?;
     assert_eq!(created["success"], json!(true));
