@@ -34,7 +34,9 @@ Follow this 5-step first-run tour to verify your setup safely:
 
 ### Desktop GUI (`commscraft.exe`)
 - **Chats** is the start page: pick a conversation on the left, read it in the middle, reply below (`Enter` sends, `Shift+Enter` starts a new line). **Sync** fetches the channel list. Telegram offers no such list, so its chats appear once someone writes to the bot. Matrix, Bluesky, Mastodon, Signal, Teams and WhatsApp are not in Chats yet.
-- Navigate all 11 pages via the left sidebar rail (toggleable with `Ctrl+B`), `View` menu, or `Ctrl+K` Command Palette.
+- **Needs me** lists what waits for you: approvals, mentions and direct messages, failed CI runs. A mention disappears once you read its chat. **Catch me up** summarizes unread conversations with your local model.
+- **Approve from your phone**: add your account under **Bridge & Rules > My Accounts**. On Telegram, write to the bot once first; it may not start a conversation. Then tap a button, or send `!pending`, `!approve <code>` or `!reject <code>`. CommsCraft must be running to receive your answer.
+- Navigate all 12 pages via the left sidebar rail (toggleable with `Ctrl+B`), `View` menu, or `Ctrl+K` Command Palette.
 - Press `Ctrl+J` (or `Window > Chat Dock`) for the local-first AI assistant with confirm cards.
 - Press `F1` or `Ctrl+/` for Keyboard Shortcuts; use `Ctrl + MouseWheel` to zoom (`60% - 250%`).
 
@@ -90,7 +92,7 @@ commscraft-mcp skills export --to ~/.claude/skills
 
 ## 6. Planned Extensions
 
-- A "Needs me" view: CI failures, approvals and mentions in one place.
+- Token setup inside the app, stored in the operating system's credential store.
 - Matrix end-to-end encryption (vodozemac) and media attachment upload support.
 - Optional inbound webhook receiver mode for Teams / WhatsApp Cloud API callbacks.
 - Independent peer verification pass before promoting from `0.x` pre-release to `1.0.0`.

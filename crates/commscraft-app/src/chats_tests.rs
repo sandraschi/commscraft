@@ -8,10 +8,11 @@ use std::time::Duration;
 use commscraft_core::{AdapterKind, CommsConfig, CommsEngine};
 use egui_kittest::kittest::Queryable;
 use egui_kittest::Harness;
+use serde_json::json;
 
 use crate::pages;
 use crate::skins::{apply_skin, palette_for, SkinKind};
-use crate::state::AppState;
+use crate::state::{AppState, AsyncReply, Page};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -65,7 +66,10 @@ fn harness(state: AppState, skin: SkinKind) -> Harness<'static, AppState> {
             move |ui, s: &mut AppState| {
                 apply_skin(ui.ctx(), skin);
                 s.poll_replies(true);
-                pages::chats_view::show(ui, s, palette_for(skin));
+                match s.page {
+                    Page::Needs => pages::needs::show(ui, s, palette_for(skin)),
+                    _ => pages::chats_view::show(ui, s, palette_for(skin)),
+                }
             },
             state,
         )
@@ -158,6 +162,47 @@ fn live_messages_append_once_and_stay_unread_while_unfocused() -> TestResult {
     Ok(())
 }
 
+fn add_waiting_items(s: &AppState) -> TestResult {
+    let store = &s.engine.store;
+    store.create_approval(
+        "Release commscraft 0.11",
+        "just release",
+        "All tests green on three systems.",
+        AdapterKind::Discord,
+        "",
+        "",
+    )?;
+    let text = "Can you check the printer order before noon?";
+    let m = store.store_inbound(AdapterKind::Telegram, "8", "8", "Hannes Mockinger", text, 7)?;
+    store.mark_for_me(m.id)?;
+    Ok(())
+}
+
+#[test]
+fn needs_me_approves_and_opens_the_mentioned_chat() -> TestResult {
+    let mut s = state(200)?;
+    s.page = Page::Needs;
+    add_waiting_items(&s)?;
+    s.refresh_local();
+    let mut h = harness(s, SkinKind::SlateDark);
+    h.run_steps(3);
+    assert_eq!(h.state().needs.count(), 2);
+
+    h.get_by_label("Approve").click();
+    assert!(settle(&mut h, |s| s.needs.count() == 1));
+    let list = h.state().engine.store.list_approvals(None)?;
+    assert_eq!(
+        (list[0].status.as_str(), list[0].resolved_by.as_str()),
+        ("approved", "desktop")
+    );
+
+    h.get_by_label("Open chat").click();
+    assert!(settle(&mut h, |s| s.page == Page::Chats
+        && s.chats.lines.len() == 1));
+    assert_eq!(h.state().needs.count(), 0, "reading the chat settles it");
+    Ok(())
+}
+
 /// Renders the README screenshots with mock data. Needs a GPU:
 /// `cargo test -p commscraft-app screenshots -- --ignored`
 #[test]
@@ -203,6 +248,32 @@ fn screenshots() -> TestResult {
         }
         h.run_steps(3);
         h.render()?.save(dir.join(name))?;
+
+        let s = h.state_mut();
+        add_waiting_items(s)?;
+        s.on_needs_reply(&AsyncReply {
+            tag: "needs_me".to_string(),
+            payload: json!({
+                "success": true,
+                "ci_note": "CI results are from 22 Dec 13:00 and may be fixed by now. Refresh the fleet in DevCraft for current ones.",
+                "ci": [{
+                    "kind": "ci", "key": "https://example.com/run/42", "title": "mock-repo",
+                    "detail": "CI failed on main (3 runs)", "at": "2026-12-22T09:00:00Z",
+                    "adapter": null, "channel_id": "",
+                }],
+            }),
+        });
+        s.on_needs_reply(&AsyncReply {
+            tag: "needs_catch_up".to_string(),
+            payload: json!({
+                "success": true,
+                "summary": "Hannes needs an answer about the printer order before noon.\nBuilds: the failed run on main was fixed.",
+            }),
+        });
+        s.page = Page::Needs;
+        h.run_steps(3);
+        h.render()?
+            .save(dir.join(name.replace("chats", "needs-me")))?;
     }
     Ok(())
 }

@@ -5,11 +5,18 @@ All notable changes to `commscraft` are documented in this file.
 ## [Unreleased]
 
 ### Security
+- The first decision on an approval is final. A later tap or call used to overwrite it.
+- Decisions made through MCP or the CLI are recorded as made by an agent; they could be signed with any name.
 - **Owner accounts:** `!` commands, approval reactions and reaction workflows arriving from chat now run only for accounts listed as owner (`owner_set`, **Bridge & Rules > My Accounts**, or `COMMSCRAFT_OWNER_IDS`). Before this, anyone who could post where the bot reads could run `!todo`, `!claim` or `!release`, and anyone who could react could resolve an approval. With no owner set, all of these are refused.
 - **AI chat dock confirm card:** `dry_run: true` skips the card only for operations that honour it. It used to skip the card for every operation, including `approval_resolve` and `allowlist_set`. `export_snapshot` with `out_path` now needs confirmation too.
 - Network errors no longer include the request URL, which contains the bot token for Telegram.
 
 ### Added
+- **Needs me page**: open approvals, unread mentions and direct messages, and failed CI runs in one list. CI shows one entry per repo, workflow and branch, and says how old DevCraft's data is.
+- **Approvals from the phone**: Telegram owners get a private message with Approve and Reject buttons, Discord cards come with both reactions ready to tap, and `!pending`, `!approve <code>` and `!reject <code>` work on every platform with a listener. Posted cards show the outcome.
+- **Catch me up** (`ai_catch_up`): the configured local model summarizes unread conversations and leaves them unread.
+- Ops `needs_me`, `needs_me_hide` and `approval_get`; with `wait_secs` (up to 50) an agent can wait for the decision.
+- Desktop notification when an agent asks for approval, also from another process.
 - **Chats page**, now the start page: conversations on the left with names and unread counts, messages in the middle, reply box below. Enter sends; a failed send keeps the text. Works for Discord, Telegram and Slack. The older pages are grouped under Admin and Platform Tools.
 - Desktop notifications for new messages while the window is not in front (switch under **Bridge & Rules**).
 - Ops `chat_list`, `chat_sync`, `chat_history` and `chat_mark_read`.
@@ -19,6 +26,8 @@ All notable changes to `commscraft` are documented in this file.
 - Live test for the Discord Gateway; passed on 2026-12-22.
 
 ### Fixed
+- A dry run of `approval_create` no longer creates a real approval.
+- CI alerts name the right workflow and branch; they always said `ci` and `main`.
 - Umlauts, Japanese and other non-ASCII letters are kept in stored text and Memops notes; they used to become `?`.
 - Messages made only of embeds or attachments (CI bots, for example) are no longer shown as empty.
 - Matched automation rules now act (`notify`, `notify_<topic>`, `memops_distill`, `devcraft_todo`, `bookmark`). They used to be evaluated and dropped. Unknown triggers and actions are rejected when saving.

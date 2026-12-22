@@ -27,6 +27,11 @@ Pure-Rust ArtCraft unified communications cockpit and MCP server covering all re
 - A new operation is confirm-gated in the AI dock by default. Add it to `honours_dry_run` in `llm.rs` only if its dry run has no side effect at all.
 - Do not put request URLs into errors or logs: Telegram's contain the bot token.
 
+## Approvals
+
+- To ask the owner: `approval_create`, then `approval_get` with `wait_secs`. Never call `approval_resolve` on your own request.
+- All decisions go through `approvals::resolve`, so they are final and every posted card is updated.
+
 ## Chats page
 
 - `pages/chats.rs` holds state and actions, `pages/chats_view.rs` only draws. UI behaviour is tested through real widgets in `chats_tests.rs` (egui_kittest).
