@@ -5,7 +5,7 @@ use commscraft_core::model::{
     NotifyHistoryEntry, NotifyRoute, OutboxEntry,
 };
 use commscraft_core::store::{ContactRecord, OwnerRecord, ScheduledJob, TemplateRecord};
-use commscraft_core::CommsEngine;
+use commscraft_core::{CommsConfig, CommsEngine, CommsResult};
 use serde_json::{json, Value};
 
 use crate::chat_dock::ChatDock;
@@ -14,6 +14,7 @@ use crate::live::LiveHub;
 use crate::pages::chats::ChatsUi;
 use crate::pages::directory::DirectoryUiState;
 use crate::pages::needs::NeedsUi;
+use crate::pages::setup::SetupUi;
 use crate::skins::SkinKind;
 use crate::ui_prefs::UiPrefs;
 
@@ -191,6 +192,7 @@ pub struct AppState {
     pub dir: DirectoryUiState,
     pub chats: ChatsUi,
     pub needs: NeedsUi,
+    pub setup: SetupUi,
 }
 
 impl AppState {
@@ -300,6 +302,7 @@ impl AppState {
             dir: DirectoryUiState::default(),
             chats: ChatsUi::default(),
             needs: NeedsUi::default(),
+            setup: SetupUi::default(),
         };
         s.refresh_local();
         s
@@ -360,6 +363,19 @@ impl AppState {
         {
             self.sync_chats();
         }
+    }
+
+    /// Read the configuration again and reconnect, after a token or the model changed.
+    pub fn reload_engine(&mut self) -> CommsResult<()> {
+        self.engine = Arc::new(CommsEngine::open(CommsConfig::load())?);
+        let config = &self.engine.config;
+        self.chat.settings.model.clone_from(&config.ollama_model);
+        if let Some(ctx) = self.live.repaint_handle() {
+            self.live.shutdown();
+            self.go_live(ctx);
+        }
+        self.refresh_local();
+        Ok(())
     }
 
     pub fn spawn_ops(&mut self, tag: impl Into<String>, op: impl Into<String>, params: Value) {
@@ -424,7 +440,10 @@ impl AppState {
             self.refresh_ci(false);
         }
         while let Ok(reply) = self.rx.try_recv() {
-            if self.on_chat_reply(&reply) || self.on_needs_reply(&reply) {
+            if self.on_chat_reply(&reply)
+                || self.on_needs_reply(&reply)
+                || self.on_setup_reply(&reply)
+            {
                 self.status_line = "Ready".to_string();
                 continue;
             }

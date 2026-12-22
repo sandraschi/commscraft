@@ -4,9 +4,18 @@ use crate::state::AppState;
 
 pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
     ui.heading("Adapters & Settings");
-    ui.label("Credential health from environment / .env (secrets are never written to UI state).");
     ui.add_space(8.0);
+    egui::ScrollArea::vertical()
+        .id_salt("settings_scroll")
+        .auto_shrink([false, false])
+        .show(ui, |ui| {
+            super::setup::show(ui, state, pal);
+            ui.add_space(8.0);
+            show_rest(ui, state, pal);
+        });
+}
 
+fn show_rest(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
     card_frame(ui, pal, Some(pal.accent), |ui| {
         ui.label(egui::RichText::new("Appearance & Zoom").strong());
         ui.horizontal(|ui| {

@@ -123,7 +123,9 @@ pub fn apply_skin(ctx: &egui::Context, skin: SkinKind) {
     visuals.widgets.hovered.bg_stroke = Stroke::new(1.5, pal.accent);
     visuals.widgets.hovered.corner_radius = CornerRadius::same(6);
     visuals.widgets.active.corner_radius = CornerRadius::same(6);
-    visuals.selection.bg_fill = pal.accent;
+    // Text keeps its normal color when selected, so the fill has to stay soft.
+    visuals.selection.bg_fill = pal.accent_soft;
+    visuals.selection.stroke = Stroke::new(1.0, pal.accent);
 
     let theme = if skin.is_dark() {
         egui::Theme::Dark

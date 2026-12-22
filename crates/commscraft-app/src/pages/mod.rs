@@ -9,5 +9,6 @@ pub mod fleet;
 pub mod needs;
 pub mod outbox;
 pub mod settings;
+pub mod setup;
 pub mod social;
 pub mod today;

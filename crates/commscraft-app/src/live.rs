@@ -102,6 +102,18 @@ impl LiveHub {
         self.board.set_state(kind, ListenerState::Off);
     }
 
+    /// Stop everything, so it can be started again with another configuration.
+    pub fn shutdown(&mut self) {
+        for kind in LIVE_KINDS {
+            self.stop(kind);
+        }
+        for task in [&mut self.scheduler, &mut self.notifier, &mut self.approvals] {
+            if let Some(task) = task.take() {
+                task.abort();
+            }
+        }
+    }
+
     pub fn is_active(&self, kind: AdapterKind) -> bool {
         self.tasks.get(&kind).is_some_and(|t| !t.is_finished())
     }

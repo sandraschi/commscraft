@@ -68,6 +68,7 @@ fn harness(state: AppState, skin: SkinKind) -> Harness<'static, AppState> {
                 s.poll_replies(true);
                 match s.page {
                     Page::Needs => pages::needs::show(ui, s, palette_for(skin)),
+                    Page::Settings => pages::settings::show(ui, s, palette_for(skin)),
                     _ => pages::chats_view::show(ui, s, palette_for(skin)),
                 }
             },
@@ -274,6 +275,18 @@ fn screenshots() -> TestResult {
         h.run_steps(3);
         h.render()?
             .save(dir.join(name.replace("chats", "needs-me")))?;
+
+        let s = h.state_mut();
+        s.on_setup_reply(&AsyncReply {
+            tag: "ai_models".to_string(),
+            payload: json!({ "success": true, "models": ["mock-chat:12b"] }),
+        });
+        s.page = Page::Settings;
+        h.run_steps(3);
+        // Shows which tokens this machine has, so it is for looking at only.
+        let target = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../target");
+        h.render()?
+            .save(target.join(name.replace("chats", "settings")))?;
     }
     Ok(())
 }

@@ -27,7 +27,7 @@ pub fn list_adapter_health(cfg: &CommsConfig) -> Vec<AdapterHealth> {
                     if cfg.discord_token.is_some() {
                         format!("REST + Gateway WS ({})", cfg.discord_api_base)
                     } else {
-                        "Set DISCORD_BOT_TOKEN in .env".to_string()
+                        "No token yet".to_string()
                     },
                 ),
                 AdapterKind::Telegram => (
@@ -35,7 +35,7 @@ pub fn list_adapter_health(cfg: &CommsConfig) -> Vec<AdapterHealth> {
                     if cfg.telegram_token.is_some() {
                         format!("Bot API ({})", cfg.telegram_api_base)
                     } else {
-                        "Set TELEGRAM_BOT_TOKEN in .env".to_string()
+                        "No token yet".to_string()
                     },
                 ),
                 AdapterKind::Slack => (
@@ -45,7 +45,7 @@ pub fn list_adapter_health(cfg: &CommsConfig) -> Vec<AdapterHealth> {
                     } else if cfg.slack_webhook_url.is_some() {
                         "Incoming webhook configured".to_string()
                     } else {
-                        "Set SLACK_BOT_TOKEN or SLACK_WEBHOOK_URL in .env".to_string()
+                        "No token yet (or set SLACK_WEBHOOK_URL in .env to only send)".to_string()
                     },
                 ),
                 AdapterKind::Matrix => (

@@ -83,7 +83,8 @@ pub fn tools_list() -> Value {
                                 "needs_me",
                                 "needs_me_hide",
                                 "approval_get",
-                                "ai_catch_up"
+                                "ai_catch_up",
+                                "ai_models"
                             ]
                         },
                         "adapter": { "type": "string" },
