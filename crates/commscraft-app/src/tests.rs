@@ -15,6 +15,9 @@ fn glyph_allowlist_no_tofu_chars_in_ui_sources() {
         ("state.rs", include_str!("state.rs")),
         ("live.rs", include_str!("live.rs")),
         ("ui_prefs.rs", include_str!("ui_prefs.rs")),
+        ("desktop.rs", include_str!("desktop.rs")),
+        ("pages/chats.rs", include_str!("pages/chats.rs")),
+        ("pages/chats_view.rs", include_str!("pages/chats_view.rs")),
         ("pages/today.rs", include_str!("pages/today.rs")),
         ("pages/outbox.rs", include_str!("pages/outbox.rs")),
         ("pages/fleet.rs", include_str!("pages/fleet.rs")),
@@ -110,6 +113,7 @@ fn headless_render_all_nine_pages_dark_and_light() {
             let mut full_output = ctx.run_ui(input, |ui| {
                 egui::Panel::top("t").show(ui, |ui| menu::show_menu_bar(ui, &mut state));
                 egui::CentralPanel::default().show(ui, |ui| match state.page {
+                    Page::Chats => pages::chats_view::show(ui, &mut state, pal),
                     Page::Today => pages::today::show(ui, &mut state, pal),
                     Page::Outbox => pages::outbox::show(ui, &mut state, pal),
                     Page::Fleet => pages::fleet::show(ui, &mut state, pal),

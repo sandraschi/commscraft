@@ -202,6 +202,15 @@ fn show_listeners(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
     {
         state.save_prefs(ui.ctx().zoom_factor());
     }
+    if ui
+        .checkbox(
+            &mut state.prefs.desktop_notifications,
+            "Show a desktop notification for new messages while I am in another window",
+        )
+        .changed()
+    {
+        state.save_prefs(ui.ctx().zoom_factor());
+    }
 }
 
 /// Which chat accounts are "me". Commands, approvals and reaction workflows from anyone else

@@ -9,6 +9,7 @@
 
 mod brand;
 mod chat_dock;
+mod desktop;
 mod help_center;
 mod live;
 mod menu;
@@ -56,7 +57,8 @@ impl eframe::App for CommsCraftApp {
             self.initialized = true;
         }
         handle_zoom(&ctx);
-        self.state.poll_replies();
+        let focused = ctx.input(|i| i.focused);
+        self.state.poll_replies(focused);
         let engine_arc = Arc::clone(&self.state.engine);
         let rt_arc = Arc::clone(&self.state.runtime);
         self.state.chat.poll(&engine_arc, &rt_arc);
@@ -159,21 +161,22 @@ impl eframe::App for CommsCraftApp {
                 )
                 .show(ui, |ui| {
                     let groups: [(&str, &[Page]); 3] = [
+                        ("MESSAGES", &[Page::Chats]),
                         (
-                            "WORKSPACE",
+                            "ADMIN",
                             &[
                                 Page::Today,
                                 Page::Outbox,
                                 Page::Fleet,
                                 Page::Bridge,
                                 Page::AiBiz,
+                                Page::Settings,
                             ],
                         ),
                         (
-                            "CHANNELS",
+                            "PLATFORM TOOLS",
                             &[Page::Discord, Page::Telegram, Page::Slack, Page::Social],
                         ),
-                        ("SYSTEM", &[Page::Settings]),
                     ];
                     for (g_idx, (heading, pages)) in groups.iter().enumerate() {
                         if g_idx > 0 {
@@ -202,8 +205,17 @@ impl eframe::App for CommsCraftApp {
                                     ui.horizontal(|ui| {
                                         let icon_col = if active { pal.accent } else { pal.muted };
                                         brand::draw_page_icon(ui, page, icon_col);
-                                        let txt = egui::RichText::new(page.label())
-                                            .color(if active { pal.text } else { pal.muted });
+                                        let unread = self.state.chats.unread();
+                                        let label = if page == Page::Chats && unread > 0 {
+                                            format!("{} ({unread})", page.label())
+                                        } else {
+                                            page.label().to_string()
+                                        };
+                                        let txt = egui::RichText::new(label).color(if active {
+                                            pal.text
+                                        } else {
+                                            pal.muted
+                                        });
                                         ui.label(if active { txt.strong() } else { txt });
                                     });
                                 });
@@ -274,6 +286,7 @@ impl eframe::App for CommsCraftApp {
 
         egui::CentralPanel::default().show(ui, |ui| {
             match self.state.page {
+                Page::Chats => pages::chats_view::show(ui, &mut self.state, pal),
                 Page::Today => pages::today::show(ui, &mut self.state, pal),
                 Page::Outbox => pages::outbox::show(ui, &mut self.state, pal),
                 Page::Fleet => pages::fleet::show(ui, &mut self.state, pal),
@@ -286,7 +299,7 @@ impl eframe::App for CommsCraftApp {
                 Page::Settings => pages::settings::show(ui, &mut self.state, pal),
             }
 
-            if !self.state.last_json.is_empty() {
+            if self.state.page != Page::Chats && !self.state.last_json.is_empty() {
                 ui.separator();
                 ui.collapsing("Last Response JSON", |ui| {
                     egui::ScrollArea::vertical()
@@ -375,5 +388,7 @@ fn main() -> ExitCode {
     }
 }
 
+#[cfg(test)]
+mod chats_tests;
 #[cfg(test)]
 mod tests;

@@ -164,6 +164,17 @@ pub fn draw_page_icon(ui: &mut egui::Ui, page: Page, color: Color32) {
     let r = rect.shrink(1.5);
 
     match page {
+        Page::Chats => {
+            let bubble = egui::Rect::from_min_max(r.min, Pos2::new(r.right(), r.bottom() - 3.0));
+            p.rect_stroke(bubble, CornerRadius::same(3), s, StrokeKind::Inside);
+            p.line_segment(
+                [
+                    Pos2::new(r.left() + 3.0, bubble.bottom()),
+                    Pos2::new(r.left() + 3.0, r.bottom()),
+                ],
+                s,
+            );
+        }
         Page::Today => {
             p.rect_stroke(r, CornerRadius::same(2), s, StrokeKind::Inside);
             p.line_segment(
