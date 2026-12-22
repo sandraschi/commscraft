@@ -68,7 +68,8 @@ impl From<rusqlite::Error> for CommsError {
 
 impl From<reqwest::Error> for CommsError {
     fn from(value: reqwest::Error) -> Self {
-        Self::Http(value.to_string())
+        // Telegram bot tokens and webhook secrets are part of the URL.
+        Self::Http(value.without_url().to_string())
     }
 }
 

@@ -169,6 +169,9 @@ pub struct InboundEntry {
     pub author_id: String,
     pub author_name: String,
     pub text: String,
+    /// Platform message id; empty for rows that did not come from a live listener.
+    #[serde(default)]
+    pub message_id: String,
     pub received_at: String,
     pub expires_at: String,
 }

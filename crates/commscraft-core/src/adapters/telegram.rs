@@ -5,6 +5,7 @@ use serde_json::{json, Value};
 
 use crate::config::CommsConfig;
 use crate::error::{CommsError, CommsResult};
+use crate::incoming::{IncomingMessage, IncomingReaction};
 use crate::model::{AdapterKind, Message};
 
 #[derive(Debug, Clone)]
@@ -42,9 +43,15 @@ impl TelegramClient {
     }
 
     async fn call(&self, method: &str, body: Value) -> CommsResult<Value> {
+        self.call_within(method, body, Duration::from_secs(20))
+            .await
+    }
+
+    async fn call_within(&self, method: &str, body: Value, limit: Duration) -> CommsResult<Value> {
         let resp = self
             .http
             .post(self.endpoint(method))
+            .timeout(limit)
             .json(&body)
             .send()
             .await?;
@@ -120,6 +127,34 @@ impl TelegramClient {
         Ok(out)
     }
 
+    /// Long-poll for new updates; returns `(update_id, update)` pairs in order.
+    pub async fn poll_updates(
+        &self,
+        offset: Option<i64>,
+        wait_secs: u64,
+    ) -> CommsResult<Vec<(i64, TelegramUpdate)>> {
+        let mut payload = json!({
+            "timeout": wait_secs,
+            "limit": 100,
+            "allowed_updates": ["message", "message_reaction"],
+        });
+        if let Some(off) = offset {
+            payload["offset"] = json!(off);
+        }
+        let res = self
+            .call_within("getUpdates", payload, Duration::from_secs(wait_secs + 15))
+            .await?;
+        let now = chrono::Utc::now().timestamp();
+        Ok(res
+            .as_array()
+            .map(|arr| {
+                arr.iter()
+                    .filter_map(|u| Some((u.get("update_id")?.as_i64()?, parse_update(u, now))))
+                    .collect()
+            })
+            .unwrap_or_default())
+    }
+
     pub async fn send_message(
         &self,
         chat_id: &str,
@@ -158,4 +193,80 @@ impl TelegramClient {
         )
         .await
     }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum TelegramUpdate {
+    Message(IncomingMessage),
+    /// Emoji newly added in one update (removed ones are dropped).
+    Reactions(Vec<IncomingReaction>),
+    Other,
+}
+
+/// Parse one entry of a `getUpdates` result. `now` is Unix time, for the message age.
+pub fn parse_update(u: &Value, now: i64) -> TelegramUpdate {
+    let id_of = |v: Option<&Value>| {
+        v.and_then(|x| x.get("id"))
+            .and_then(Value::as_i64)
+            .map(|n| n.to_string())
+            .unwrap_or_default()
+    };
+    let number = |v: &Value, key: &str| v.get(key).and_then(Value::as_i64);
+
+    if let Some(m) = u.get("message") {
+        let from = m.get("from");
+        let text = m
+            .get("text")
+            .or_else(|| m.get("caption"))
+            .and_then(Value::as_str)
+            .unwrap_or_default();
+        if text.is_empty() {
+            return TelegramUpdate::Other;
+        }
+        return TelegramUpdate::Message(IncomingMessage {
+            adapter: AdapterKind::Telegram,
+            channel_id: id_of(m.get("chat")),
+            message_id: number(m, "message_id").unwrap_or_default().to_string(),
+            author_id: id_of(from),
+            author_name: from
+                .and_then(|f| f.get("username").or_else(|| f.get("first_name")))
+                .and_then(Value::as_str)
+                .unwrap_or("unknown")
+                .to_string(),
+            text: text.to_string(),
+            is_bot: from
+                .and_then(|f| f.get("is_bot"))
+                .and_then(Value::as_bool)
+                .unwrap_or(false),
+            age_secs: number(m, "date").map_or(0, |d| now - d),
+        });
+    }
+    if let Some(r) = u.get("message_reaction") {
+        let emojis = |key: &str| -> Vec<String> {
+            r.get(key)
+                .and_then(Value::as_array)
+                .map(|a| {
+                    a.iter()
+                        .filter_map(|e| e.get("emoji").and_then(Value::as_str))
+                        .map(str::to_string)
+                        .collect()
+                })
+                .unwrap_or_default()
+        };
+        let old = emojis("old_reaction");
+        return TelegramUpdate::Reactions(
+            emojis("new_reaction")
+                .into_iter()
+                .filter(|e| !old.contains(e))
+                .map(|emoji| IncomingReaction {
+                    adapter: AdapterKind::Telegram,
+                    channel_id: id_of(r.get("chat")),
+                    message_id: number(r, "message_id").unwrap_or_default().to_string(),
+                    user_id: id_of(r.get("user")),
+                    emoji,
+                })
+                .collect(),
+        );
+    }
+    TelegramUpdate::Other
 }

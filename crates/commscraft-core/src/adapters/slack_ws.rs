@@ -21,6 +21,7 @@ pub enum SlackSocketEvent {
         user_id: String,
         text: String,
         ts: String,
+        is_bot: bool,
     },
     ReactionAdded {
         envelope_id: String,
@@ -80,6 +81,13 @@ pub fn build_socket_ack(envelope_id: &str) -> Value {
     json!({ "envelope_id": envelope_id })
 }
 
+fn is_new_slack_message(event: &Value) -> bool {
+    matches!(
+        event.get("subtype").and_then(Value::as_str),
+        None | Some("bot_message" | "file_share" | "thread_broadcast" | "me_message")
+    )
+}
+
 /// Pure-function parser for a Slack Socket Mode JSON frame.
 pub fn parse_socket_frame(raw: &str) -> CommsResult<(Option<String>, SlackSocketEvent)> {
     let v: Value = serde_json::from_str(raw)?;
@@ -110,7 +118,13 @@ pub fn parse_socket_frame(raw: &str) -> CommsResult<(Option<String>, SlackSocket
             let inner_type = inner.get("type").and_then(Value::as_str).unwrap_or("");
             let env_id = envelope_id.clone().unwrap_or_default();
             match inner_type {
+                // Edits, deletions and joins carry a subtype and are not new messages.
+                "message" if !is_new_slack_message(inner) => SlackSocketEvent::Other {
+                    envelope_id: envelope_id.clone(),
+                    kind: "events_api:message_change".to_string(),
+                },
                 "message" => SlackSocketEvent::Message {
+                    is_bot: inner.get("bot_id").is_some_and(|b| !b.is_null()),
                     envelope_id: env_id,
                     channel_id: inner
                         .get("channel")
@@ -183,7 +197,11 @@ pub async fn run_slack_socket_session(
         .map_err(|e| CommsError::WebSocket(e.to_string()))?;
     let (mut write, mut read) = ws_stream.split();
 
-    while let Some(frame_res) = read.next().await {
+    // Slack pings every few seconds; a long silence means the connection is dead.
+    while let Some(frame_res) = tokio::time::timeout(Duration::from_secs(120), read.next())
+        .await
+        .map_err(|_| CommsError::WebSocket("no traffic from Slack for 2 minutes".to_string()))?
+    {
         let frame = frame_res.map_err(|e| CommsError::WebSocket(e.to_string()))?;
         if let WsMessage::Text(text) = frame {
             let (env_id, ev) = parse_socket_frame(text.as_str())?;
@@ -196,9 +214,9 @@ pub async fn run_slack_socket_session(
             }
             let disconnect = matches!(ev, SlackSocketEvent::Disconnect { .. });
             if tx.send(ev).await.is_err() || disconnect {
-                break;
+                return Ok(());
             }
         }
     }
-    Ok(())
+    Err(CommsError::WebSocket("connection lost".to_string()))
 }

@@ -10,8 +10,10 @@ use crate::error::{CommsError, CommsResult};
 
 pub const DISCORD_GATEWAY_URL: &str = "wss://gateway.discord.gg/?v=10&encoding=json";
 
-/// Intents: GUILDS (1<<0) | GUILD_MESSAGES (1<<9) | GUILD_MESSAGE_REACTIONS (1<<10) | MESSAGE_CONTENT (1<<15)
-pub const DEFAULT_GATEWAY_INTENTS: u64 = (1 << 0) | (1 << 9) | (1 << 10) | (1 << 15);
+/// GUILDS, GUILD_MESSAGES, GUILD_MESSAGE_REACTIONS, DIRECT_MESSAGES, DIRECT_MESSAGE_REACTIONS
+/// and the privileged MESSAGE_CONTENT (must be enabled for the bot in the developer portal).
+pub const DEFAULT_GATEWAY_INTENTS: u64 =
+    (1 << 0) | (1 << 9) | (1 << 10) | (1 << 12) | (1 << 13) | (1 << 15);
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum GatewayEvent {
@@ -33,6 +35,7 @@ pub enum GatewayEvent {
         author_id: String,
         author_name: String,
         content: String,
+        is_bot: bool,
     },
     ReactionAdd {
         channel_id: String,
@@ -132,6 +135,11 @@ pub fn parse_gateway_frame(raw: &str) -> CommsResult<(Option<u64>, GatewayEvent)
                     .and_then(Value::as_str)
                     .unwrap_or_default()
                     .to_string(),
+                is_bot: d.get("webhook_id").is_some_and(|w| !w.is_null())
+                    || d.get("author")
+                        .and_then(|a| a.get("bot"))
+                        .and_then(Value::as_bool)
+                        .unwrap_or(false),
             },
             Some("MESSAGE_REACTION_ADD") => GatewayEvent::ReactionAdd {
                 channel_id: d
@@ -183,6 +191,7 @@ pub async fn run_gateway_session(
     let (mut write, mut read) = ws_stream.split();
 
     let mut identified = false;
+    let mut acked = true;
     let mut last_seq: Option<u64> = None;
     let mut hb_interval = tokio::time::interval(Duration::from_secs(41));
     hb_interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
@@ -190,6 +199,10 @@ pub async fn run_gateway_session(
     loop {
         tokio::select! {
             _ = hb_interval.tick(), if identified => {
+                if !acked {
+                    return Err(CommsError::WebSocket("heartbeat was not acknowledged".to_string()));
+                }
+                acked = false;
                 let hb = build_heartbeat_payload(last_seq);
                 write
                     .send(WsMessage::Text(hb.to_string().into()))
@@ -198,17 +211,34 @@ pub async fn run_gateway_session(
             }
             maybe_frame = read.next() => {
                 let Some(frame_res) = maybe_frame else {
-                    break;
+                    return Err(CommsError::WebSocket("connection lost".to_string()));
                 };
                 let frame = frame_res.map_err(|e| CommsError::WebSocket(e.to_string()))?;
+                if let WsMessage::Close(close) = &frame {
+                    return Err(close_error(close.as_ref().map(|c| u16::from(c.code))));
+                }
                 if let WsMessage::Text(text) = frame {
                     let (seq, ev) = parse_gateway_frame(text.as_str())?;
                     if seq.is_some() {
                         last_seq = seq;
                     }
+                    if ev == GatewayEvent::HeartbeatAck {
+                        acked = true;
+                    }
+                    // op 1 from the server asks for an immediate heartbeat.
+                    if matches!(ev, GatewayEvent::Unknown { op: 1, .. }) {
+                        write
+                            .send(WsMessage::Text(build_heartbeat_payload(last_seq).to_string().into()))
+                            .await
+                            .map_err(|e| CommsError::WebSocket(e.to_string()))?;
+                    }
                     if let GatewayEvent::Hello { heartbeat_interval_ms } = ev {
                         let ms = heartbeat_interval_ms.clamp(5_000, 120_000);
-                        hb_interval = tokio::time::interval(Duration::from_millis(ms));
+                        // Discord wants the first heartbeat after a delay, not at once.
+                        hb_interval = tokio::time::interval_at(
+                            tokio::time::Instant::now() + Duration::from_millis(ms / 2),
+                            Duration::from_millis(ms),
+                        );
                         hb_interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
                         if !identified {
                             let identify = build_identify_payload(token, intents);
@@ -230,25 +260,19 @@ pub async fn run_gateway_session(
     Ok(())
 }
 
-/// Run Gateway WS with bounded exponential backoff reconnect until `max_reconnects` or receiver drop.
-pub async fn run_gateway_with_reconnect(
-    ws_url: &str,
-    token: &str,
-    intents: u64,
-    tx: mpsc::Sender<GatewayEvent>,
-    max_reconnects: u32,
-) -> CommsResult<()> {
-    let mut attempt: u32 = 0;
-    loop {
-        if tx.is_closed() {
-            return Ok(());
+/// Translate a Gateway close code. Codes that a reconnect cannot fix become `NotConfigured`,
+/// which stops the listener and shows the reason.
+pub fn close_error(code: Option<u16>) -> CommsError {
+    match code {
+        Some(4004) => CommsError::NotConfigured("Discord rejected the bot token".to_string()),
+        Some(4014) => CommsError::NotConfigured(
+            "Discord refused the Message Content intent; enable it under Bot > Privileged Gateway Intents in the developer portal"
+                .to_string(),
+        ),
+        Some(c @ (4010..=4013)) => {
+            CommsError::NotConfigured(format!("Discord refused the connection (code {c})"))
         }
-        let _ = run_gateway_session(ws_url, token, intents, tx.clone()).await;
-        if tx.is_closed() || attempt >= max_reconnects {
-            return Ok(());
-        }
-        let wait = reconnect_backoff_secs(attempt);
-        attempt = attempt.saturating_add(1);
-        tokio::time::sleep(Duration::from_secs(wait)).await;
+        Some(c) => CommsError::WebSocket(format!("Discord closed the connection (code {c})")),
+        None => CommsError::WebSocket("Discord closed the connection".to_string()),
     }
 }

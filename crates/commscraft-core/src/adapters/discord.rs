@@ -159,6 +159,23 @@ impl DiscordClient {
             .collect())
     }
 
+    pub async fn get_message_text(
+        &self,
+        channel_id: &str,
+        message_id: &str,
+    ) -> CommsResult<String> {
+        validate_snowflake("channel_id", channel_id)?;
+        validate_snowflake("message_id", message_id)?;
+        let m = self
+            .request(
+                Method::GET,
+                &format!("/channels/{channel_id}/messages/{message_id}"),
+                None,
+            )
+            .await?;
+        Ok(str_field(&m, "content"))
+    }
+
     pub async fn send_message(
         &self,
         channel_id: &str,

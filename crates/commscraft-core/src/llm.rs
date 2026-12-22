@@ -191,8 +191,12 @@ pub fn is_read_only_call(tool_name: &str, args: &Value) -> bool {
                 .get("dry_run")
                 .and_then(Value::as_bool)
                 .unwrap_or(false);
-            if dry_run {
+            if dry_run && honours_dry_run(op) {
                 return true;
+            }
+            // With a path these write or read files the person did not pick.
+            if args.get("out_path").is_some() {
+                return false;
             }
             matches!(
                 op,
@@ -221,6 +225,7 @@ pub fn is_read_only_call(tool_name: &str, args: &Value) -> bool {
                     | "contact_resolve"
                     | "template_list"
                     | "template_render"
+                    | "owner_list"
             )
         }
         "commscraft_discord" | "commscraft.discord" => {
@@ -241,6 +246,27 @@ pub fn is_read_only_call(tool_name: &str, args: &Value) -> bool {
         }
         _ => false,
     }
+}
+
+/// Operations whose `dry_run` really prevents every side effect. Any other operation ignores
+/// the flag, so a model must not be able to skip the confirm card by adding it.
+fn honours_dry_run(op: &str) -> bool {
+    matches!(
+        op,
+        "send"
+            | "notify_send"
+            | "broadcast"
+            | "outbox_retry"
+            | "schedule_run_due"
+            | "template_send"
+            | "import_snapshot"
+            | "migrate_legacy"
+            | "ingest_webhook"
+            | "memops_distill"
+            | "devcraft_digest"
+            | "reaction_trigger"
+            | "biz_notify_event"
+    )
 }
 
 /// Native OpenAI-compatible / Ollama chat completion call with optional tool definitions.

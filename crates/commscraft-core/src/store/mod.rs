@@ -1,9 +1,11 @@
 pub mod directory;
 mod fleet;
+pub mod live;
 pub mod schedule;
 pub mod search;
 
 pub use directory::{ContactRecord, TemplateRecord};
+pub use live::OwnerRecord;
 pub use schedule::ScheduledJob;
 pub use search::SearchHit;
 
@@ -172,15 +174,41 @@ impl CommsStore {
         raw_text: &str,
         retention_days: i64,
     ) -> CommsResult<InboundEntry> {
+        self.store_inbound_message(
+            adapter,
+            channel_id,
+            "",
+            author_id,
+            author_name,
+            raw_text,
+            retention_days,
+        )
+        .map(|(entry, _)| entry)
+    }
+
+    /// Store a message with its platform id. Returns `false` when that id was already stored
+    /// (platforms redeliver after a reconnect); nothing is written then.
+    #[allow(clippy::too_many_arguments)]
+    pub fn store_inbound_message(
+        &self,
+        adapter: AdapterKind,
+        channel_id: &str,
+        message_id: &str,
+        author_id: &str,
+        author_name: &str,
+        raw_text: &str,
+        retention_days: i64,
+    ) -> CommsResult<(InboundEntry, bool)> {
         let now = Utc::now();
         let expires = now + Duration::days(retention_days.clamp(1, 365));
         let sanitized = sanitize_inbound(raw_text, 4000);
         let received_at = now.to_rfc3339();
         let expires_at = expires.to_rfc3339();
         let conn = self.lock_conn();
-        conn.execute(
-            "INSERT INTO inbound(adapter, channel_id, author_id, author_name, text, received_at, expires_at)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+        let inserted = conn.execute(
+            "INSERT INTO inbound(adapter, channel_id, author_id, author_name, text, received_at, expires_at, message_id)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
+             ON CONFLICT DO NOTHING",
             params![
                 adapter.as_str(),
                 channel_id,
@@ -188,26 +216,42 @@ impl CommsStore {
                 author_name,
                 sanitized,
                 received_at,
-                expires_at
+                expires_at,
+                message_id
             ],
         )?;
-        let id = conn.last_insert_rowid();
-        let hour_bucket = now.format("%Y-%m-%dT%H").to_string();
-        conn.execute(
-            "INSERT INTO analytics_hourly(hour_bucket, messages) VALUES (?1, 1)
+        let is_new = inserted > 0;
+        let id = if is_new {
+            conn.last_insert_rowid()
+        } else {
+            conn.query_row(
+                "SELECT id FROM inbound WHERE adapter = ?1 AND channel_id = ?2 AND message_id = ?3",
+                params![adapter.as_str(), channel_id, message_id],
+                |r| r.get(0),
+            )?
+        };
+        if is_new {
+            let hour_bucket = now.format("%Y-%m-%dT%H").to_string();
+            conn.execute(
+                "INSERT INTO analytics_hourly(hour_bucket, messages) VALUES (?1, 1)
              ON CONFLICT(hour_bucket) DO UPDATE SET messages = messages + 1",
-            params![hour_bucket],
-        )?;
-        Ok(InboundEntry {
-            id,
-            adapter,
-            channel_id: channel_id.to_string(),
-            author_id: author_id.to_string(),
-            author_name: author_name.to_string(),
-            text: sanitized,
-            received_at,
-            expires_at,
-        })
+                params![hour_bucket],
+            )?;
+        }
+        Ok((
+            InboundEntry {
+                id,
+                adapter,
+                channel_id: channel_id.to_string(),
+                author_id: author_id.to_string(),
+                author_name: author_name.to_string(),
+                text: sanitized,
+                message_id: message_id.to_string(),
+                received_at,
+                expires_at,
+            },
+            is_new,
+        ))
     }
 
     pub fn list_inbound(
@@ -219,7 +263,7 @@ impl CommsStore {
         let conn = self.lock_conn();
         let lim = i64::try_from(limit.clamp(1, 200)).unwrap_or(50);
         let mut stmt = conn.prepare(
-            "SELECT id, adapter, channel_id, author_id, author_name, text, received_at, expires_at
+            "SELECT id, adapter, channel_id, author_id, author_name, text, received_at, expires_at, message_id
              FROM inbound
              WHERE (?1 IS NULL OR adapter = ?1)
                AND (?2 IS NULL OR channel_id = ?2)
@@ -238,6 +282,7 @@ impl CommsStore {
                     text: r.get(5)?,
                     received_at: r.get(6)?,
                     expires_at: r.get(7)?,
+                    message_id: r.get(8)?,
                 })
             },
         )?;
@@ -458,6 +503,8 @@ fn configure_connection(conn: &Connection) -> CommsResult<()> {
          PRAGMA busy_timeout=5000;",
     )?;
     conn.execute_batch(SCHEMA)?;
+    conn.execute_batch(live::LIVE_SCHEMA)?;
+    live::migrate_inbound_message_id(conn)?;
     conn.execute_batch(search::FTS_SCHEMA)?;
     conn.execute_batch(schedule::SCHEDULE_SCHEMA)?;
     conn.execute_batch(directory::DIRECTORY_SCHEMA)?;

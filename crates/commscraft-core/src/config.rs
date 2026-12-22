@@ -1,6 +1,8 @@
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
+use crate::model::AdapterKind;
+
 /// Runtime configuration resolved with 4-level precedence:
 /// 1. Explicit override (builder / test)
 /// 2. Process environment variables
@@ -12,6 +14,10 @@ pub struct CommsConfig {
     pub retention_days: i64,
     pub discord_token: Option<String>,
     pub discord_api_base: String,
+    pub discord_gateway_url: String,
+    /// Chat accounts allowed to run commands and resolve approvals (`COMMSCRAFT_OWNER_IDS`),
+    /// in addition to the owners stored in the database.
+    pub owner_ids: Vec<(AdapterKind, String)>,
     pub discord_guild_id: Option<String>,
     pub discord_notify_channel_id: Option<String>,
     pub discord_approvals_channel_id: Option<String>,
@@ -88,6 +94,9 @@ impl CommsConfig {
             discord_token: get("DISCORD_BOT_TOKEN").or_else(|| get("DISCORD_TOKEN")),
             discord_api_base: get("DISCORD_API_BASE")
                 .unwrap_or_else(|| "https://discord.com/api/v10".to_string()),
+            discord_gateway_url: get("DISCORD_GATEWAY_URL")
+                .unwrap_or_else(|| crate::adapters::discord_ws::DISCORD_GATEWAY_URL.to_string()),
+            owner_ids: parse_owner_ids(&get("COMMSCRAFT_OWNER_IDS").unwrap_or_default()),
             discord_guild_id: get("DISCORD_GUILD_ID"),
             discord_notify_channel_id: get("DISCORD_NOTIFY_CHANNEL_ID"),
             discord_approvals_channel_id: get("DISCORD_APPROVALS_CHANNEL_ID"),
@@ -132,6 +141,8 @@ impl CommsConfig {
             retention_days: 7,
             discord_token: None,
             discord_api_base: "https://discord.com/api/v10".to_string(),
+            discord_gateway_url: "ws://127.0.0.1:1".to_string(),
+            owner_ids: Vec::new(),
             discord_guild_id: None,
             discord_notify_channel_id: None,
             discord_approvals_channel_id: None,
@@ -161,6 +172,17 @@ impl CommsConfig {
             ollama_model: "llama3.2".to_string(),
         }
     }
+}
+
+/// Parse `discord:123,telegram:456,slack:U1`. Entries without a known adapter are dropped.
+pub fn parse_owner_ids(raw: &str) -> Vec<(AdapterKind, String)> {
+    raw.split(',')
+        .filter_map(|part| {
+            let (adapter, id) = part.trim().split_once(':')?;
+            let id = id.trim();
+            (!id.is_empty()).then_some((adapter.trim().parse().ok()?, id.to_string()))
+        })
+        .collect()
 }
 
 pub fn parse_dotenv(path: &Path) -> HashMap<String, String> {
