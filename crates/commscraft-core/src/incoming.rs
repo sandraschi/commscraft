@@ -38,6 +38,8 @@ pub struct IncomingCtx<'a> {
 pub struct IncomingMessage {
     pub adapter: AdapterKind,
     pub channel_id: String,
+    /// Chat title, where the platform sends one with each message.
+    pub channel_name: String,
     pub message_id: String,
     pub author_id: String,
     pub author_name: String,
@@ -87,6 +89,11 @@ pub async fn handle_message(
         &msg.text,
         ctx.cfg.retention_days,
     )?;
+    if !msg.channel_name.is_empty() {
+        let group = msg.adapter.as_str();
+        ctx.store
+            .upsert_chat(msg.adapter, &msg.channel_id, &msg.channel_name, group, 0)?;
+    }
     let mut out = json!({
         "success": true,
         "message_id": msg.message_id,
@@ -207,6 +214,7 @@ pub async fn handle_reaction(
         let msg = IncomingMessage {
             adapter: r.adapter,
             channel_id: r.channel_id.clone(),
+            channel_name: String::new(),
             message_id: r.message_id.clone(),
             author_id: r.user_id.clone(),
             author_name: r.user_id.clone(),

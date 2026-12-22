@@ -226,6 +226,8 @@ pub fn is_read_only_call(tool_name: &str, args: &Value) -> bool {
                     | "template_list"
                     | "template_render"
                     | "owner_list"
+                    | "chat_list"
+                    | "chat_history"
             )
         }
         "commscraft_discord" | "commscraft.discord" => {

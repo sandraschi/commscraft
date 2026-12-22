@@ -28,6 +28,7 @@ pub async fn process_gateway_event(
             let msg = IncomingMessage {
                 adapter: AdapterKind::Discord,
                 channel_id: channel_id.clone(),
+                channel_name: String::new(),
                 message_id: id.clone(),
                 author_id: author_id.clone(),
                 author_name: author_name.clone(),
@@ -76,6 +77,7 @@ pub async fn process_slack_socket_event(
             let msg = IncomingMessage {
                 adapter: AdapterKind::Slack,
                 channel_id: channel_id.clone(),
+                channel_name: String::new(),
                 message_id: ts.clone(),
                 author_id: user_id.clone(),
                 author_name: user_id.clone(),

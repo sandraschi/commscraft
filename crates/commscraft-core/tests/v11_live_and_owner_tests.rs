@@ -98,6 +98,7 @@ fn message(id: &str, author: &str, text: &str) -> IncomingMessage {
     IncomingMessage {
         adapter: AdapterKind::Discord,
         channel_id: "100".to_string(),
+        channel_name: String::new(),
         message_id: id.to_string(),
         author_id: author.to_string(),
         author_name: author.to_string(),

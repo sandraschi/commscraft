@@ -14,6 +14,7 @@ pub mod bus;
 pub mod bus_ext;
 pub mod bus_live;
 pub mod bus_v10;
+pub mod chats;
 pub mod config;
 pub mod devcraft;
 pub mod distiller;

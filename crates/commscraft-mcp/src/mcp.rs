@@ -75,7 +75,11 @@ pub fn tools_list() -> Value {
                                 "ingest_webhook",
                                 "owner_list",
                                 "owner_set",
-                                "owner_remove"
+                                "owner_remove",
+                                "chat_list",
+                                "chat_sync",
+                                "chat_history",
+                                "chat_mark_read"
                             ]
                         },
                         "adapter": { "type": "string" },
