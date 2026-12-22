@@ -18,6 +18,7 @@ Use `commscraft` for all real-time and social communications **except email** (`
    - DevCraft bridge: `devcraft_status`, `devcraft_digest`, `devcraft_command`, `devcraft_sync_routes`
    - Craft-Biz / SMBCraft bridge: `biz_status`, `biz_invoices`, `biz_tasks`, `biz_notify_event`
    - Local-first AI workflows: `ai_triage_inbox`, `ai_draft_reply`, `ai_daily_briefing`
+   - Conversations (Discord, Telegram, Slack): `chat_list`, `chat_sync`, `chat_history`, `chat_mark_read`
    - Owner accounts: `owner_list`, `owner_set`, `owner_remove` (`adapter` + `user_id`; only change these when the person asks)
    - Remote approvals: `approval_create`, `approval_list`, `approval_resolve`
    - Memops & reactions: `memops_distill`, `reaction_trigger`, `rules_list`, `rules_upsert`, `rules_evaluate`

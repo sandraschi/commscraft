@@ -27,6 +27,11 @@ Pure-Rust ArtCraft unified communications cockpit and MCP server covering all re
 - A new operation is confirm-gated in the AI dock by default. Add it to `honours_dry_run` in `llm.rs` only if its dry run has no side effect at all.
 - Do not put request URLs into errors or logs: Telegram's contain the bot token.
 
+## Chats page
+
+- `pages/chats.rs` holds state and actions, `pages/chats_view.rs` only draws. UI behaviour is tested through real widgets in `chats_tests.rs` (egui_kittest).
+- After a visual change, render the screenshots and look at them: `cargo test -p commscraft-app screenshots -- --ignored` (from a Windows service session set `WGPU_BACKEND=vulkan`). Mock data only.
+
 ## Verification
 
 - Mock-server tests prove the code matches our reading of each API, not the API. Do not describe an adapter as verified until `COMMSCRAFT_LIVE=1 cargo test -p commscraft-core --test live_smoke_tests -- --nocapture` has passed for it with real credentials (read-only identity checks, skipped by default).

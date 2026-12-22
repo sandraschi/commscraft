@@ -10,12 +10,17 @@ All notable changes to `commscraft` are documented in this file.
 - Network errors no longer include the request URL, which contains the bot token for Telegram.
 
 ### Added
+- **Chats page**, now the start page: conversations on the left with names and unread counts, messages in the middle, reply box below. Enter sends; a failed send keeps the text. Works for Discord, Telegram and Slack. The older pages are grouped under Admin and Platform Tools.
+- Desktop notifications for new messages while the window is not in front (switch under **Bridge & Rules**).
+- Ops `chat_list`, `chat_sync`, `chat_history` and `chat_mark_read`.
 - **Supervised listeners** (`listeners.rs`) for Discord, Slack and, new, Telegram. They start with the app, reconnect with backoff for as long as it runs, stop only on errors a retry cannot fix, and show their real state.
 - **Scheduler:** scheduled jobs now fire on their own while the app is open. Each run is claimed atomically, so two CommsCraft processes never send it twice.
 - `!` commands are answered in the channel they came from. Discord direct messages work too.
 - Live test for the Discord Gateway; passed on 2026-12-22.
 
 ### Fixed
+- Umlauts, Japanese and other non-ASCII letters are kept in stored text and Memops notes; they used to become `?`.
+- Messages made only of embeds or attachments (CI bots, for example) are no longer shown as empty.
 - Matched automation rules now act (`notify`, `notify_<topic>`, `memops_distill`, `devcraft_todo`, `bookmark`). They used to be evaluated and dropped. Unknown triggers and actions are rejected when saving.
 - Reaction workflows use the text of the message reacted to instead of an empty string.
 - Scheduled messages go through the allowlist and the outbox; `next_run_at` accepts any UTC offset.
