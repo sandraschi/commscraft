@@ -114,6 +114,7 @@ fn headless_render_all_nine_pages_dark_and_light() {
                 egui::Panel::top("t").show(ui, |ui| menu::show_menu_bar(ui, &mut state));
                 egui::CentralPanel::default().show(ui, |ui| match state.page {
                     Page::Chats => pages::chats_view::show(ui, &mut state, pal),
+                    Page::Needs => pages::needs::show(ui, &mut state, pal),
                     Page::Today => pages::today::show(ui, &mut state, pal),
                     Page::Outbox => pages::outbox::show(ui, &mut state, pal),
                     Page::Fleet => pages::fleet::show(ui, &mut state, pal),

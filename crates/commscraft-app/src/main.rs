@@ -161,7 +161,7 @@ impl eframe::App for CommsCraftApp {
                 )
                 .show(ui, |ui| {
                     let groups: [(&str, &[Page]); 3] = [
-                        ("MESSAGES", &[Page::Chats]),
+                        ("MESSAGES", &[Page::Chats, Page::Needs]),
                         (
                             "ADMIN",
                             &[
@@ -205,9 +205,13 @@ impl eframe::App for CommsCraftApp {
                                     ui.horizontal(|ui| {
                                         let icon_col = if active { pal.accent } else { pal.muted };
                                         brand::draw_page_icon(ui, page, icon_col);
-                                        let unread = self.state.chats.unread();
-                                        let label = if page == Page::Chats && unread > 0 {
-                                            format!("{} ({unread})", page.label())
+                                        let waiting = match page {
+                                            Page::Chats => self.state.chats.unread(),
+                                            Page::Needs => self.state.needs.count() as i64,
+                                            _ => 0,
+                                        };
+                                        let label = if waiting > 0 {
+                                            format!("{} ({waiting})", page.label())
                                         } else {
                                             page.label().to_string()
                                         };
@@ -287,6 +291,7 @@ impl eframe::App for CommsCraftApp {
         egui::CentralPanel::default().show(ui, |ui| {
             match self.state.page {
                 Page::Chats => pages::chats_view::show(ui, &mut self.state, pal),
+                Page::Needs => pages::needs::show(ui, &mut self.state, pal),
                 Page::Today => pages::today::show(ui, &mut self.state, pal),
                 Page::Outbox => pages::outbox::show(ui, &mut self.state, pal),
                 Page::Fleet => pages::fleet::show(ui, &mut self.state, pal),
@@ -299,7 +304,8 @@ impl eframe::App for CommsCraftApp {
                 Page::Settings => pages::settings::show(ui, &mut self.state, pal),
             }
 
-            if self.state.page != Page::Chats && !self.state.last_json.is_empty() {
+            let is_admin = !matches!(self.state.page, Page::Chats | Page::Needs);
+            if is_admin && !self.state.last_json.is_empty() {
                 ui.separator();
                 ui.collapsing("Last Response JSON", |ui| {
                     egui::ScrollArea::vertical()

@@ -175,6 +175,12 @@ pub fn draw_page_icon(ui: &mut egui::Ui, page: Page, color: Color32) {
                 s,
             );
         }
+        Page::Needs => {
+            // A flag.
+            p.line_segment([r.left_top(), r.left_bottom()], s);
+            let flag = egui::Rect::from_min_max(r.min, Pos2::new(r.right(), c.y + 1.0));
+            p.rect_stroke(flag, CornerRadius::same(1), s, StrokeKind::Inside);
+        }
         Page::Today => {
             p.rect_stroke(r, CornerRadius::same(2), s, StrokeKind::Inside);
             p.line_segment(

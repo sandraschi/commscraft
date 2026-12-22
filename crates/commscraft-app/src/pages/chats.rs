@@ -92,6 +92,8 @@ impl AppState {
 
     pub fn refresh_chats(&mut self) {
         self.chats.list = self.engine.store.list_chats().unwrap_or_default();
+        // Reading a conversation also settles its mentions.
+        self.refresh_needs();
     }
 
     /// New messages arrived in the background.

@@ -13,6 +13,7 @@ use crate::help_center::HelpTab;
 use crate::live::LiveHub;
 use crate::pages::chats::ChatsUi;
 use crate::pages::directory::DirectoryUiState;
+use crate::pages::needs::NeedsUi;
 use crate::skins::SkinKind;
 use crate::ui_prefs::UiPrefs;
 
@@ -27,6 +28,7 @@ pub enum HelpDialog {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Page {
     Chats,
+    Needs,
     Today,
     Outbox,
     Fleet,
@@ -40,8 +42,9 @@ pub enum Page {
 }
 
 impl Page {
-    pub const ALL: [Self; 11] = [
+    pub const ALL: [Self; 12] = [
         Self::Chats,
+        Self::Needs,
         Self::Today,
         Self::Outbox,
         Self::Fleet,
@@ -57,6 +60,7 @@ impl Page {
     pub fn label(self) -> &'static str {
         match self {
             Self::Chats => "Chats",
+            Self::Needs => "Needs me",
             Self::Today => "Overview",
             Self::Outbox => "Outbox & Allowlist",
             Self::Fleet => "Fleet Notify & DevCraft",
@@ -186,6 +190,7 @@ pub struct AppState {
     pub biz_summary: String,
     pub dir: DirectoryUiState,
     pub chats: ChatsUi,
+    pub needs: NeedsUi,
 }
 
 impl AppState {
@@ -294,6 +299,7 @@ impl AppState {
             biz_summary: String::new(),
             dir: DirectoryUiState::default(),
             chats: ChatsUi::default(),
+            needs: NeedsUi::default(),
         };
         s.refresh_local();
         s
@@ -318,6 +324,7 @@ impl AppState {
         self.rules = self.engine.store.list_rules().unwrap_or_default();
         self.scheduled_jobs = self.engine.store.list_scheduled_jobs().unwrap_or_default();
         self.refresh_chats();
+        self.refresh_needs();
         self.owners = self.engine.store.list_owners().unwrap_or_default();
         self.contacts = self.engine.store.list_contacts(None).unwrap_or_default();
         self.templates = self.engine.store.list_templates().unwrap_or_default();
@@ -413,8 +420,11 @@ impl AppState {
         if needs_refresh || regained {
             self.on_live_messages(focused);
         }
+        if focused {
+            self.refresh_ci(false);
+        }
         while let Ok(reply) = self.rx.try_recv() {
-            if self.on_chat_reply(&reply) {
+            if self.on_chat_reply(&reply) || self.on_needs_reply(&reply) {
                 self.status_line = "Ready".to_string();
                 continue;
             }

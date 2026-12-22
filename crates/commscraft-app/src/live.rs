@@ -12,7 +12,7 @@ use commscraft_core::{AdapterKind, CommsEngine};
 use tokio::sync::Notify;
 use tokio::task::JoinHandle;
 
-use crate::desktop::{run_notifier, Flags};
+use crate::desktop::{run_approval_watch, run_notifier, Flags};
 
 #[derive(Default)]
 pub struct LiveHub {
@@ -20,6 +20,7 @@ pub struct LiveHub {
     tasks: BTreeMap<AdapterKind, JoinHandle<()>>,
     scheduler: Option<JoinHandle<()>>,
     notifier: Option<JoinHandle<()>>,
+    approvals: Option<JoinHandle<()>>,
     pub flags: Arc<Flags>,
     wake: Arc<Notify>,
     /// Set by the background tasks when there is something new to show.
@@ -61,6 +62,11 @@ impl LiveHub {
                 Arc::clone(engine),
                 Arc::clone(&self.flags),
                 Arc::clone(&self.wake),
+            )));
+            self.approvals = Some(rt.spawn(run_approval_watch(
+                Arc::clone(engine),
+                Arc::clone(&self.flags),
+                self.on_change(),
             )));
         }
     }
@@ -112,6 +118,7 @@ impl Drop for LiveHub {
             .values()
             .chain(&self.scheduler)
             .chain(&self.notifier)
+            .chain(&self.approvals)
         {
             task.abort();
         }

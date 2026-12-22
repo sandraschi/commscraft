@@ -6,6 +6,7 @@ pub mod chats_view;
 pub mod directory;
 pub mod discord;
 pub mod fleet;
+pub mod needs;
 pub mod outbox;
 pub mod settings;
 pub mod social;

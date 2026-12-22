@@ -3,13 +3,18 @@
 //! Runs as a background task rather than from the paint loop, because a minimized window
 //! may not paint at all.
 
+use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
+use std::time::Duration;
 
+use commscraft_core::listeners::OnChange;
 use commscraft_core::model::InboundEntry;
 use commscraft_core::store::chats::self_id_key;
 use commscraft_core::CommsEngine;
 use tokio::sync::Notify;
+
+const APPROVAL_CHECK: Duration = Duration::from_secs(3);
 
 #[derive(Default)]
 pub struct Flags {
@@ -30,16 +35,54 @@ pub async fn run_notifier(engine: Arc<CommsEngine>, flags: Arc<Flags>, wake: Arc
         let from_others: Vec<InboundEntry> =
             new.into_iter().filter(|m| !is_own(&engine, m)).collect();
         if let Some((title, body)) = compose(&engine, &from_others) {
-            // Showing a notification can block on the platform's notification service.
-            let _ = tokio::task::spawn_blocking(move || {
-                let _ = notify_rust::Notification::new()
-                    .appname("CommsCraft")
-                    .summary(&title)
-                    .body(&body)
-                    .show();
-            })
-            .await;
+            show(title, body).await;
         }
+    }
+}
+
+async fn show(title: String, body: String) {
+    // Showing a notification can block on the platform's notification service.
+    let _ = tokio::task::spawn_blocking(move || {
+        let _ = notify_rust::Notification::new()
+            .appname("CommsCraft")
+            .summary(&title)
+            .body(&body)
+            .show();
+    })
+    .await;
+}
+
+/// Watch for approvals. Agents ask for them from other processes (MCP server, CLI), so the
+/// shared database is the only place they can be noticed.
+pub async fn run_approval_watch(engine: Arc<CommsEngine>, flags: Arc<Flags>, on_change: OnChange) {
+    let pending = || -> BTreeMap<String, String> {
+        let list = engine.store.list_approvals(Some("pending"));
+        let list = list.unwrap_or_default().into_iter();
+        list.map(|a| (a.id, format!("{} ({})", a.title, a.action)))
+            .collect()
+    };
+    let mut known = pending();
+    loop {
+        tokio::time::sleep(APPROVAL_CHECK).await;
+        let now = pending();
+        if now == known {
+            continue;
+        }
+        on_change();
+        let new: Vec<&String> = now
+            .iter()
+            .filter(|(id, _)| !known.contains_key(*id))
+            .map(|(_, text)| text)
+            .collect();
+        let quiet = !flags.enabled.load(Ordering::Relaxed) || flags.focused.load(Ordering::Relaxed);
+        if let (Some(first), false) = (new.first(), quiet) {
+            let mut body = (*first).clone();
+            if new.len() > 1 {
+                body = format!("{body}\n+{} more", new.len() - 1);
+            }
+            show("Approval needed".to_string(), body).await;
+        }
+        known = now;
     }
 }
 

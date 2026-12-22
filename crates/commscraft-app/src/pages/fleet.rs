@@ -164,14 +164,13 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
                             .hint_text("e.g. publish_v0.1"),
                     )
                     .labelled_by(a_lbl.id);
-                    if ui.button("Create Approval (Dry Run)").clicked() {
+                    if ui.button("Ask for approval").clicked() {
                         state.spawn_ops(
                             "approval_create",
                             "approval_create",
                             json!({
                                 "title": state.approval_title,
                                 "action": state.approval_action,
-                                "dry_run": true,
                             }),
                         );
                     }
