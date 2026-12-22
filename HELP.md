@@ -79,6 +79,8 @@ commscraft-mcp skills export --to ~/.claude/skills
 
 - **Email is intentionally excluded**: Email lives in `email-mcp` / `emailops` to keep credentials, IMAP/SMTP state, and spam boundaries separate.
 - **Allowlist safety gate**: Once you add at least one rule for an adapter in **Outbox & Allowlist**, all other targets on that adapter are blocked (`code: "not_allowed"`). Use `*` explicitly if you want wildcard access.
+- **Tell CommsCraft who you are**: `!` commands, approval reactions and emoji workflows from chat are ignored until your account is listed under **Bridge & Rules > My Accounts**. Send the bot a message, then click **This is me** (or set `COMMSCRAFT_OWNER_IDS=discord:<id>,telegram:<id>`).
+- **Listeners and schedules run while the app is open**: closing the window stops them. Discord needs the Message Content intent enabled for the bot in its developer portal.
 - **Write confirmation in Chat Dock**: Read-only tools execute automatically, but any external send, moderation action, approval resolution, or config change requires clicking **Allow once** (there is no "always allow" for writes).
 - **Secret hygiene**: Tokens live only in `.env` or process environment variables. `%LOCALAPPDATA%\commscraft\ui.json` stores only skin and zoom factor, and chat transcripts never log API keys.
 - **Outbound-only bridges**: Microsoft Teams webhooks and WhatsApp Cloud API are outbound-only (`Partial`); calling `fetch_recent` on them returns an explicit `not_implemented` error instead of fake empty results.
@@ -87,7 +89,7 @@ commscraft-mcp skills export --to ~/.claude/skills
 
 ## 6. Planned Extensions
 
-- Live background Slack Socket Mode daemon toggle (matching the Discord Gateway watcher toggle).
+- A messenger view with channels, conversations and unread counts.
 - Matrix end-to-end encryption (vodozemac) and media attachment upload support.
 - Optional inbound webhook receiver mode for Teams / WhatsApp Cloud API callbacks.
 - Independent peer verification pass before promoting from `0.x` pre-release to `1.0.0`.

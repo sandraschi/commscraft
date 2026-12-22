@@ -11,8 +11,10 @@ use std::path::PathBuf;
 use commscraft_core::adapters::discord_ws::GatewayEvent;
 use commscraft_core::adapters::slack_ws::SlackSocketEvent;
 use commscraft_core::config::CommsConfig;
+use commscraft_core::incoming::IncomingCtx;
 use commscraft_core::migrate::migrate_legacy_dbs;
 use commscraft_core::model::AdapterKind;
+use commscraft_core::notify::RateLimiter;
 use commscraft_core::rules_engine::evaluate_rules;
 use commscraft_core::store::CommsStore;
 use commscraft_core::watcher::{process_gateway_event, process_slack_socket_event};
@@ -213,8 +215,15 @@ async fn watcher_discord_message_evaluates_rules() -> TestResult {
         author_id: "u1".to_string(),
         author_name: "sandra".to_string(),
         content: "build is broken".to_string(),
+        is_bot: false,
     };
-    let res = process_gateway_event(&store, &cfg, &ev, true).await?;
+    let limiter = RateLimiter::default();
+    let ctx = IncomingCtx {
+        store: &store,
+        cfg: &cfg,
+        limiter: &limiter,
+    };
+    let res = process_gateway_event(ctx, &ev, true).await?;
     assert_eq!(res["matched_rules"].as_array().map(Vec::len), Some(1));
     Ok(())
 }
@@ -238,8 +247,15 @@ async fn watcher_slack_socket_message_stores_inbound_and_matches_rules() -> Test
         user_id: "U1".to_string(),
         text: "production outage detected".to_string(),
         ts: "1700.1".to_string(),
+        is_bot: false,
     };
-    let res = process_slack_socket_event(&store, &cfg, &ev, true).await?;
+    let limiter = RateLimiter::default();
+    let ctx = IncomingCtx {
+        store: &store,
+        cfg: &cfg,
+        limiter: &limiter,
+    };
+    let res = process_slack_socket_event(ctx, &ev, true).await?;
     assert_eq!(res["event"], json!("slack_message"));
     assert_eq!(res["matched_rules"].as_array().map(Vec::len), Some(1));
     assert_eq!(
@@ -262,11 +278,18 @@ async fn watcher_slack_socket_reaction_and_ignore_hello() -> TestResult {
         user_id: "U1".to_string(),
         reaction: "bookmark".to_string(),
     };
-    let res = process_slack_socket_event(&store, &cfg, &react, true).await?;
+    store.upsert_owner(AdapterKind::Slack, "U1", "")?;
+    let limiter = RateLimiter::default();
+    let ctx = IncomingCtx {
+        store: &store,
+        cfg: &cfg,
+        limiter: &limiter,
+    };
+    let res = process_slack_socket_event(ctx, &react, true).await?;
     assert_eq!(res["event"], json!("slack_reaction"));
     assert_eq!(res["reaction"]["workflow"], json!("bookmark"));
 
-    let ign = process_slack_socket_event(&store, &cfg, &SlackSocketEvent::Hello, true).await?;
+    let ign = process_slack_socket_event(ctx, &SlackSocketEvent::Hello, true).await?;
     assert_eq!(ign["event"], json!("ignored"));
     Ok(())
 }

@@ -250,7 +250,8 @@ fn slack_socket_mode_parses_hello_message_reaction_disconnect_and_ack() -> TestR
             channel_id: "C1".to_string(),
             user_id: "U1".to_string(),
             text: "hi".to_string(),
-            ts: "1700.1".to_string()
+            ts: "1700.1".to_string(),
+            is_bot: false,
         }
     );
 

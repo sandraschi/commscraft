@@ -259,7 +259,7 @@ async fn approval_card_creation_and_reaction_resolution() -> TestResult {
         "\u{2705}",
         "sandra",
         "Deploy",
-        true,
+        false,
     )
     .await?;
     assert_eq!(react_res["workflow"], json!("approve"));

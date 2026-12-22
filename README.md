@@ -16,14 +16,15 @@ Pure-Rust ArtCraft unified communications cockpit and MCP server covering **all 
 
 ## Feature Matrix (Honest Status)
 
-"Implemented" means code-complete and tested against local mock servers. Only Discord REST has been confirmed against the real service so far (see "Live verification" below).
+"Implemented" means code-complete and tested against local mock servers. Only Discord (REST and Gateway) has been confirmed against the real service so far (see "Live verification" below).
 
 | Area | Status | Notes |
 |------|--------|-------|
 | WAL SQLite Store (inbox TTL + FTS5 full-text search, outbox + retry, allowlist, routes, dedupe threads, approvals, rules, scheduled jobs, telemetry) | Implemented | Bundled `rusqlite` `0.43` in WAL mode with FTS5 |
 | Cross-Adapter Broadcast (`broadcast`) & Outbox Retry (`outbox_retry`) | Implemented | Allowlist-enforced multi-adapter fan-out + durable retry |
-| Scheduled Comms Jobs (`schedule_upsert`/`list`/`delete`/`run_due`) & Live Discord Gateway / Slack Socket Mode Watchers | Implemented | Persistent SQLite schedule + background WS runners |
-| Automation Rule Engine (`rules_evaluate`), Legacy DB Migrator (`migrate_legacy` from `discord-mcp`/`comms-mcp`), & Non-Secret Snapshot Export (`export_snapshot`) | Implemented | Read-only legacy migration + safe JSON backup |
+| Scheduled Comms Jobs (`schedule_upsert`/`list`/`delete`/`run_due`) & Live Listeners (Discord Gateway, Slack Socket Mode, Telegram long polling) | Implemented | Run while the desktop app is open; reconnect on their own; real state shown in Bridge & Rules |
+| Owner Accounts (`owner_list`/`owner_set`/`owner_remove`, `COMMSCRAFT_OWNER_IDS`) | Implemented | Only owners can run `!` commands, resolve approvals or trigger reaction workflows from chat |
+| Automation Rule Engine (`rules_upsert`, `rules_evaluate`; actions `notify`, `notify_<topic>`, `memops_distill`, `devcraft_todo`, `bookmark`), Legacy DB Migrator (`migrate_legacy` from `discord-mcp`/`comms-mcp`), & Non-Secret Snapshot Export (`export_snapshot`) | Implemented | Read-only legacy migration + safe JSON backup |
 | Contacts Directory (`contact_*`), Message Templates (`template_*`), Snapshot Import (`import_snapshot`), Inbound Webhook Ingestion (`ingest_webhook` for Teams / WhatsApp / generic relay) | Implemented (v0.10.0) | Constant-time HMAC-SHA256 verification (WhatsApp `X-Hub-Signature-256`, Teams `HMAC <base64>`, generic); no HTTP port is opened, the caller relays payloads |
 | Architectural Layer Gate (`cargo xtask layers`) | Implemented | Verifies L1 purity, zero `../../../` deps, `#![forbid(unsafe_code)]`, all `.rs` < 600 lines |
 | Universal Fleet Notify Bus (`repo:*` / `topic:*` / `default`, severity embeds, rate limiter, `dedupe_key` threads) | Implemented | Dry-run + live dispatch |
@@ -82,7 +83,7 @@ $env:COMMSCRAFT_LIVE = "1"
 cargo test -p commscraft-core --test live_smoke_tests -- --nocapture
 ```
 
-Read-only identity and auth checks per adapter (Discord, Telegram, Slack Web API + Socket Mode URL, Matrix, Bluesky, Mastodon). Skipped unless `COMMSCRAFT_LIVE=1`, and each adapter is skipped when its credentials are missing. Nothing is sent or posted. Status: Discord REST passed on 2026-12-08; the rest are pending credentials. Not covered yet: Discord Gateway session, Slack Socket Mode session, Signal, Teams, WhatsApp (no read-only call available).
+Read-only identity and auth checks per adapter (Discord, Telegram, Slack Web API + Socket Mode URL, Matrix, Bluesky, Mastodon). Skipped unless `COMMSCRAFT_LIVE=1`, and each adapter is skipped when its credentials are missing. Nothing is sent or posted. Status: Discord REST passed on 2026-12-08 and a Discord Gateway session on 2026-12-22; the rest are pending credentials. Not covered yet: Slack Socket Mode session, Signal, Teams, WhatsApp (no read-only call available).
 
 ## Verification (v0.10.0)
 

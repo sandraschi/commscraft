@@ -2,6 +2,26 @@
 
 All notable changes to `commscraft` are documented in this file.
 
+## [Unreleased]
+
+### Security
+- **Owner accounts:** `!` commands, approval reactions and reaction workflows arriving from chat now run only for accounts listed as owner (`owner_set`, **Bridge & Rules > My Accounts**, or `COMMSCRAFT_OWNER_IDS`). Before this, anyone who could post where the bot reads could run `!todo`, `!claim` or `!release`, and anyone who could react could resolve an approval. With no owner set, all of these are refused.
+- **AI chat dock confirm card:** `dry_run: true` skips the card only for operations that honour it. It used to skip the card for every operation, including `approval_resolve` and `allowlist_set`. `export_snapshot` with `out_path` now needs confirmation too.
+- Network errors no longer include the request URL, which contains the bot token for Telegram.
+
+### Added
+- **Supervised listeners** (`listeners.rs`) for Discord, Slack and, new, Telegram. They start with the app, reconnect with backoff for as long as it runs, stop only on errors a retry cannot fix, and show their real state.
+- **Scheduler:** scheduled jobs now fire on their own while the app is open. Each run is claimed atomically, so two CommsCraft processes never send it twice.
+- `!` commands are answered in the channel they came from. Discord direct messages work too.
+- Live test for the Discord Gateway; passed on 2026-12-22.
+
+### Fixed
+- Matched automation rules now act (`notify`, `notify_<topic>`, `memops_distill`, `devcraft_todo`, `bookmark`). They used to be evaluated and dropped. Unknown triggers and actions are rejected when saving.
+- Reaction workflows use the text of the message reacted to instead of an empty string.
+- Scheduled messages go through the allowlist and the outbox; `next_run_at` accepts any UTC offset.
+- Dry runs of `send`, approvals and bookmarks no longer change anything.
+- Redelivered messages are stored and acted on once; bot messages never trigger rules; commands older than 10 minutes are not run.
+
 ## [0.10.0] - 2026-12-14
 
 ### Added

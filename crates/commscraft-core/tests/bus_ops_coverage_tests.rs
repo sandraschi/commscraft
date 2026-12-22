@@ -94,7 +94,7 @@ async fn ops_outbox_list_after_dry_run_send() -> TestResult {
     let outbox = engine
         .dispatch_ops("outbox_list", &json!({"status": "pending"}))
         .await;
-    assert_eq!(outbox["count"], json!(1));
+    assert_eq!(outbox["count"], json!(0));
     Ok(())
 }
 

@@ -17,7 +17,9 @@ use commscraft_core::adapters::mastodon::MastodonClient;
 use commscraft_core::adapters::matrix::MatrixClient;
 use commscraft_core::config::CommsConfig;
 use commscraft_core::devcraft::sync_repo_channel_routes;
+use commscraft_core::incoming::IncomingCtx;
 use commscraft_core::model::AdapterKind;
+use commscraft_core::notify::RateLimiter;
 use commscraft_core::store::CommsStore;
 use commscraft_core::watcher::process_gateway_event;
 use commscraft_core::CommsEngine;
@@ -329,8 +331,16 @@ async fn watcher_processes_message_create_and_mobile_command() -> TestResult {
         author_id: "u-1".to_string(),
         author_name: "sandra".to_string(),
         content: "!todo ship v0.2".to_string(),
+        is_bot: false,
     };
-    let res = process_gateway_event(&store, &cfg, &ev, true).await?;
+    store.upsert_owner(AdapterKind::Discord, "u-1", "")?;
+    let limiter = RateLimiter::default();
+    let ctx = IncomingCtx {
+        store: &store,
+        cfg: &cfg,
+        limiter: &limiter,
+    };
+    let res = process_gateway_event(ctx, &ev, true).await?;
     assert_eq!(res["event"], json!("message_create"));
     assert_eq!(res["command"]["dry_run"], json!(true));
     assert_eq!(
@@ -354,12 +364,19 @@ async fn watcher_processes_reaction_add_approval_and_ignores_heartbeat() -> Test
         user_id: "sandra".to_string(),
         emoji: "\u{2705}".to_string(),
     };
-    let res = process_gateway_event(&store, &cfg, &ev, true).await?;
+    store.upsert_owner(AdapterKind::Discord, "sandra", "")?;
+    let limiter = RateLimiter::default();
+    let ctx = IncomingCtx {
+        store: &store,
+        cfg: &cfg,
+        limiter: &limiter,
+    };
+    let res = process_gateway_event(ctx, &ev, false).await?;
     assert_eq!(res["event"], json!("reaction_add"));
     assert_eq!(res["reaction"]["approval"]["id"], json!(rec.id));
     assert_eq!(res["reaction"]["approval"]["status"], json!("approved"));
 
-    let ign = process_gateway_event(&store, &cfg, &GatewayEvent::HeartbeatAck, true).await?;
+    let ign = process_gateway_event(ctx, &GatewayEvent::HeartbeatAck, true).await?;
     assert_eq!(ign["event"], json!("ignored"));
     Ok(())
 }

@@ -23,6 +23,9 @@
     clippy::todo
 )]
 
+use std::sync::Arc;
+use std::time::Duration;
+
 use commscraft_core::adapters::bluesky::BlueskyClient;
 use commscraft_core::adapters::discord::DiscordClient;
 use commscraft_core::adapters::mastodon::MastodonClient;
@@ -31,6 +34,8 @@ use commscraft_core::adapters::slack::SlackClient;
 use commscraft_core::adapters::slack_ws::open_socket_mode_url;
 use commscraft_core::adapters::telegram::TelegramClient;
 use commscraft_core::config::CommsConfig;
+use commscraft_core::listeners::{run_listener, ListenerState, StatusBoard};
+use commscraft_core::{AdapterKind, CommsEngine};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -163,5 +168,48 @@ async fn live_mastodon_verify_credentials() -> TestResult {
         "mastodon verify_credentials returned no id"
     );
     eprintln!("OK mastodon: verify_credentials succeeded");
+    Ok(())
+}
+
+/// Logs in to the real Gateway and listens. The engine is in memory with no owner and no
+/// rules, so nothing can be sent or executed whatever arrives.
+#[tokio::test]
+async fn live_discord_gateway_reaches_connected() -> TestResult {
+    let Some(mut cfg) = live_config("discord gateway") else {
+        return Ok(());
+    };
+    if cfg.discord_token.is_none() {
+        skip_unconfigured("discord gateway", "DISCORD_BOT_TOKEN");
+        return Ok(());
+    }
+    cfg.owner_ids.clear();
+    let engine = Arc::new(CommsEngine::open_in_memory(cfg)?);
+    let board = StatusBoard::default();
+    let task = tokio::spawn(run_listener(
+        engine,
+        AdapterKind::Discord,
+        board.clone(),
+        Arc::new(|| {}),
+    ));
+    let mut state = board.get(AdapterKind::Discord).state;
+    for _ in 0..80 {
+        state = board.get(AdapterKind::Discord).state;
+        if matches!(
+            state,
+            ListenerState::Connected | ListenerState::Failed { .. }
+        ) {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(250)).await;
+    }
+    // Stay past the first heartbeat so an unacknowledged one would show up as a reconnect.
+    if state == ListenerState::Connected {
+        tokio::time::sleep(Duration::from_secs(50)).await;
+    }
+    let end = board.get(AdapterKind::Discord);
+    task.abort();
+    assert_eq!(end.state, ListenerState::Connected, "{end:?}");
+    assert_eq!(end.reconnects, 0, "{end:?}");
+    eprintln!("OK discord gateway: connected and stable past a heartbeat");
     Ok(())
 }

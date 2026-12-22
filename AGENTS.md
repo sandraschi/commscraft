@@ -4,7 +4,7 @@ Pure-Rust ArtCraft unified communications cockpit and MCP server covering all re
 
 ## Architecture (3-Tier Cargo Workspace, `resolver = "2"`)
 
-- `crates/commscraft-core` (L1): domain model, WAL SQLite store, notify bus, DevCraft bridge, Memops distiller, native Rust adapters (Discord REST + Gateway WS, Telegram Bot API, Slack Web API + webhook + Socket Mode, Matrix, Bluesky, Mastodon, Signal; Teams and WhatsApp are outbound-only and return an explicit `not_implemented` for history pull). Zero UI/CLI/MCP deps. All adapters except Discord REST are verified against mock servers only; see "Verification" below.
+- `crates/commscraft-core` (L1): domain model, WAL SQLite store, notify bus, DevCraft bridge, Memops distiller, native Rust adapters (Discord REST + Gateway WS, Telegram Bot API, Slack Web API + webhook + Socket Mode, Matrix, Bluesky, Mastodon, Signal; Teams and WhatsApp are outbound-only and return an explicit `not_implemented` for history pull). Zero UI/CLI/MCP deps. All adapters except Discord are verified against mock servers only; see "Verification" below.
 - `crates/commscraft-mcp` (L2): pure stdio MCP `2024-11-05` server (stdout is 100% JSON-RPC; all logs to stderr) plus `--json` CLI (`commscraft-mcp tool <name> ...`). Two portmanteau tools: `commscraft_ops` and `commscraft_discord`.
 - `crates/commscraft-app` (L3): native `egui`/`eframe` `0.37` desktop cockpit calling L1 in-process. Zero localhost HTTP sidecar ports.
 
@@ -20,7 +20,14 @@ Pure-Rust ArtCraft unified communications cockpit and MCP server covering all re
 - No hardcoded machine paths (`D:\Dev\repos`, `C:\Users\...`) in shipped code: use env overrides, `%LOCALAPPDATA%`, or `PATH` discovery. Other repos' `.env` files are never read implicitly (opt-in via `COMMSCRAFT_LEGACY_ENV_FILES`).
 - Agent commits must name the agent, its model and the IDE/surface in the body (`Agent: ...`), carry a proper description body and a noreply `Co-Authored-By` line. All commits use the owner's git identity, so this is the only way to trace a weak commit to its model.
 
+## Incoming Events (security)
+
+- All platform events go through `incoming.rs`. Anything that acts on the owner's behalf (commands, approvals, reaction workflows) must check `is_owner` there, by stable account id, never by display name. It fails closed.
+- Never act on bot messages (reply loops) or on duplicates.
+- A new operation is confirm-gated in the AI dock by default. Add it to `honours_dry_run` in `llm.rs` only if its dry run has no side effect at all.
+- Do not put request URLs into errors or logs: Telegram's contain the bot token.
+
 ## Verification
 
 - Mock-server tests prove the code matches our reading of each API, not the API. Do not describe an adapter as verified until `COMMSCRAFT_LIVE=1 cargo test -p commscraft-core --test live_smoke_tests -- --nocapture` has passed for it with real credentials (read-only identity checks, skipped by default).
-- Live-verified so far: Discord REST (identity + guild list, 2026-12-08). Not yet live-verified: Telegram, Slack (Web API, Socket Mode), Matrix, Bluesky, Mastodon, Signal, Teams, WhatsApp, Discord Gateway WS, Slack Socket Mode session.
+- Live-verified so far: Discord REST (identity + guild list, 2026-12-08), Discord Gateway session (2026-12-22). Not yet live-verified: Telegram, Slack (Web API, Socket Mode), Matrix, Bluesky, Mastodon, Signal, Teams, WhatsApp.

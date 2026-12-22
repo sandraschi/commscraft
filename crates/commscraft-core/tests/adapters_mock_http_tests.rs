@@ -249,7 +249,8 @@ fn discord_ws_parses_hello_ready_message_and_reaction() -> TestResult {
             channel_id: "c1".to_string(),
             author_id: "u1".to_string(),
             author_name: "sandra".to_string(),
-            content: "!status".to_string()
+            content: "!status".to_string(),
+            is_bot: false,
         }
     );
 
