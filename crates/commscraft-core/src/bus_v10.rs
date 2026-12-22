@@ -29,7 +29,7 @@ pub async fn dispatch_v10(
         "template_send" => Some(op_template_send(engine, p).await),
         "import_snapshot" => Some(op_import_snapshot(engine, p)),
         "ingest_webhook" => Some(op_ingest_webhook(engine, p)),
-        _ => None,
+        _ => crate::bus_live::dispatch_live(engine, operation, p),
     }
 }
 

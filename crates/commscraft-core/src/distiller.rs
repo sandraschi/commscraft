@@ -195,7 +195,17 @@ pub async fn handle_reaction_trigger(
         ReactionWorkflow::Approve | ReactionWorkflow::Reject => {
             let approved = workflow == ReactionWorkflow::Approve;
             let pending = store.list_approvals(Some("pending"))?;
-            if let Some(found) = pending.into_iter().find(|a| a.message_id == message_id) {
+            if let Some(found) = pending.into_iter().find(|a| {
+                !message_id.is_empty() && a.adapter == adapter && a.message_id == message_id
+            }) {
+                if dry_run {
+                    return Ok(json!({
+                        "success": true,
+                        "dry_run": true,
+                        "workflow": if approved { "approve" } else { "reject" },
+                        "approval": found,
+                    }));
+                }
                 let updated = store.resolve_approval(&found.id, approved, user_id)?;
                 return Ok(json!({
                     "success": true,
@@ -254,6 +264,9 @@ pub async fn handle_reaction_trigger(
             }))
         }
         ReactionWorkflow::Bookmark => {
+            if dry_run {
+                return Ok(json!({ "success": true, "dry_run": true, "workflow": "bookmark" }));
+            }
             let entry = store.store_inbound(
                 adapter,
                 channel_id,

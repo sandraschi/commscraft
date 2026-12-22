@@ -252,7 +252,9 @@ fn op_schedule_upsert(engine: &CommsEngine, p: &Value) -> CommsResult<Value> {
         .get("interval_minutes")
         .and_then(Value::as_i64)
         .unwrap_or(60);
-    let next_run_at = opt_str(p, "next_run_at");
+    let next_run_at = opt_str(p, "next_run_at")
+        .map(|t| crate::store::live::normalize_utc(&t))
+        .transpose()?;
     let enabled = opt_bool(p, "enabled", true);
     let job = engine.store.upsert_scheduled_job(
         id.as_deref(),
@@ -284,6 +286,9 @@ async fn op_schedule_run_due(engine: &CommsEngine, p: &Value) -> CommsResult<Val
     let due = engine.store.due_scheduled_jobs()?;
     let mut ran = Vec::new();
     for job in due {
+        if !dry_run && !engine.store.claim_scheduled_job(&job)? {
+            continue;
+        }
         let outcome = match job.kind.as_str() {
             "notify" => {
                 let req = NotifyRequest {
@@ -305,13 +310,12 @@ async fn op_schedule_run_due(engine: &CommsEngine, p: &Value) -> CommsResult<Val
                 if dry_run {
                     json!({ "success": true, "dry_run": true, "adapter": job.adapter, "target_id": job.target_id })
                 } else {
-                    match adapters::send_unified(
+                    match crate::incoming::send_tracked(
+                        &engine.store,
                         &engine.config,
                         job.adapter,
                         &job.target_id,
                         &job.payload,
-                        None,
-                        None,
                     )
                     .await
                     {
@@ -321,11 +325,6 @@ async fn op_schedule_run_due(engine: &CommsEngine, p: &Value) -> CommsResult<Val
                 }
             }
         };
-        if !dry_run {
-            let _ = engine
-                .store
-                .mark_scheduled_job_ran(&job.id, job.interval_minutes);
-        }
         ran.push(json!({ "job_id": job.id, "name": job.name, "outcome": outcome }));
     }
     Ok(json!({

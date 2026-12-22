@@ -111,6 +111,15 @@ impl CommsEngine {
                         adapter.as_str()
                     )));
                 }
+                if dry_run {
+                    return Ok(json!({
+                        "success": true,
+                        "dry_run": true,
+                        "adapter": adapter,
+                        "target_id": target_id,
+                        "text": text,
+                    }));
+                }
                 let outbox = self.store.enqueue_outbox(
                     adapter,
                     &target_id,
@@ -118,13 +127,6 @@ impl CommsEngine {
                     thread_ts.as_deref(),
                     parse_mode.as_deref(),
                 )?;
-                if dry_run {
-                    return Ok(json!({
-                        "success": true,
-                        "dry_run": true,
-                        "outbox": outbox,
-                    }));
-                }
                 match adapters::send_unified(
                     &self.config,
                     adapter,
@@ -370,6 +372,7 @@ impl CommsEngine {
                 let trigger_kind = req_str(p, "trigger_kind")?;
                 let pattern = req_str(p, "pattern")?;
                 let action = req_str(p, "action")?;
+                crate::rules_engine::validate_rule(&trigger_kind, &action)?;
                 let enabled = opt_bool(p, "enabled", true);
                 let rule = self.store.upsert_rule(
                     id.as_deref(),
