@@ -32,7 +32,7 @@ pub fn sanitize_inbound(input: &str, max_chars: usize) -> String {
     truncate_chars(neutralized.trim(), max_chars)
 }
 
-/// Normalize generated prose to clean ASCII (replace em/en dashes, smart quotes, replacement char).
+/// Replace typographic dashes, quotes and ellipses with plain ones. Letters of every script stay.
 pub fn normalize_ascii_prose(input: &str) -> String {
     let mut out = String::with_capacity(input.len());
     for ch in input.chars() {
@@ -41,8 +41,7 @@ pub fn normalize_ascii_prose(input: &str) -> String {
             '\u{2018}' | '\u{2019}' => out.push('\''),
             '\u{201C}' | '\u{201D}' => out.push('"'),
             '\u{2026}' => out.push_str("..."),
-            c if c.is_ascii() => out.push(c),
-            _ => out.push('?'),
+            c => out.push(c),
         }
     }
     out

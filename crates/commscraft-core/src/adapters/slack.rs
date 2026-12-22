@@ -111,6 +111,7 @@ impl SlackClient {
                     .and_then(|t| t.get("value"))
                     .and_then(Value::as_str)
                     .map(str::to_string),
+                position: 0,
             })
             .collect())
     }

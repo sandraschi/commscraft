@@ -226,6 +226,15 @@ pub fn parse_update(u: &Value, now: i64) -> TelegramUpdate {
         return TelegramUpdate::Message(IncomingMessage {
             adapter: AdapterKind::Telegram,
             channel_id: id_of(m.get("chat")),
+            channel_name: m
+                .get("chat")
+                .and_then(|c| {
+                    ["title", "username", "first_name"]
+                        .iter()
+                        .find_map(|k| c.get(k).and_then(Value::as_str))
+                })
+                .unwrap_or_default()
+                .to_string(),
             message_id: number(m, "message_id").unwrap_or_default().to_string(),
             author_id: id_of(from),
             author_name: from

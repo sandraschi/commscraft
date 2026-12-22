@@ -130,11 +130,7 @@ pub fn parse_gateway_frame(raw: &str) -> CommsResult<(Option<u64>, GatewayEvent)
                     .and_then(Value::as_str)
                     .unwrap_or("unknown")
                     .to_string(),
-                content: d
-                    .get("content")
-                    .and_then(Value::as_str)
-                    .unwrap_or_default()
-                    .to_string(),
+                content: crate::adapters::discord::message_text(d),
                 is_bot: d.get("webhook_id").is_some_and(|w| !w.is_null())
                     || d.get("author")
                         .and_then(|a| a.get("bot"))

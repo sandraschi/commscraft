@@ -46,6 +46,21 @@ impl AdapterKind {
         }
     }
 
+    /// The service's own spelling, for text people read.
+    pub fn display_name(self) -> &'static str {
+        match self {
+            Self::Discord => "Discord",
+            Self::Telegram => "Telegram",
+            Self::Slack => "Slack",
+            Self::Matrix => "Matrix",
+            Self::Bluesky => "Bluesky",
+            Self::Mastodon => "Mastodon",
+            Self::Teams => "Teams",
+            Self::WhatsApp => "WhatsApp",
+            Self::Signal => "Signal",
+        }
+    }
+
     pub fn tier(self) -> &'static str {
         match self {
             Self::Discord
@@ -116,6 +131,9 @@ pub struct Channel {
     pub kind: String,
     pub parent_id: Option<String>,
     pub topic: Option<String>,
+    /// Sort order the platform shows it in.
+    #[serde(default)]
+    pub position: i64,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

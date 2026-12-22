@@ -6,6 +6,7 @@ use serde_json::{json, Value};
 use crate::config::CommsConfig;
 use crate::error::{CommsError, CommsResult};
 use crate::model::{AdapterKind, Channel, Message};
+use crate::store::chats::ChatLine;
 
 #[derive(Debug, Clone)]
 pub struct DiscordClient {
@@ -94,6 +95,7 @@ impl DiscordClient {
                     .and_then(Value::as_str)
                     .map(str::to_string),
                 topic: c.get("topic").and_then(Value::as_str).map(str::to_string),
+                position: c.get("position").and_then(Value::as_i64).unwrap_or(0),
             })
             .collect())
     }
@@ -148,13 +150,49 @@ impl DiscordClient {
                     .and_then(Value::as_str)
                     .unwrap_or("unknown")
                     .to_string(),
-                content: str_field(&m, "content"),
+                content: message_text(&m),
                 timestamp: str_field(&m, "timestamp"),
                 thread_id: m
                     .get("thread")
                     .and_then(|t| t.get("id"))
                     .and_then(Value::as_str)
                     .map(str::to_string),
+            })
+            .collect())
+    }
+
+    /// Recent messages for display, newest first. `own_id` marks the bot's own messages.
+    pub async fn get_chat_lines(
+        &self,
+        channel_id: &str,
+        limit: usize,
+        own_id: &str,
+    ) -> CommsResult<Vec<ChatLine>> {
+        validate_snowflake("channel_id", channel_id)?;
+        let val = self
+            .request(
+                Method::GET,
+                &format!(
+                    "/channels/{channel_id}/messages?limit={}",
+                    limit.clamp(1, 100)
+                ),
+                None,
+            )
+            .await?;
+        Ok(val
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(|m| {
+                let author = m.get("author").unwrap_or(&Value::Null);
+                ChatLine {
+                    id: str_field(m, "id"),
+                    author: str_field(author, "username"),
+                    text: message_text(m),
+                    at: str_field(m, "timestamp"),
+                    mine: !own_id.is_empty() && str_field(author, "id") == own_id,
+                    error: None,
+                }
             })
             .collect())
     }
@@ -173,7 +211,7 @@ impl DiscordClient {
                 None,
             )
             .await?;
-        Ok(str_field(&m, "content"))
+        Ok(message_text(&m))
     }
 
     pub async fn send_message(
@@ -417,6 +455,62 @@ fn str_field(v: &Value, key: &str) -> String {
         .and_then(Value::as_str)
         .unwrap_or_default()
         .to_string()
+}
+
+/// Everything readable in a Discord message: the text with names instead of mention codes,
+/// then embeds (bots such as GitHub post only those), then attachment names.
+pub fn message_text(m: &Value) -> String {
+    let mut text = str_field(m, "content");
+    for user in m
+        .get("mentions")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+    {
+        let (id, name) = (str_field(user, "id"), str_field(user, "username"));
+        if !id.is_empty() {
+            text = text
+                .replace(&format!("<@{id}>"), &format!("@{name}"))
+                .replace(&format!("<@!{id}>"), &format!("@{name}"));
+        }
+    }
+    let mut parts = vec![text];
+    for e in m
+        .get("embeds")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+    {
+        // A link preview repeats what the text already links to.
+        let is_preview = !matches!(e.get("type").and_then(Value::as_str), None | Some("rich"));
+        if is_preview {
+            continue;
+        }
+        parts.push(str_field(e, "title"));
+        parts.push(str_field(e, "description"));
+        for f in e
+            .get("fields")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+        {
+            parts.push(format!(
+                "{}: {}",
+                str_field(f, "name"),
+                str_field(f, "value")
+            ));
+        }
+    }
+    for a in m
+        .get("attachments")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+    {
+        parts.push(format!("[file] {}", str_field(a, "filename")));
+    }
+    parts.retain(|p| !p.trim().is_empty());
+    parts.join("\n")
 }
 
 fn channel_type_label(kind: u64) -> &'static str {
