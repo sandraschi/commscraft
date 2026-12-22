@@ -24,6 +24,8 @@ pub async fn process_gateway_event(
             author_name,
             content,
             is_bot,
+            direct,
+            mentions,
         } => {
             let msg = IncomingMessage {
                 adapter: AdapterKind::Discord,
@@ -35,6 +37,8 @@ pub async fn process_gateway_event(
                 text: content.clone(),
                 is_bot: *is_bot,
                 age_secs: 0,
+                direct: *direct,
+                mentions: mentions.clone(),
             };
             let res = handle_message(ctx, &msg, dry_run).await?;
             Ok(tagged(res, "message_create"))
@@ -84,6 +88,9 @@ pub async fn process_slack_socket_event(
                 text: text.clone(),
                 is_bot: *is_bot,
                 age_secs: 0,
+                // Slack direct message channels have ids that start with D.
+                direct: channel_id.starts_with('D'),
+                mentions: slack_mentions(text),
             };
             let res = handle_message(ctx, &msg, dry_run).await?;
             Ok(tagged(res, "slack_message"))
@@ -107,6 +114,15 @@ pub async fn process_slack_socket_event(
         }
         other => Ok(json!({ "success": true, "event": "ignored", "detail": other })),
     }
+}
+
+/// Account ids in Slack mention codes such as `<@U123>` or `<@U123|name>`.
+fn slack_mentions(text: &str) -> Vec<String> {
+    text.split("<@")
+        .skip(1)
+        .filter_map(|rest| rest.split(['>', '|']).next())
+        .map(str::to_string)
+        .collect()
 }
 
 fn tagged(mut res: Value, event: &str) -> Value {

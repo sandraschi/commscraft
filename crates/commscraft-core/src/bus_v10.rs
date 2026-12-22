@@ -31,7 +31,10 @@ pub async fn dispatch_v10(
         "ingest_webhook" => Some(op_ingest_webhook(engine, p)),
         _ => match crate::bus_live::dispatch_live(engine, operation, p) {
             Some(res) => Some(res),
-            None => crate::chats::dispatch_chats(engine, operation, p).await,
+            None => match crate::chats::dispatch_chats(engine, operation, p).await {
+                Some(res) => Some(res),
+                None => crate::needs_me::dispatch(engine, operation, p).await,
+            },
         },
     }
 }

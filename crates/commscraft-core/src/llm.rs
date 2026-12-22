@@ -228,6 +228,9 @@ pub fn is_read_only_call(tool_name: &str, args: &Value) -> bool {
                     | "owner_list"
                     | "chat_list"
                     | "chat_history"
+                    | "needs_me"
+                    | "approval_get"
+                    | "ai_catch_up"
             )
         }
         "commscraft_discord" | "commscraft.discord" => {
@@ -268,6 +271,7 @@ fn honours_dry_run(op: &str) -> bool {
             | "devcraft_digest"
             | "reaction_trigger"
             | "biz_notify_event"
+            | "approval_create"
     )
 }
 

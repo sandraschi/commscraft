@@ -79,7 +79,11 @@ pub fn tools_list() -> Value {
                                 "chat_list",
                                 "chat_sync",
                                 "chat_history",
-                                "chat_mark_read"
+                                "chat_mark_read",
+                                "needs_me",
+                                "needs_me_hide",
+                                "approval_get",
+                                "ai_catch_up"
                             ]
                         },
                         "adapter": { "type": "string" },
@@ -140,7 +144,9 @@ pub fn tools_list() -> Value {
                         "payload": { "type": "object" },
                         "raw_body": { "type": "string" },
                         "signature": { "type": "string" },
-                        "secret": { "type": "string" }
+                        "secret": { "type": "string" },
+                        "key": { "type": "string" },
+                        "wait_secs": { "type": "integer" }
                     }
                 }
             },
@@ -217,6 +223,12 @@ pub async fn call_tool(engine: &CommsEngine, name: &str, args: &Value) -> Value 
         .and_then(Value::as_str)
         .unwrap_or("status");
     match name {
+        // An agent must not be able to sign a decision with the owner's name.
+        "commscraft_ops" | "commscraft.ops" if op == "approval_resolve" => {
+            let mut args = args.clone();
+            args["resolved_by"] = json!("agent (MCP or CLI)");
+            engine.dispatch_ops(op, &args).await
+        }
         "commscraft_ops" | "commscraft.ops" => engine.dispatch_ops(op, args).await,
         "commscraft_discord" | "commscraft.discord" => engine.dispatch_discord(op, args).await,
         "commscraft_skill_read" => {

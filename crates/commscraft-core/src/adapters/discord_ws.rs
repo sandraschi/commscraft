@@ -36,6 +36,10 @@ pub enum GatewayEvent {
         author_name: String,
         content: String,
         is_bot: bool,
+        /// Sent in a private chat with the bot.
+        direct: bool,
+        /// Ids of mentioned accounts; a reply mentions the author it answers.
+        mentions: Vec<String>,
     },
     ReactionAdd {
         channel_id: String,
@@ -136,6 +140,15 @@ pub fn parse_gateway_frame(raw: &str) -> CommsResult<(Option<u64>, GatewayEvent)
                         .and_then(|a| a.get("bot"))
                         .and_then(Value::as_bool)
                         .unwrap_or(false),
+                direct: d.get("guild_id").is_none_or(Value::is_null),
+                mentions: d
+                    .get("mentions")
+                    .and_then(Value::as_array)
+                    .into_iter()
+                    .flatten()
+                    .filter_map(|u| u.get("id").and_then(Value::as_str))
+                    .map(str::to_string)
+                    .collect(),
             },
             Some("MESSAGE_REACTION_ADD") => GatewayEvent::ReactionAdd {
                 channel_id: d

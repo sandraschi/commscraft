@@ -11,6 +11,7 @@
 use serde_json::{json, Value};
 
 use crate::adapters::{self, discord::DiscordClient};
+use crate::approvals;
 use crate::config::CommsConfig;
 use crate::devcraft::{execute_mobile_command, parse_mobile_command};
 use crate::distiller::{classify_reaction, handle_reaction_trigger, ReactionWorkflow};
@@ -47,6 +48,10 @@ pub struct IncomingMessage {
     pub is_bot: bool,
     /// Seconds between sending and delivery; 0 for push platforms.
     pub age_secs: i64,
+    /// Sent in a private chat with the bot.
+    pub direct: bool,
+    /// Account ids this message mentions or replies to.
+    pub mentions: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -69,6 +74,28 @@ pub fn is_owner(ctx: IncomingCtx<'_>, adapter: AdapterKind, user_id: &str) -> bo
         .iter()
         .any(|(a, owner)| *a == adapter && owner == id)
         || ctx.store.has_owner(adapter, id).unwrap_or(false)
+}
+
+fn own_id(ctx: IncomingCtx<'_>, adapter: AdapterKind) -> String {
+    let key = crate::store::chats::self_id_key(adapter);
+    ctx.store
+        .get_setting(&key)
+        .ok()
+        .flatten()
+        .unwrap_or_default()
+}
+
+/// Does this message address the owner: a private message, or a mention of them or the bot?
+fn is_for_me(ctx: IncomingCtx<'_>, msg: &IncomingMessage) -> bool {
+    let own = own_id(ctx, msg.adapter);
+    if is_owner(ctx, msg.adapter, &msg.author_id) || (!own.is_empty() && msg.author_id == own) {
+        return false;
+    }
+    msg.direct
+        || msg
+            .mentions
+            .iter()
+            .any(|id| (!own.is_empty() && *id == own) || is_owner(ctx, msg.adapter, id))
 }
 
 fn refused(reason: &str) -> Value {
@@ -103,11 +130,16 @@ pub async fn handle_message(
         "rule_actions": [],
         "command": null,
     });
+    if is_new && is_for_me(ctx, msg) {
+        ctx.store.mark_for_me(entry.id)?;
+    }
     if !is_new || msg.is_bot {
         return Ok(out);
     }
 
-    if parse_mobile_command(&msg.text).is_some() {
+    let is_command =
+        parse_mobile_command(&msg.text).is_some() || approvals::parse_command(&msg.text).is_some();
+    if is_command {
         out["command"] = run_command(ctx, msg, dry_run).await;
         return Ok(out);
     }
@@ -134,7 +166,13 @@ async fn run_command(ctx: IncomingCtx<'_>, msg: &IncomingMessage, dry_run: bool)
     if dry_run {
         return json!({ "success": true, "dry_run": true, "parsed": parse_mobile_command(&msg.text) });
     }
-    let result = execute_mobile_command(ctx.cfg, &msg.text).await;
+    let result = match approvals::parse_command(&msg.text) {
+        Some(cmd) => {
+            let by = approvals::owner_name(ctx.store, msg.adapter, &msg.author_id);
+            approvals::run_command(ctx.store, ctx.cfg, &cmd, &by).await
+        }
+        None => execute_mobile_command(ctx.cfg, &msg.text).await,
+    };
     let reply = match &result {
         Ok(v) => format!("[OK] {}\n{}", msg.text.trim(), summarize(v)),
         Err(e) => format!("[ERR] {}\n{e}", msg.text.trim()),
@@ -181,6 +219,10 @@ pub async fn handle_reaction(
     if workflow == ReactionWorkflow::Ignore && matched.is_empty() {
         return Ok(out);
     }
+    // The bot puts the check and cross on its own approval cards.
+    if !r.user_id.is_empty() && r.user_id == own_id(ctx, r.adapter) {
+        return Ok(out);
+    }
     if !is_owner(ctx, r.adapter, &r.user_id) {
         let _ = ctx.store.increment_counter("reactions_refused", 1.0);
         out["reaction"] = refused("only an owner account can trigger reaction workflows");
@@ -221,6 +263,8 @@ pub async fn handle_reaction(
             text,
             is_bot: false,
             age_secs: 0,
+            direct: false,
+            mentions: Vec::new(),
         };
         let mut actions = Vec::new();
         for rule in &matched {
