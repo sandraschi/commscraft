@@ -9,6 +9,7 @@
 
 pub mod adapters;
 pub mod ai_workflows;
+pub mod approvals;
 pub mod biz;
 pub mod bus;
 pub mod bus_ext;
@@ -24,6 +25,7 @@ pub mod listeners;
 pub mod llm;
 pub mod migrate;
 pub mod model;
+pub mod needs_me;
 pub mod notify;
 pub mod rules_engine;
 pub mod sanitize;

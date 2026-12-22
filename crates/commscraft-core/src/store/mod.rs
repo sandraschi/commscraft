@@ -2,6 +2,7 @@ pub mod chats;
 pub mod directory;
 mod fleet;
 pub mod live;
+pub mod needs;
 pub mod schedule;
 pub mod search;
 
@@ -507,6 +508,7 @@ fn configure_connection(conn: &Connection) -> CommsResult<()> {
     conn.execute_batch(live::LIVE_SCHEMA)?;
     conn.execute_batch(chats::CHATS_SCHEMA)?;
     live::migrate_inbound_message_id(conn)?;
+    needs::migrate(conn)?;
     conn.execute_batch(search::FTS_SCHEMA)?;
     conn.execute_batch(schedule::SCHEDULE_SCHEMA)?;
     conn.execute_batch(directory::DIRECTORY_SCHEMA)?;

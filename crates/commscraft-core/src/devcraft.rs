@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use tokio::process::Command;
 
+pub use crate::approvals::create_approval_card;
 use crate::config::CommsConfig;
 use crate::error::{CommsError, CommsResult};
 use crate::model::{AdapterKind, NotifyField};
@@ -206,8 +207,10 @@ pub async fn route_ci_failures(
             .get("repo")
             .and_then(Value::as_str)
             .unwrap_or("unknown");
-        let workflow = item.get("workflow").and_then(Value::as_str).unwrap_or("ci");
-        let branch = item.get("branch").and_then(Value::as_str).unwrap_or("main");
+        // `devcraft_ci_failures` calls these `name` and `head_branch`.
+        let either = |a: &str, b: &str| item.get(a).or_else(|| item.get(b)).and_then(Value::as_str);
+        let workflow = either("workflow", "name").unwrap_or("ci");
+        let branch = either("branch", "head_branch").unwrap_or("main");
         let url = item.get("url").and_then(Value::as_str).unwrap_or("");
         let dedupe_key = format!("ci:{repo}:{workflow}:{branch}");
         let req = NotifyRequest {
@@ -235,64 +238,6 @@ pub async fn route_ci_failures(
         results.push(dispatch_notify(store, cfg, limiter, &req).await?);
     }
     Ok(results)
-}
-
-/// Create a phone-in-the-loop approval record and optionally post a card to `#approvals`.
-#[allow(clippy::too_many_arguments)]
-pub async fn create_approval_card(
-    store: &CommsStore,
-    cfg: &CommsConfig,
-    limiter: &RateLimiter,
-    title: &str,
-    action: &str,
-    details: &str,
-    channel_id: &str,
-    dry_run: bool,
-) -> CommsResult<Value> {
-    let target_ch = if !channel_id.trim().is_empty() {
-        channel_id.trim().to_string()
-    } else {
-        cfg.discord_approvals_channel_id
-            .clone()
-            .or_else(|| cfg.discord_notify_channel_id.clone())
-            .unwrap_or_default()
-    };
-
-    let mut message_id = String::new();
-    if !dry_run && !target_ch.is_empty() && cfg.discord_token.is_some() {
-        let req = NotifyRequest {
-            title: format!("Approval Requested: {title}"),
-            body: format!("Action: `{action}`\n{details}\nReact check to approve or X to reject."),
-            severity: "warning".to_string(),
-            topic: "approvals".to_string(),
-            repo: String::new(),
-            fields: vec![],
-            dedupe_key: String::new(),
-            channel_id: target_ch.clone(),
-            dry_run: false,
-        };
-        if let Ok(dispatched) = dispatch_notify(store, cfg, limiter, &req).await {
-            message_id = dispatched
-                .get("message_id")
-                .and_then(Value::as_str)
-                .unwrap_or_default()
-                .to_string();
-        }
-    }
-
-    let record = store.create_approval(
-        title,
-        action,
-        details,
-        AdapterKind::Discord,
-        &target_ch,
-        &message_id,
-    )?;
-    Ok(json!({
-        "success": true,
-        "dry_run": dry_run,
-        "approval": record,
-    }))
 }
 
 /// Auto-map local fleet repo directories to matching Discord guild channels (`#repo`, `#repo-<name>`).

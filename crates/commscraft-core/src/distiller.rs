@@ -194,10 +194,7 @@ pub async fn handle_reaction_trigger(
     match workflow {
         ReactionWorkflow::Approve | ReactionWorkflow::Reject => {
             let approved = workflow == ReactionWorkflow::Approve;
-            let pending = store.list_approvals(Some("pending"))?;
-            if let Some(found) = pending.into_iter().find(|a| {
-                !message_id.is_empty() && a.adapter == adapter && a.message_id == message_id
-            }) {
+            if let Some(found) = store.find_pending_by_message(adapter, channel_id, message_id)? {
                 if dry_run {
                     return Ok(json!({
                         "success": true,
@@ -206,7 +203,9 @@ pub async fn handle_reaction_trigger(
                         "approval": found,
                     }));
                 }
-                let updated = store.resolve_approval(&found.id, approved, user_id)?;
+                let by = crate::approvals::owner_name(store, adapter, user_id);
+                let updated =
+                    crate::approvals::resolve(store, cfg, &found.id, approved, &by).await?;
                 return Ok(json!({
                     "success": true,
                     "workflow": if approved { "approve" } else { "reject" },

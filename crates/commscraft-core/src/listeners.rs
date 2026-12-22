@@ -267,9 +267,13 @@ async fn slack_session(live: &Live) -> CommsResult<()> {
 
 async fn telegram_session(live: &Live) -> CommsResult<()> {
     let client = TelegramClient::from_config(&live.engine.config)?;
-    client.get_me().await?;
+    let me = client.get_me().await?;
     live.state(ListenerState::Connected);
     let store = &live.engine.store;
+    if let Some(id) = me.get("id").and_then(serde_json::Value::as_i64) {
+        let key = crate::store::chats::self_id_key(AdapterKind::Telegram);
+        store.set_setting(&key, &id.to_string())?;
+    }
     let mut offset = store
         .get_setting(TELEGRAM_OFFSET_KEY)?
         .and_then(|s| s.parse::<i64>().ok());
@@ -285,6 +289,10 @@ async fn telegram_session(live: &Live) -> CommsResult<()> {
                     for r in list {
                         let _ = handle_reaction(live.ctx(), r, false).await;
                     }
+                    live.event();
+                }
+                TelegramUpdate::Button(press) => {
+                    let _ = crate::approvals::handle_button(live.ctx(), press).await;
                     live.event();
                 }
                 TelegramUpdate::Other => {}

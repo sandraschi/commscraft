@@ -248,6 +248,7 @@ impl CommsStore {
         })
     }
 
+    /// Decide an open approval. `None` when there is none, or when it was already decided.
     pub fn resolve_approval(
         &self,
         id: &str,
@@ -258,7 +259,8 @@ impl CommsStore {
         let now = Utc::now().to_rfc3339();
         let conn = self.lock_conn();
         let changed = conn.execute(
-            "UPDATE approvals SET status = ?1, resolved_by = ?2, resolved_at = ?3 WHERE id = ?4",
+            "UPDATE approvals SET status = ?1, resolved_by = ?2, resolved_at = ?3
+             WHERE id = ?4 AND status = 'pending'",
             params![status, resolved_by, now, id],
         )?;
         if changed == 0 {

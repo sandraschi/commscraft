@@ -136,7 +136,7 @@ impl TelegramClient {
         let mut payload = json!({
             "timeout": wait_secs,
             "limit": 100,
-            "allowed_updates": ["message", "message_reaction"],
+            "allowed_updates": ["message", "message_reaction", "callback_query"],
         });
         if let Some(off) = offset {
             payload["offset"] = json!(off);
@@ -177,6 +177,55 @@ impl TelegramClient {
         self.call("sendMessage", payload).await
     }
 
+    /// Send a message with one row of buttons, given as `(label, data)`.
+    pub async fn send_with_buttons(
+        &self,
+        chat_id: &str,
+        text: &str,
+        buttons: &[(&str, &str)],
+    ) -> CommsResult<Value> {
+        let row: Vec<Value> = buttons
+            .iter()
+            .map(|(label, data)| json!({ "text": label, "callback_data": data }))
+            .collect();
+        self.call(
+            "sendMessage",
+            json!({
+                "chat_id": chat_id,
+                "text": text,
+                "reply_markup": { "inline_keyboard": [row] },
+            }),
+        )
+        .await
+    }
+
+    /// Replace a message's text. Its buttons disappear.
+    pub async fn edit_message_text(
+        &self,
+        chat_id: &str,
+        message_id: &str,
+        text: &str,
+    ) -> CommsResult<Value> {
+        let id = message_id.parse::<i64>().map_err(|_| {
+            CommsError::InvalidInput(format!("'{message_id}' is not a Telegram message id"))
+        })?;
+        self.call(
+            "editMessageText",
+            json!({ "chat_id": chat_id, "message_id": id, "text": text }),
+        )
+        .await
+    }
+
+    /// Answer a tapped button with a short note. Telegram allows 200 characters.
+    pub async fn answer_button(&self, press_id: &str, note: &str) -> CommsResult<Value> {
+        let note = crate::sanitize::truncate_chars(note, 190);
+        self.call(
+            "answerCallbackQuery",
+            json!({ "callback_query_id": press_id, "text": note }),
+        )
+        .await
+    }
+
     pub async fn set_reaction(
         &self,
         chat_id: &str,
@@ -200,7 +249,16 @@ pub enum TelegramUpdate {
     Message(IncomingMessage),
     /// Emoji newly added in one update (removed ones are dropped).
     Reactions(Vec<IncomingReaction>),
+    Button(ButtonPress),
     Other,
+}
+
+/// A tap on a button below one of the bot's messages.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ButtonPress {
+    pub id: String,
+    pub user_id: String,
+    pub data: String,
 }
 
 /// Parse one entry of a `getUpdates` result. `now` is Unix time, for the message age.
@@ -248,6 +306,25 @@ pub fn parse_update(u: &Value, now: i64) -> TelegramUpdate {
                 .and_then(Value::as_bool)
                 .unwrap_or(false),
             age_secs: number(m, "date").map_or(0, |d| now - d),
+            direct: m
+                .get("chat")
+                .and_then(|c| c.get("type"))
+                .and_then(Value::as_str)
+                == Some("private"),
+            mentions: mentioned_ids(m),
+        });
+    }
+    if let Some(q) = u.get("callback_query") {
+        let text = |key: &str| {
+            q.get(key)
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .to_string()
+        };
+        return TelegramUpdate::Button(ButtonPress {
+            id: text("id"),
+            user_id: id_of(q.get("from")),
+            data: text("data"),
         });
     }
     if let Some(r) = u.get("message_reaction") {
@@ -278,4 +355,21 @@ pub fn parse_update(u: &Value, now: i64) -> TelegramUpdate {
         );
     }
     TelegramUpdate::Other
+}
+
+/// Accounts a message mentions by link, plus the author it replies to. Plain `@name`
+/// mentions carry no account id, so they are not included.
+fn mentioned_ids(m: &Value) -> Vec<String> {
+    let linked = m
+        .get("entities")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|e| e.get("user"));
+    let replied = m.get("reply_to_message").and_then(|r| r.get("from"));
+    linked
+        .chain(replied)
+        .filter_map(|user| user.get("id").and_then(Value::as_i64))
+        .map(|id| id.to_string())
+        .collect()
 }

@@ -294,7 +294,14 @@ impl CommsEngine {
                 let approved = opt_bool(p, "approved", true);
                 let resolved_by =
                     opt_str(p, "resolved_by").unwrap_or_else(|| "operator".to_string());
-                let rec = self.store.resolve_approval(&id, approved, &resolved_by)?;
+                let rec = crate::approvals::resolve(
+                    &self.store,
+                    &self.config,
+                    &id,
+                    approved,
+                    &resolved_by,
+                )
+                .await?;
                 Ok(json!({ "success": true, "approval": rec }))
             }
             "memops_distill" => {
