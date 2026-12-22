@@ -27,6 +27,10 @@ Pure-Rust ArtCraft unified communications cockpit and MCP server covering all re
 - A new operation is confirm-gated in the AI dock by default. Add it to `honours_dry_run` in `llm.rs` only if its dry run has no side effect at all.
 - Do not put request URLs into errors or logs: Telegram's contain the bot token.
 
+## Secrets
+
+- Saved tokens live in the OS credential store (`secrets.rs`: service `commscraft`, entry such as `telegram-bot-token`). Only the owner types them, on the settings page. Never add an operation, CLI command or log line that reads or writes a value.
+
 ## Approvals
 
 - To ask the owner: `approval_create`, then `approval_get` with `wait_secs`. Never call `approval_resolve` on your own request.

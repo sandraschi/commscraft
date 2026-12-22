@@ -51,7 +51,7 @@ Pure-Rust ArtCraft unified communications cockpit and MCP server covering **all 
 
 ## Quick Start
 
-Copy `.env.example` to `.env` and fill in tokens for the adapters you use (see Configuration notes below for opt-in `COMMSCRAFT_LEGACY_ENV_FILES`).
+Start the app and connect Telegram, Discord or Slack under **Adapters & Settings**, or copy `.env.example` to `.env` and fill in tokens for the adapters you use (see Configuration notes below for opt-in `COMMSCRAFT_LEGACY_ENV_FILES`).
 
 ```powershell
 # Lint & format gates

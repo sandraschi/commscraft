@@ -9,7 +9,7 @@ Pure-Rust ArtCraft unified communications cockpit and MCP server covering all re
 Follow this 5-step first-run tour to verify your setup safely:
 
 1. **Launch CommsCraft**: Double-click `start.bat` (or run `.\start.ps1 -Release` or `commscraft.exe`). Zero localhost HTTP ports are opened; the desktop UI calls `commscraft-core` directly in-process.
-2. **Check Adapter Health**: Open **Adapters & Settings** (or press `Ctrl+K` -> type `settings`). `commscraft` reads tokens from process env, `.env`, or read-only fallback `.env` files in sibling `discord-mcp` / `comms-mcp` checkouts.
+2. **Connect an Account**: Open **Adapters & Settings** (or press `Ctrl+K` -> type `settings`), paste the bot token and click **Save**. It goes to your system's credential store. Then send your bot a message and click **This is me** under **My Accounts**, so it obeys you and nobody else. Tokens in the process environment or `.env` win over saved ones. Pick an installed **AI model** on the same page.
 3. **Run a Safe Dry-Run Send**: On **Today / Inbox**, pick an adapter and target ID, enter a message, and click **Dry Run**. Verify the allowlist check and outbox preview without sending anything externally.
 4. **Configure Notify Routes & Allowlist**: On **Outbox & Allowlist**, add permitted target IDs (or `*`). On **Fleet Notify & DevCraft**, map `repo:<name>`, `topic:<topic>`, or `default` routes (or click **Sync Repo Routes** to auto-map local repos to Discord channels).
 5. **Open the In-App Chat Dock (`Ctrl+J`)**: Ask your local Ollama or LM Studio model about adapter status, inbox triage, or Craft-Biz invoices. Read-only tools run automatically; any write or external send pauses on an explicit **Allow once / Deny** confirm card.
@@ -92,7 +92,7 @@ commscraft-mcp skills export --to ~/.claude/skills
 
 ## 6. Planned Extensions
 
-- Token setup inside the app, stored in the operating system's credential store.
+- Reading and answering Microsoft Teams chats (work or school accounts).
 - Matrix end-to-end encryption (vodozemac) and media attachment upload support.
 - Optional inbound webhook receiver mode for Teams / WhatsApp Cloud API callbacks.
 - Independent peer verification pass before promoting from `0.x` pre-release to `1.0.0`.

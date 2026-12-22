@@ -12,6 +12,8 @@ All notable changes to `commscraft` are documented in this file.
 - Network errors no longer include the request URL, which contains the bot token for Telegram.
 
 ### Added
+- **Connect accounts** on the settings page: Telegram, Discord and Slack tokens are saved in the operating system's credential store and used at once, without a restart. The environment and `.env` still win. No MCP or CLI operation can read them.
+- **AI model picker** listing the models your local server offers; cloud models are marked. Op `ai_models`.
 - **Needs me page**: open approvals, unread mentions and direct messages, and failed CI runs in one list. CI shows one entry per repo, workflow and branch, and says how old DevCraft's data is.
 - **Approvals from the phone**: Telegram owners get a private message with Approve and Reject buttons, Discord cards come with both reactions ready to tap, and `!pending`, `!approve <code>` and `!reject <code>` work on every platform with a listener. Posted cards show the outcome.
 - **Catch me up** (`ai_catch_up`): the configured local model summarizes unread conversations and leaves them unread.
@@ -26,6 +28,7 @@ All notable changes to `commscraft` are documented in this file.
 - Live test for the Discord Gateway; passed on 2026-12-22.
 
 ### Fixed
+- AI features failed with a bare HTTP 404 when the default model was not installed. The error now says what to do, and the settings page warns.
 - A dry run of `approval_create` no longer creates a real approval.
 - CI alerts name the right workflow and branch; they always said `ci` and `main`.
 - Umlauts, Japanese and other non-ASCII letters are kept in stored text and Memops notes; they used to become `?`.
