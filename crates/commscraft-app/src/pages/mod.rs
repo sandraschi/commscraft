@@ -1,6 +1,8 @@
 pub mod ai_biz;
 pub mod bridge;
 pub mod channels;
+pub mod chats;
+pub mod chats_view;
 pub mod directory;
 pub mod discord;
 pub mod fleet;

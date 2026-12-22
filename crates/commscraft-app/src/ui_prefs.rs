@@ -12,6 +12,8 @@ pub struct UiPrefs {
     pub zoom_factor: f32,
     #[serde(default = "on")]
     pub autostart_listeners: bool,
+    #[serde(default = "on")]
+    pub desktop_notifications: bool,
 }
 
 fn on() -> bool {
@@ -24,6 +26,7 @@ impl Default for UiPrefs {
             skin: "slate_dark".to_string(),
             zoom_factor: 1.0,
             autostart_listeners: true,
+            desktop_notifications: true,
         }
     }
 }

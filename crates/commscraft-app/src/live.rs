@@ -9,13 +9,19 @@ use commscraft_core::listeners::{
     StatusBoard, LIVE_KINDS,
 };
 use commscraft_core::{AdapterKind, CommsEngine};
+use tokio::sync::Notify;
 use tokio::task::JoinHandle;
+
+use crate::desktop::{run_notifier, Flags};
 
 #[derive(Default)]
 pub struct LiveHub {
     board: StatusBoard,
     tasks: BTreeMap<AdapterKind, JoinHandle<()>>,
     scheduler: Option<JoinHandle<()>>,
+    notifier: Option<JoinHandle<()>>,
+    pub flags: Arc<Flags>,
+    wake: Arc<Notify>,
     /// Set by the background tasks when there is something new to show.
     dirty: Arc<AtomicBool>,
     ctx: Option<egui::Context>,
@@ -34,7 +40,9 @@ impl LiveHub {
     fn on_change(&self) -> OnChange {
         let dirty = Arc::clone(&self.dirty);
         let ctx = self.ctx.clone();
+        let wake = Arc::clone(&self.wake);
         Arc::new(move || {
+            wake.notify_one();
             dirty.store(true, Ordering::Relaxed);
             if let Some(ctx) = &ctx {
                 ctx.request_repaint();
@@ -49,6 +57,11 @@ impl LiveHub {
     pub fn start_scheduler(&mut self, engine: &Arc<CommsEngine>, rt: &tokio::runtime::Runtime) {
         if self.scheduler.is_none() {
             self.scheduler = Some(rt.spawn(run_scheduler(Arc::clone(engine), self.on_change())));
+            self.notifier = Some(rt.spawn(run_notifier(
+                Arc::clone(engine),
+                Arc::clone(&self.flags),
+                Arc::clone(&self.wake),
+            )));
         }
     }
 
@@ -94,7 +107,12 @@ impl LiveHub {
 
 impl Drop for LiveHub {
     fn drop(&mut self) {
-        for task in self.tasks.values().chain(self.scheduler.iter()) {
+        for task in self
+            .tasks
+            .values()
+            .chain(&self.scheduler)
+            .chain(&self.notifier)
+        {
             task.abort();
         }
     }

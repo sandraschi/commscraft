@@ -11,6 +11,7 @@ use serde_json::{json, Value};
 use crate::chat_dock::ChatDock;
 use crate::help_center::HelpTab;
 use crate::live::LiveHub;
+use crate::pages::chats::ChatsUi;
 use crate::pages::directory::DirectoryUiState;
 use crate::skins::SkinKind;
 use crate::ui_prefs::UiPrefs;
@@ -25,6 +26,7 @@ pub enum HelpDialog {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Page {
+    Chats,
     Today,
     Outbox,
     Fleet,
@@ -38,7 +40,8 @@ pub enum Page {
 }
 
 impl Page {
-    pub const ALL: [Self; 10] = [
+    pub const ALL: [Self; 11] = [
+        Self::Chats,
         Self::Today,
         Self::Outbox,
         Self::Fleet,
@@ -53,7 +56,8 @@ impl Page {
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::Today => "Today / Inbox",
+            Self::Chats => "Chats",
+            Self::Today => "Overview",
             Self::Outbox => "Outbox & Allowlist",
             Self::Fleet => "Fleet Notify & DevCraft",
             Self::Bridge => "Bridge & Rules",
@@ -181,6 +185,7 @@ pub struct AppState {
     pub biz_title: String,
     pub biz_summary: String,
     pub dir: DirectoryUiState,
+    pub chats: ChatsUi,
 }
 
 impl AppState {
@@ -203,7 +208,7 @@ impl AppState {
             runtime,
             tx,
             rx,
-            page: Page::Today,
+            page: Page::Chats,
             skin,
             prefs,
             show_sidebar: true,
@@ -288,6 +293,7 @@ impl AppState {
             biz_title: String::new(),
             biz_summary: String::new(),
             dir: DirectoryUiState::default(),
+            chats: ChatsUi::default(),
         };
         s.refresh_local();
         s
@@ -311,6 +317,7 @@ impl AppState {
         self.approvals = self.engine.store.list_approvals(None).unwrap_or_default();
         self.rules = self.engine.store.list_rules().unwrap_or_default();
         self.scheduled_jobs = self.engine.store.list_scheduled_jobs().unwrap_or_default();
+        self.refresh_chats();
         self.owners = self.engine.store.list_owners().unwrap_or_default();
         self.contacts = self.engine.store.list_contacts(None).unwrap_or_default();
         self.templates = self.engine.store.list_templates().unwrap_or_default();
@@ -339,6 +346,12 @@ impl AppState {
         self.live.start_scheduler(&self.engine, &self.runtime);
         if self.prefs.autostart_listeners {
             self.live.start_configured(&self.engine, &self.runtime);
+        }
+        if commscraft_core::chats::SYNCED_KINDS
+            .iter()
+            .any(|k| commscraft_core::chats::can_sync(&self.engine, *k))
+        {
+            self.sync_chats();
         }
     }
 
@@ -389,9 +402,22 @@ impl AppState {
         );
     }
 
-    pub fn poll_replies(&mut self) {
+    pub fn poll_replies(&mut self, focused: bool) {
+        use std::sync::atomic::Ordering::Relaxed;
+        let flags = &self.live.flags;
+        flags
+            .enabled
+            .store(self.prefs.desktop_notifications, Relaxed);
+        let regained = !flags.focused.swap(focused, Relaxed) && focused;
         let mut needs_refresh = self.live.take_dirty();
+        if needs_refresh || regained {
+            self.on_live_messages(focused);
+        }
         while let Ok(reply) = self.rx.try_recv() {
+            if self.on_chat_reply(&reply) {
+                self.status_line = "Ready".to_string();
+                continue;
+            }
             let ok = reply
                 .payload
                 .get("success")

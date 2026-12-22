@@ -18,6 +18,11 @@ tokio.workspace = true
 chrono.workspace = true
 eframe.workspace = true
 egui.workspace = true
+notify-rust.workspace = true
+
+[dev-dependencies]
+egui_kittest = { version = "0.37", features = ["wgpu"] }
+egui_system_font_provider = "0.37"
 
 [lints]
 workspace = true

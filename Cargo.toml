@@ -35,6 +35,7 @@ dirs = "7"
 clap = { version = "4.5", features = ["derive"] }
 eframe = "0.37"
 egui = "0.37"
+notify-rust = "4"
 
 [profile.dev.package.libsqlite3-sys]
 opt-level = 3
