@@ -2,6 +2,14 @@
 
 All notable changes to `commscraft` are documented in this file.
 
+## [0.12.0] - 2026-12-23
+
+### Added
+- **Matrix `/_matrix/client/v3/sync` supervised listener** (`adapters/matrix.rs`, `listeners.rs`): long-polls Matrix rooms with persistent `matrix_sync_next_batch` resume token in SQLite, updates room names, and routes inbound messages and reactions through the shared owner-security pipeline (`!` commands, approvals, rules, Needs me mentions, desktop notifications).
+- **Matrix native Chats support** (`chats.rs`): Matrix joins `SYNCED_KINDS` alongside Discord and Slack; `chat_sync` populates joined rooms with resolved room names and `chat_history` renders messages with own-account detection.
+- **Matrix media upload & send** (`adapters/matrix.rs`, `bus_v10.rs`, `mcp.rs`): new `matrix_upload_send` op (`POST /_matrix/media/v3/upload` + `m.image`/`m.audio`/`m.video`/`m.file` send), allowlist-gated, outbox-tracked, with `dry_run` support and automatic MIME detection.
+- 4 new integration tests in `v12_matrix_sync_media_tests.rs` (**168 passed, 0 failed, 2 ignored**).
+
 ## [0.11.0] - 2026-12-23
 
 ### Security

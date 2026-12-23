@@ -2,6 +2,14 @@
 
 Running record of release and NSIS installer builds for `commscraft`.
 
+## 2026-12-23 -- v0.12.0 (Matrix /sync Supervised Listener, Matrix Chats History, Matrix Media Upload)
+
+- **Pre-build Gates:** `cargo fmt --all --check` clean, `cargo clippy --workspace --all-targets --all-features -- -D warnings` clean, `cargo xtask layers` OK (97 `.rs` files, max 593 lines), `cargo test --workspace`: **168 passed, 0 failed, 2 ignored**, `commscraft --smoke`: `ok=true version=0.12.0 pages=12`.
+- **Measured Artifacts (gitignored `dist/` + `SHA256SUMS.txt`):**
+  - `commscraft-mcp.exe`: **10.82 MB**
+  - `commscraft.exe`: **26.34 MB**
+  - `commscraft-0.12.0-setup.exe`: **10.18 MB**
+
 ## 2026-12-23 -- v0.11.0 (Chats, Needs Me, Phone Approvals, Credential Store, Model Picker, BUG-098 MCP Negotiation, LZMA NSIS Guard)
 
 - **Pre-build Gates:** `cargo fmt --all --check` clean, `cargo clippy --workspace --all-targets --all-features -- -D warnings` clean, `cargo xtask layers` OK (96 `.rs` files, max 593 lines), `cargo test --workspace`: **164 passed, 0 failed, 2 ignored**, `commscraft --smoke`: `ok=true version=0.11.0 pages=12`.

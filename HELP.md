@@ -93,7 +93,7 @@ commscraft-mcp skills export --to ~/.claude/skills
 ## 6. Planned Extensions
 
 - Reading and answering Microsoft Teams chats (work or school accounts).
-- Matrix end-to-end encryption (vodozemac) and media attachment upload support.
+- Matrix end-to-end encryption (vodozemac); unencrypted Matrix `/sync`, Chats history, and media upload (`matrix_upload_send`) are live in v0.12.0.
 - Optional inbound webhook receiver mode for Teams / WhatsApp Cloud API callbacks.
 - Independent peer verification pass before promoting from `0.x` pre-release to `1.0.0`.
 
