@@ -856,7 +856,7 @@ dependencies = [
 
 [[package]]
 name = "commscraft-app"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "chrono",
  "commscraft-core",
@@ -872,7 +872,7 @@ dependencies = [
 
 [[package]]
 name = "commscraft-core"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "chrono",
  "dirs",
@@ -890,7 +890,7 @@ dependencies = [
 
 [[package]]
 name = "commscraft-mcp"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "clap",
  "commscraft-core",
@@ -5689,7 +5689,7 @@ checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
 
 [[package]]
 name = "xtask"
-version = "0.10.0"
+version = "0.11.0"
 
 [[package]]
 name = "yeslogic-fontconfig-sys"

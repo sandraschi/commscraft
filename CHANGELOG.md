@@ -2,7 +2,7 @@
 
 All notable changes to `commscraft` are documented in this file.
 
-## [Unreleased]
+## [0.11.0] - 2026-12-23
 
 ### Security
 - The first decision on an approval is final. A later tap or call used to overwrite it.
@@ -26,6 +26,8 @@ All notable changes to `commscraft` are documented in this file.
 - **Scheduler:** scheduled jobs now fire on their own while the app is open. Each run is claimed atomically, so two CommsCraft processes never send it twice.
 - `!` commands are answered in the channel they came from. Discord direct messages work too.
 - Live test for the Discord Gateway; passed on 2026-12-22.
+- **MCP protocol negotiation (BUG-098)**: `initialize` now echoes any supported client `protocolVersion` (`2026-07-28`, `2025-11-25`, `2025-06-18`, `2025-03-26`, `2024-11-05`) instead of returning a fixed revision.
+- **Current-user NSIS installer hardening (Pitfalls item I)**: `installer/installer.nsi` now asks the user to close a running `commscraft.exe` before install/uninstall (never force-kills), uses solid LZMA compression (`10.13 MB`), and registers HKCU Add/Remove Programs entries.
 
 ### Fixed
 - AI features failed with a bare HTTP 404 when the default model was not installed. The error now says what to do, and the settings page warns.

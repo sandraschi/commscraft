@@ -2,6 +2,15 @@
 
 Running record of release and NSIS installer builds for `commscraft`.
 
+## 2026-12-23 -- v0.11.0 (Chats, Needs Me, Phone Approvals, Credential Store, Model Picker, BUG-098 MCP Negotiation, LZMA NSIS Guard)
+
+- **Pre-build Gates:** `cargo fmt --all --check` clean, `cargo clippy --workspace --all-targets --all-features -- -D warnings` clean, `cargo xtask layers` OK (96 `.rs` files, max 593 lines), `cargo test --workspace`: **164 passed, 0 failed, 2 ignored**, `commscraft --smoke`: `ok=true version=0.11.0 pages=12`.
+- **Installer Upgrades:** Ported `ENSURE_APP_CLOSED` (Pitfalls item I), `SetCompressor /SOLID lzma`, and `HKCU` Add/Remove Programs uninstall registration to `installer/installer.nsi`; installer size dropped from `12.60 MB` to `10.13 MB` despite larger binaries.
+- **Measured Artifacts (gitignored `dist/` + `SHA256SUMS.txt`):**
+  - `commscraft-mcp.exe`: **10.66 MB**
+  - `commscraft.exe`: **26.14 MB**
+  - `commscraft-0.11.0-setup.exe`: **10.13 MB**
+
 ## 2026-12-14 -- v0.10.0 (Contacts, Templates, Snapshot Import, Signed Webhook Ingest, L3 UI Parity + NSIS)
 
 - **Pre-build Gates:** `cargo fmt --all --check` clean, `cargo clippy --workspace --all-targets --all-features -- -D warnings` clean, `cargo xtask layers` OK (73 `.rs` files, max 580 lines), `cargo test --workspace`: **129 passed, 0 failed, 0 ignored**, `commscraft --smoke` OK.

@@ -3,7 +3,29 @@ use std::io::{BufRead, Write};
 use commscraft_core::{CommsEngine, APP_VERSION};
 use serde_json::{json, Value};
 
-pub const MCP_PROTOCOL_VERSION: &str = "2024-11-05";
+/// Newest MCP revision this server speaks.
+pub const MCP_PROTOCOL_VERSION: &str = "2026-07-28";
+
+/// Revisions this server can answer in (BUG-098). On `initialize` the client's requested
+/// version is echoed when listed, else [`MCP_PROTOCOL_VERSION`].
+pub const SUPPORTED_PROTOCOL_VERSIONS: &[&str] = &[
+    MCP_PROTOCOL_VERSION,
+    "2025-11-25",
+    "2025-06-18",
+    "2025-03-26",
+    "2024-11-05",
+];
+
+pub fn negotiate_protocol(params: Option<&Value>) -> &'static str {
+    let asked = params
+        .and_then(|p| p.get("protocolVersion"))
+        .and_then(Value::as_str);
+    SUPPORTED_PROTOCOL_VERSIONS
+        .iter()
+        .copied()
+        .find(|v| Some(*v) == asked)
+        .unwrap_or(MCP_PROTOCOL_VERSION)
+}
 
 /// Pure-function MCP `tools/list` schema for the two portmanteau tools.
 pub fn tools_list() -> Value {
@@ -286,7 +308,7 @@ pub async fn handle_jsonrpc_message(engine: &CommsEngine, msg: &Value) -> Option
             "jsonrpc": "2.0",
             "id": req_id,
             "result": {
-                "protocolVersion": MCP_PROTOCOL_VERSION,
+                "protocolVersion": negotiate_protocol(msg.get("params")),
                 "capabilities": {
                     "tools": { "listChanged": false },
                     "resources": { "subscribe": false, "listChanged": false }

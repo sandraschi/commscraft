@@ -240,6 +240,28 @@ mod tests {
         assert_eq!(tools, 3);
     }
 
+    #[test]
+    fn negotiate_protocol_echoes_supported_revisions_and_falls_back() {
+        let p = |v: &str| json!({ "protocolVersion": v });
+        assert_eq!(
+            mcp::negotiate_protocol(Some(&p("2024-11-05"))),
+            "2024-11-05"
+        );
+        assert_eq!(
+            mcp::negotiate_protocol(Some(&p("2025-06-18"))),
+            "2025-06-18"
+        );
+        assert_eq!(
+            mcp::negotiate_protocol(Some(&p("2025-11-25"))),
+            "2025-11-25"
+        );
+        assert_eq!(
+            mcp::negotiate_protocol(Some(&p("1999-01-01"))),
+            mcp::MCP_PROTOCOL_VERSION
+        );
+        assert_eq!(mcp::negotiate_protocol(None), mcp::MCP_PROTOCOL_VERSION);
+    }
+
     #[tokio::test]
     async fn jsonrpc_initialize_and_tools_list_and_call() {
         let Ok(engine) = test_engine() else {

@@ -87,13 +87,14 @@ cargo test -p commscraft-core --test live_smoke_tests -- --nocapture
 
 Read-only identity and auth checks per adapter (Discord, Telegram, Slack Web API + Socket Mode URL, Matrix, Bluesky, Mastodon). Skipped unless `COMMSCRAFT_LIVE=1`, and each adapter is skipped when its credentials are missing. Nothing is sent or posted. Status: Discord REST passed on 2026-12-08 and a Discord Gateway session on 2026-12-22; the rest are pending credentials. Not covered yet: Slack Socket Mode session, Signal, Teams, WhatsApp (no read-only call available).
 
-## Verification (v0.10.0)
+## Verification (v0.11.0)
 
-- `cargo test --workspace`: **129 passed, 0 failed, 0 ignored** (123 mock-based plus 6 opt-in live smoke tests that skip without `COMMSCRAFT_LIVE=1`; includes HMAC-SHA256 webhook signature verification, contacts/templates/snapshot-import/webhook-ingest, headless L3 render of Contacts & Templates tabs, legacy SQLite migration, rule evaluator, Slack Socket Mode watcher, snapshot export, `HELP.md` 7-section ASCII check, headless render of all 9 Help Center tabs & 3 modals, 40 page renders across 10 pages x 4 skins, FTS5 search, outbox retry, broadcast, scheduled jobs, LLM/confirm-gate, Craft-Biz bridge, 64x64 RGBA icon, and tofu glyph guard)
-- `cargo xtask layers`: **OK** (L1 clean, zero sibling path deps, `#![forbid(unsafe_code)]`, 73 `.rs` files all < 600 lines, max 580)
+- `cargo test --workspace`: **164 passed, 0 failed, 2 ignored** (includes Chats, Needs me, phone approvals, OS credential store & AI model picker, MCP protocol negotiation, HMAC-SHA256 webhook verification, contacts/templates/snapshot-import/webhook-ingest, supervised listeners, FTS5 search, outbox retry, broadcast, scheduled jobs, LLM/confirm-gate, Craft-Biz bridge, `HELP.md` 7-section ASCII check, headless UI widget/page/Help Center renders, 64x64 RGBA icon, and tofu glyph guard; 2 ignored tests are opt-in OS credential store / live tests)
+- `cargo xtask layers`: **OK** (L1 clean, zero sibling path deps, `#![forbid(unsafe_code)]`, 96 `.rs` files all < 600 lines, max 593)
 - `cargo clippy --workspace --all-targets --all-features -- -D warnings`: clean
 - `cargo fmt --all --check`: clean
+- `commscraft --smoke`: `ok=true version=0.11.0 pages=12`
 - Release artifacts (`just release-dry` -> gitignored `dist/` + `SHA256SUMS.txt`):
-  - `commscraft-mcp.exe`: **8.34 MB**
-  - `commscraft.exe`: **23.32 MB**
-  - `commscraft-0.10.0-setup.exe` (current-user NSIS): **12.60 MB**
+  - `commscraft-mcp.exe`: **10.66 MB**
+  - `commscraft.exe`: **26.14 MB**
+  - `commscraft-0.11.0-setup.exe` (current-user LZMA NSIS): **10.13 MB**
