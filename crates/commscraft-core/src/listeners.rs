@@ -14,6 +14,7 @@ use tokio::sync::mpsc;
 use tokio::task::JoinSet;
 
 use crate::adapters::discord_ws::{run_gateway_session, GatewayEvent, DEFAULT_GATEWAY_INTENTS};
+use crate::adapters::matrix::{MatrixClient, MatrixSyncEvent};
 use crate::adapters::slack_ws::{open_socket_mode_url, run_slack_socket_session, SlackSocketEvent};
 use crate::adapters::telegram::{TelegramClient, TelegramUpdate};
 use crate::bus::CommsEngine;
@@ -24,14 +25,17 @@ use crate::model::AdapterKind;
 use crate::watcher::{process_gateway_event, process_slack_socket_event};
 
 /// Platforms with a live listener.
-pub const LIVE_KINDS: [AdapterKind; 3] = [
+pub const LIVE_KINDS: [AdapterKind; 4] = [
     AdapterKind::Discord,
     AdapterKind::Telegram,
     AdapterKind::Slack,
+    AdapterKind::Matrix,
 ];
 
 const TELEGRAM_OFFSET_KEY: &str = "telegram_update_offset";
 const TELEGRAM_POLL_SECS: u64 = 25;
+const MATRIX_SYNC_TOKEN_KEY: &str = "matrix_sync_next_batch";
+const MATRIX_POLL_MS: u64 = 25_000;
 /// A connection that held this long counts as healthy and resets the backoff.
 const HEALTHY_AFTER: Duration = Duration::from_secs(60);
 const SCHEDULER_TICK: Duration = Duration::from_secs(20);
@@ -105,7 +109,14 @@ pub fn missing_config(cfg: &CommsConfig, kind: AdapterKind) -> Option<&'static s
         AdapterKind::Slack if cfg.slack_app_token.is_none() => {
             Some("Set SLACK_APP_TOKEN (xapp-...)")
         }
-        AdapterKind::Discord | AdapterKind::Telegram | AdapterKind::Slack => None,
+        AdapterKind::Matrix
+            if cfg.matrix_homeserver.is_none() || cfg.matrix_access_token.is_none() =>
+        {
+            Some("Set MATRIX_HOMESERVER and MATRIX_ACCESS_TOKEN")
+        }
+        AdapterKind::Discord | AdapterKind::Telegram | AdapterKind::Slack | AdapterKind::Matrix => {
+            None
+        }
         _ => Some("No live listener for this platform yet"),
     }
 }
@@ -126,6 +137,8 @@ fn is_fatal(err: &CommsError) -> bool {
             "token_revoked",
             "Telegram HTTP 401",
             "Telegram HTTP 404",
+            "Matrix HTTP 401",
+            "M_UNKNOWN_TOKEN",
         ]
         .iter()
         .any(|p| m.contains(p)),
@@ -189,6 +202,7 @@ pub async fn run_listener(
         let ended = match kind {
             AdapterKind::Discord => discord_session(&live).await,
             AdapterKind::Slack => slack_session(&live).await,
+            AdapterKind::Matrix => matrix_session(&live).await,
             _ => telegram_session(&live).await,
         };
         let error = match ended {
@@ -300,6 +314,49 @@ async fn telegram_session(live: &Live) -> CommsResult<()> {
             // Saved after each update, so a restart resumes exactly here.
             offset = Some(update_id + 1);
             store.set_setting(TELEGRAM_OFFSET_KEY, &(update_id + 1).to_string())?;
+        }
+    }
+}
+
+async fn matrix_session(live: &Live) -> CommsResult<()> {
+    let client = MatrixClient::from_config(&live.engine.config)?;
+    let me = client.whoami().await?;
+    let own_id = me
+        .get("user_id")
+        .and_then(serde_json::Value::as_str)
+        .unwrap_or_default()
+        .to_string();
+    live.state(ListenerState::Connected);
+    let store = &live.engine.store;
+    if !own_id.is_empty() {
+        let key = crate::store::chats::self_id_key(AdapterKind::Matrix);
+        store.set_setting(&key, &own_id)?;
+    }
+    let mut since = store
+        .get_setting(MATRIX_SYNC_TOKEN_KEY)?
+        .filter(|s| !s.is_empty());
+    loop {
+        let batch = client
+            .sync_once(since.as_deref(), MATRIX_POLL_MS, &own_id)
+            .await?;
+        for (room_id, name) in &batch.room_names {
+            let _ = store.upsert_chat(AdapterKind::Matrix, room_id, name, "Matrix", 0);
+        }
+        for ev in &batch.events {
+            match ev {
+                MatrixSyncEvent::Message(m) => {
+                    let _ = handle_message(live.ctx(), m, false).await;
+                    live.event();
+                }
+                MatrixSyncEvent::Reaction(r) => {
+                    let _ = handle_reaction(live.ctx(), r, false).await;
+                    live.event();
+                }
+            }
+        }
+        if !batch.next_batch.is_empty() {
+            store.set_setting(MATRIX_SYNC_TOKEN_KEY, &batch.next_batch)?;
+            since = Some(batch.next_batch);
         }
     }
 }

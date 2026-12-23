@@ -6,7 +6,21 @@ use uuid::Uuid;
 
 use crate::config::CommsConfig;
 use crate::error::{CommsError, CommsResult};
+use crate::incoming::{IncomingMessage, IncomingReaction};
 use crate::model::{AdapterKind, Message};
+
+#[derive(Debug, Clone)]
+pub enum MatrixSyncEvent {
+    Message(IncomingMessage),
+    Reaction(IncomingReaction),
+}
+
+#[derive(Debug, Clone)]
+pub struct MatrixSyncBatch {
+    pub next_batch: String,
+    pub room_names: Vec<(String, String)>,
+    pub events: Vec<MatrixSyncEvent>,
+}
 
 /// Direct Matrix Client-Server API v3 client (zero third-party wrapper crates).
 #[derive(Debug, Clone)]
@@ -170,6 +184,236 @@ impl MatrixClient {
             });
         }
         Ok(out)
+    }
+
+    pub async fn room_name(&self, room_id: &str) -> CommsResult<Option<String>> {
+        validate_room_id(room_id)?;
+        let encoded = encode_path_segment(room_id);
+        let path = format!("/_matrix/client/v3/rooms/{encoded}/state/m.room.name");
+        match self.get(&path).await {
+            Ok(v) => Ok(v
+                .get("name")
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(str::to_string)),
+            Err(CommsError::Http(m)) if m.contains("HTTP 404") => Ok(None),
+            Err(e) => Err(e),
+        }
+    }
+
+    /// Long-poll `/_matrix/client/v3/sync` once and return `next_batch`, room names,
+    /// and normalized timeline message / reaction events.
+    pub async fn sync_once(
+        &self,
+        since: Option<&str>,
+        timeout_ms: u64,
+        own_user_id: &str,
+    ) -> CommsResult<MatrixSyncBatch> {
+        let mut path = format!("/_matrix/client/v3/sync?timeout={timeout_ms}");
+        if let Some(tok) = since.map(str::trim).filter(|s| !s.is_empty()) {
+            path.push_str("&since=");
+            path.push_str(&encode_path_segment(tok));
+        }
+        let url = format!("{}{path}", self.homeserver);
+        let req_timeout = Duration::from_millis(timeout_ms).saturating_add(Duration::from_secs(15));
+        let resp = self
+            .http
+            .get(&url)
+            .timeout(req_timeout)
+            .header("Authorization", format!("Bearer {}", self.access_token))
+            .send()
+            .await?;
+        let v = parse_matrix_response(&path, resp).await?;
+        let next_batch = v
+            .get("next_batch")
+            .and_then(Value::as_str)
+            .unwrap_or_default()
+            .to_string();
+        let mut room_names = Vec::new();
+        let mut events = Vec::new();
+
+        if let Some(joined) = v
+            .get("rooms")
+            .and_then(|r| r.get("join"))
+            .and_then(Value::as_object)
+        {
+            for (room_id, room_val) in joined {
+                let mut resolved_name = String::new();
+                if let Some(state_evs) = room_val
+                    .get("state")
+                    .and_then(|s| s.get("events"))
+                    .and_then(Value::as_array)
+                {
+                    for sev in state_evs {
+                        if sev.get("type").and_then(Value::as_str) == Some("m.room.name") {
+                            if let Some(n) = sev
+                                .get("content")
+                                .and_then(|c| c.get("name"))
+                                .and_then(Value::as_str)
+                                .map(str::trim)
+                                .filter(|s| !s.is_empty())
+                            {
+                                resolved_name = n.to_string();
+                                room_names.push((room_id.clone(), resolved_name.clone()));
+                            }
+                        }
+                    }
+                }
+                if let Some(timeline) = room_val
+                    .get("timeline")
+                    .and_then(|t| t.get("events"))
+                    .and_then(Value::as_array)
+                {
+                    for ev in timeline {
+                        let ev_type = ev.get("type").and_then(Value::as_str).unwrap_or("");
+                        let sender = ev
+                            .get("sender")
+                            .and_then(Value::as_str)
+                            .unwrap_or("unknown");
+                        let event_id = ev
+                            .get("event_id")
+                            .and_then(Value::as_str)
+                            .unwrap_or_default();
+                        match ev_type {
+                            "m.room.message" => {
+                                let body = ev
+                                    .get("content")
+                                    .and_then(|c| c.get("body"))
+                                    .and_then(Value::as_str)
+                                    .map(str::trim)
+                                    .unwrap_or("");
+                                if body.is_empty() {
+                                    continue;
+                                }
+                                let age_secs = ev
+                                    .get("unsigned")
+                                    .and_then(|u| u.get("age"))
+                                    .and_then(Value::as_i64)
+                                    .map(|ms| ms / 1000)
+                                    .unwrap_or(0);
+                                let mentions = ev
+                                    .get("content")
+                                    .and_then(|c| c.get("m.mentions"))
+                                    .and_then(|m| m.get("user_ids"))
+                                    .and_then(Value::as_array)
+                                    .map(|arr| {
+                                        arr.iter()
+                                            .filter_map(Value::as_str)
+                                            .map(str::to_string)
+                                            .collect()
+                                    })
+                                    .unwrap_or_default();
+                                events.push(MatrixSyncEvent::Message(IncomingMessage {
+                                    adapter: AdapterKind::Matrix,
+                                    channel_id: room_id.clone(),
+                                    channel_name: resolved_name.clone(),
+                                    message_id: event_id.to_string(),
+                                    author_id: sender.to_string(),
+                                    author_name: sender.to_string(),
+                                    text: body.to_string(),
+                                    is_bot: !own_user_id.is_empty() && sender == own_user_id,
+                                    age_secs,
+                                    direct: false,
+                                    mentions,
+                                }));
+                            }
+                            "m.reaction" => {
+                                let rel = ev.get("content").and_then(|c| c.get("m.relates_to"));
+                                let target_id = rel
+                                    .and_then(|r| r.get("event_id"))
+                                    .and_then(Value::as_str)
+                                    .unwrap_or("");
+                                let key = rel
+                                    .and_then(|r| r.get("key"))
+                                    .and_then(Value::as_str)
+                                    .unwrap_or("");
+                                if !target_id.is_empty() && !key.is_empty() {
+                                    events.push(MatrixSyncEvent::Reaction(IncomingReaction {
+                                        adapter: AdapterKind::Matrix,
+                                        channel_id: room_id.clone(),
+                                        message_id: target_id.to_string(),
+                                        user_id: sender.to_string(),
+                                        emoji: key.to_string(),
+                                    }));
+                                }
+                            }
+                            _ => {}
+                        }
+                    }
+                }
+            }
+        }
+
+        Ok(MatrixSyncBatch {
+            next_batch,
+            room_names,
+            events,
+        })
+    }
+
+    /// Upload media bytes to `/_matrix/media/v3/upload` and return the `mxc://` content URI.
+    pub async fn upload_media(
+        &self,
+        filename: &str,
+        content_type: &str,
+        bytes: Vec<u8>,
+    ) -> CommsResult<String> {
+        let fname = filename.trim();
+        if fname.is_empty() {
+            return Err(CommsError::InvalidInput(
+                "filename must be non-empty".to_string(),
+            ));
+        }
+        let path = format!(
+            "/_matrix/media/v3/upload?filename={}",
+            encode_path_segment(fname)
+        );
+        let url = format!("{}{path}", self.homeserver);
+        let resp = self
+            .http
+            .post(&url)
+            .header("Authorization", format!("Bearer {}", self.access_token))
+            .header("Content-Type", content_type)
+            .body(bytes)
+            .send()
+            .await?;
+        let v = parse_matrix_response(&path, resp).await?;
+        v.get("content_uri")
+            .and_then(Value::as_str)
+            .map(str::to_string)
+            .ok_or_else(|| {
+                CommsError::Http("Matrix media upload response missing 'content_uri'".to_string())
+            })
+    }
+
+    /// Send an `m.image`, `m.file`, `m.audio`, or `m.video` message referencing an `mxc://` URI.
+    pub async fn send_media_message(
+        &self,
+        room_id: &str,
+        msgtype: &str,
+        body: &str,
+        content_uri: &str,
+        content_type: &str,
+        size_bytes: usize,
+    ) -> CommsResult<Value> {
+        validate_room_id(room_id)?;
+        let encoded = encode_path_segment(room_id);
+        let txn_id = Uuid::new_v4().simple().to_string();
+        let path = format!("/_matrix/client/v3/rooms/{encoded}/send/m.room.message/{txn_id}");
+        self.put(
+            &path,
+            json!({
+                "msgtype": msgtype,
+                "body": body,
+                "url": content_uri,
+                "info": {
+                    "mimetype": content_type,
+                    "size": size_bytes,
+                }
+            }),
+        )
+        .await
     }
 }
 

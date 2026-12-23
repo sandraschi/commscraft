@@ -95,6 +95,7 @@ pub fn tools_list() -> Value {
                                 "template_send",
                                 "import_snapshot",
                                 "ingest_webhook",
+                                "matrix_upload_send",
                                 "owner_list",
                                 "owner_set",
                                 "owner_remove",
@@ -168,6 +169,10 @@ pub fn tools_list() -> Value {
                         "raw_body": { "type": "string" },
                         "signature": { "type": "string" },
                         "secret": { "type": "string" },
+                        "room_id": { "type": "string" },
+                        "file_path": { "type": "string" },
+                        "content_type": { "type": "string" },
+                        "caption": { "type": "string" },
                         "key": { "type": "string" },
                         "wait_secs": { "type": "integer" }
                     }

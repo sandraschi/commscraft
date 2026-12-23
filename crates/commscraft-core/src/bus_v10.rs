@@ -29,6 +29,7 @@ pub async fn dispatch_v10(
         "template_send" => Some(op_template_send(engine, p).await),
         "import_snapshot" => Some(op_import_snapshot(engine, p)),
         "ingest_webhook" => Some(op_ingest_webhook(engine, p)),
+        "matrix_upload_send" => Some(op_matrix_upload_send(engine, p).await),
         _ => match crate::bus_live::dispatch_live(engine, operation, p) {
             Some(res) => Some(res),
             None => match crate::chats::dispatch_chats(engine, operation, p).await {
@@ -455,6 +456,117 @@ fn op_ingest_webhook(engine: &CommsEngine, p: &Value) -> CommsResult<Value> {
         engine.config.retention_days,
         dry_run,
     )
+}
+
+async fn op_matrix_upload_send(engine: &CommsEngine, p: &Value) -> CommsResult<Value> {
+    let room_id = req_str(p, "room_id").or_else(|_| req_str(p, "channel_id"))?;
+    let file_path = req_str(p, "file_path")?;
+    let dry_run = opt_bool(p, "dry_run", false);
+
+    if !engine
+        .store
+        .is_target_allowed(AdapterKind::Matrix, &room_id)?
+    {
+        return Err(CommsError::NotAllowed(format!(
+            "target '{room_id}' is blocked by the matrix allowlist"
+        )));
+    }
+    let path = std::path::PathBuf::from(&file_path);
+    let filename = path
+        .file_name()
+        .and_then(|s| s.to_str())
+        .unwrap_or("attachment")
+        .to_string();
+    let bytes = std::fs::read(&path)?;
+    let size = bytes.len();
+    let content_type =
+        opt_str(p, "content_type").unwrap_or_else(|| guess_mime_type(&filename).to_string());
+    let msgtype = if content_type.starts_with("image/") {
+        "m.image"
+    } else if content_type.starts_with("audio/") {
+        "m.audio"
+    } else if content_type.starts_with("video/") {
+        "m.video"
+    } else {
+        "m.file"
+    };
+    let body = opt_str(p, "caption")
+        .or_else(|| opt_str(p, "body"))
+        .unwrap_or_else(|| filename.clone());
+
+    if dry_run {
+        return Ok(json!({
+            "success": true,
+            "dry_run": true,
+            "room_id": room_id,
+            "filename": filename,
+            "content_type": content_type,
+            "msgtype": msgtype,
+            "size_bytes": size,
+            "body": body,
+        }));
+    }
+
+    let outbox_id = engine
+        .store
+        .enqueue_outbox(
+            AdapterKind::Matrix,
+            &room_id,
+            &format!("[{msgtype}] {body} ({size} bytes)"),
+            None,
+            None,
+        )?
+        .id;
+    let client = crate::adapters::matrix::MatrixClient::from_config(&engine.config)?;
+    match client.upload_media(&filename, &content_type, bytes).await {
+        Ok(uri) => match client
+            .send_media_message(&room_id, msgtype, &body, &uri, &content_type, size)
+            .await
+        {
+            Ok(resp) => {
+                engine.store.mark_outbox_sent(outbox_id)?;
+                Ok(json!({
+                    "success": true,
+                    "outbox_id": outbox_id,
+                    "room_id": room_id,
+                    "content_uri": uri,
+                    "msgtype": msgtype,
+                    "size_bytes": size,
+                    "response": resp,
+                }))
+            }
+            Err(e) => {
+                let _ = engine.store.mark_outbox_failed(outbox_id, &e.to_string());
+                Err(e)
+            }
+        },
+        Err(e) => {
+            let _ = engine.store.mark_outbox_failed(outbox_id, &e.to_string());
+            Err(e)
+        }
+    }
+}
+
+fn guess_mime_type(filename: &str) -> &'static str {
+    match filename
+        .rsplit('.')
+        .next()
+        .map(str::to_ascii_lowercase)
+        .as_deref()
+    {
+        Some("png") => "image/png",
+        Some("jpg" | "jpeg") => "image/jpeg",
+        Some("gif") => "image/gif",
+        Some("webp") => "image/webp",
+        Some("svg") => "image/svg+xml",
+        Some("pdf") => "application/pdf",
+        Some("mp3") => "audio/mpeg",
+        Some("wav") => "audio/wav",
+        Some("mp4") => "video/mp4",
+        Some("txt" | "md" | "log") => "text/plain",
+        Some("json") => "application/json",
+        _ => "application/octet-stream",
+    }
 }
 
 fn req_str(p: &Value, key: &str) -> CommsResult<String> {

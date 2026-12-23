@@ -5,19 +5,26 @@ use std::collections::HashMap;
 use chrono::{DateTime, Utc};
 use serde_json::{json, Value};
 
-use crate::adapters::{discord::DiscordClient, slack::SlackClient};
+use crate::adapters::{discord::DiscordClient, matrix::MatrixClient, slack::SlackClient};
 use crate::bus::CommsEngine;
 use crate::error::{CommsError, CommsResult};
 use crate::model::{AdapterKind, Channel};
 use crate::store::chats::{self_id_key, ChatLine};
 
 /// Platforms whose channel list and history can be read back.
-pub const SYNCED_KINDS: [AdapterKind; 2] = [AdapterKind::Discord, AdapterKind::Slack];
+pub const SYNCED_KINDS: [AdapterKind; 3] = [
+    AdapterKind::Discord,
+    AdapterKind::Slack,
+    AdapterKind::Matrix,
+];
 
 pub fn can_sync(engine: &CommsEngine, adapter: AdapterKind) -> bool {
     match adapter {
         AdapterKind::Discord => engine.config.discord_token.is_some(),
         AdapterKind::Slack => engine.config.slack_bot_token.is_some(),
+        AdapterKind::Matrix => {
+            engine.config.matrix_homeserver.is_some() && engine.config.matrix_access_token.is_some()
+        }
         _ => false,
     }
 }
@@ -37,11 +44,46 @@ pub async fn sync(engine: &CommsEngine, adapter: AdapterKind) -> CommsResult<usi
             }
             Ok(channels.len())
         }
+        AdapterKind::Matrix => sync_matrix(engine).await,
         other => Err(CommsError::NotImplemented(format!(
             "{} has no channel list; conversations appear when a message arrives",
             other.as_str()
         ))),
     }
+}
+
+async fn sync_matrix(engine: &CommsEngine) -> CommsResult<usize> {
+    let client = MatrixClient::from_config(&engine.config)?;
+    let _ = own_matrix_id(engine, &client).await?;
+    let rooms = client.joined_rooms().await?;
+    for (i, room_id) in rooms.iter().enumerate() {
+        let name = client
+            .room_name(room_id)
+            .await
+            .ok()
+            .flatten()
+            .unwrap_or_else(|| room_id.clone());
+        let pos = i64::try_from(i).unwrap_or(0);
+        engine
+            .store
+            .upsert_chat(AdapterKind::Matrix, room_id, &name, "Matrix", pos)?;
+    }
+    Ok(rooms.len())
+}
+
+async fn own_matrix_id(engine: &CommsEngine, client: &MatrixClient) -> CommsResult<String> {
+    let key = self_id_key(AdapterKind::Matrix);
+    if let Some(id) = engine.store.get_setting(&key)?.filter(|s| !s.is_empty()) {
+        return Ok(id);
+    }
+    let me = client.whoami().await?;
+    let id = me
+        .get("user_id")
+        .and_then(Value::as_str)
+        .unwrap_or_default()
+        .to_string();
+    engine.store.set_setting(&key, &id)?;
+    Ok(id)
 }
 
 async fn sync_discord(engine: &CommsEngine) -> CommsResult<usize> {
@@ -130,6 +172,33 @@ async fn remote_history(
             let client = DiscordClient::from_config(&engine.config)?;
             let own = own_discord_id(engine, &client).await?;
             client.get_chat_lines(channel_id, limit, &own).await?
+        }
+        AdapterKind::Matrix => {
+            let client = MatrixClient::from_config(&engine.config)?;
+            let own = own_matrix_id(engine, &client).await.unwrap_or_default();
+            client
+                .room_messages(channel_id, limit)
+                .await?
+                .into_iter()
+                .map(|m| {
+                    let at = m
+                        .timestamp
+                        .parse::<i64>()
+                        .ok()
+                        .and_then(DateTime::<Utc>::from_timestamp_millis)
+                        .map(|t| t.to_rfc3339())
+                        .unwrap_or_default();
+                    let mine = !own.is_empty() && m.author == own;
+                    ChatLine {
+                        at,
+                        id: m.id,
+                        author: m.author,
+                        text: m.content,
+                        mine,
+                        error: None,
+                    }
+                })
+                .collect()
         }
         _ => SlackClient::from_config(&engine.config)?
             .conversations_history(channel_id, limit)
