@@ -1,0 +1,423 @@
+# French (fr) texts of CommsCraft. Machine translation, not yet reviewed.
+# Columns, separated by a TAB: context, English source text, translation.
+# context is usually empty; @plural rows carry the plural forms, separated by |.
+# {name} placeholders must appear in both texts. Lines starting with # are ignored.
+@plural	{n} account connected|{n} accounts connected	{n} compte connecté|{n} comptes connectés
+	1. Connect an account	1. Connecter un compte
+	100% Safe Rust (#![forbid(unsafe_code)]), zero localhost HTTP sidecars.	100 % Rust sûr (#![forbid(unsafe_code)]), aucun service HTTP annexe sur localhost.
+	2. Read and reply	2. Lire et répondre
+	3. Start a call	3. Lancer un appel
+	AI & Craft-Biz	IA et Craft-Biz
+	AI Comms Workflows (Local-First)	Flux IA pour les messages (local d'abord)
+	AI Daily Briefing	Point quotidien IA
+	AI Triage Inbox	Trier la réception avec l'IA
+	AI Workflows & Craft-Biz Integration	Flux IA et intégration Craft-Biz
+	AI features now use {model}.	Les fonctions d'IA utilisent désormais {model}.
+	AI model	Modèle d'IA
+	AI model: {model}	Modèle d'IA : {model}
+	AI: no model chosen	IA : aucun modèle choisi
+	About CommsCraft	À propos de CommsCraft
+	Action:	Action :
+	Action: Dry-Run DevCraft Morning Digest	Action : essai à blanc du résumé matinal DevCraft
+	Action: Refresh Status & Store	Action : actualiser l'état et le stockage
+	Action: Show the Welcome Screen	Action : afficher l'écran d'accueil
+	Active Threads	Fils actifs
+	Actor Handle:	Identifiant du compte :
+	Adapter Capability & Credential Matrix	Adaptateurs : capacités et identifiants
+	Adapters & Settings	Adaptateurs et paramètres
+	Adapters: {configured}/{all} active	Adaptateurs : {configured}/{all} actifs
+	Add	Ajouter
+	Add / Update Allowlist Rule	Ajouter / modifier une règle d'autorisation
+	Add / Update Unified Contact	Ajouter / modifier un contact unifié
+	Admin	Administration
+	All	Tous
+	All conversations in one list, with unread counts. Needs a connected account.	Toutes les conversations dans une seule liste, avec le nombre de messages non lus. Nécessite un compte connecté.
+	Allow once	Autoriser une fois
+	Allowlist is empty (all configured adapter targets currently permitted).	La liste d'autorisation est vide (toutes les destinations des adaptateurs configurés sont actuellement permises).
+	Appearance & Zoom	Apparence et zoom
+	Approval needed	Approbation requise
+	Approvals	Approbations
+	Approve	Approuver
+	Ask for approval	Demander une approbation
+	Ask local LLM or run a tool...	Interroger le LLM local ou lancer un outil...
+	Audit Log	Journal d'audit
+	Base URL:	URL de base :
+	Bluesky (AT Protocol)	Bluesky (AT Protocol)
+	Body:	Corps :
+	Bookmark	Ajouter un signet
+	Brain reaction -> Memops	Réaction cerveau -> Memops
+	Bridge & Automation Rules	Règles de passerelle et d'automatisation
+	Bridge & Rules	Passerelle et règles
+	Bundled Skills...	Skills fournis...
+	CONFIGURED ADAPTERS	ADAPTATEURS CONFIGURÉS
+	Calls	Appels
+	Calls need a meeting server that everyone in the call can reach. Its address is in Settings on this page. Calling by MeetCraft (yaya.tech).	Les appels nécessitent un serveur de réunion accessible à tous les participants. Son adresse figure dans les Paramètres de cette page. Appels fournis par MeetCraft (yaya.tech).
+	Calls: MeetCraft by Andre Tregear, yaya.tech (MIT OR Apache-2.0), see ATTRIBUTION.md.	Appels : MeetCraft d'Andre Tregear, yaya.tech (MIT OR Apache-2.0), voir ATTRIBUTION.md.
+	Card title (Teams) or E.164 phone (WhatsApp/Signal)	Titre de la carte (Teams) ou téléphone au format E.164 (WhatsApp/Signal)
+	Catch me up	Faire le point
+	Channel ID:	ID du salon :
+	Channel Tree	Arborescence des salons
+	Chat Dock  [Ctrl+J]	Volet de chat  [Ctrl+J]
+	Chat ID:	ID de discussion :
+	Chat Preprompt Inspector	Inspecteur du préprompt du chat
+	Chat [Ctrl+J]	Chat [Ctrl+J]
+	Chats	Discussions
+	Clear	Effacer
+	Clear Last Response	Effacer la dernière réponse
+	Clear Timeout	Lever l'exclusion temporaire
+	Click 'Load Messages' to fetch messages for the selected channel.	Cliquez sur « Charger les messages » pour récupérer les messages du salon sélectionné.
+	Click to reset zoom to 100%	Cliquer pour rétablir le zoom à 100 %
+	Click zoom pill in topbar : Reset zoom to 100%	Clic sur l'indicateur de zoom de la barre supérieure : rétablir le zoom à 100 %
+	Close	Fermer
+	Close [Esc]	Fermer [Échap]
+	Cloud provider active: chat sends app context to {provider}	Fournisseur cloud actif : le chat envoie le contexte de l'application à {provider}
+	Command Palette (Ctrl+K)	Palette de commandes (Ctrl+K)
+	Command Palette [Ctrl+K]	Palette de commandes [Ctrl+K]
+	Command Palette...  [Ctrl+K]	Palette de commandes...  [Ctrl+K]
+	Command:	Commande :
+	Common Pitfalls & Safety...	Pièges courants et sécurité...
+	Comms	Messagerie
+	CommsCraft Chat [Ctrl+J]	Chat CommsCraft [Ctrl+J]
+	CommsCraft Help Center (v{version})	Centre d'aide CommsCraft (v{version})
+	Compose Bluesky post...	Rédiger un post Bluesky...
+	Compose Mastodon status...	Rédiger un message Mastodon...
+	Confirm write tool: {tool}	Confirmer l'outil d'écriture : {tool}
+	Connect accounts	Connecter des comptes
+	Connect an account	Connecter un compte
+	Connected	Connecté
+	Connected, last message {when}	Connecté, dernier message {when}
+	Connecting...	Connexion...
+	Contacts ({n})	Contacts ({n})
+	Copy text	Copier le texte
+	Craft-Biz / SMBCraft Bridge	Passerelle Craft-Biz / SMBCraft
+	Create Forum Post	Créer un post de forum
+	Ctrl + , : Settings	Ctrl + , : Paramètres
+	Ctrl + B : Show / Hide Sidebar Rail	Ctrl + B : afficher / masquer la barre latérale
+	Ctrl + J : Toggle In-App Chat Dock	Ctrl + J : afficher / masquer le volet de chat
+	Ctrl + K : Toggle Command Palette	Ctrl + K : ouvrir / fermer la palette de commandes
+	Ctrl + MouseWheel : Global UI Zoom (60% - 250%)	Ctrl + molette : zoom de toute l'interface (60 % - 250 %)
+	Dedupe Key:	Clé anti-doublon :
+	Delete	Supprimer
+	Deny	Refuser
+	DevCraft Binary: {path}	Exécutable DevCraft : {path}
+	DevCraft Morning Digest & Fleet Notify	Résumé matinal DevCraft et notifications de la flotte
+	DevCraft Status	État de DevCraft
+	Direct Pure-Rust stack:	Bibliothèques 100 % Rust utilisées directement :
+	Direct native Rust	Rust natif direct
+	Direct native Rust Slack Web API (chat.postMessage, conversations.history, reactions.add) + webhook fallback.	Slack Web API en Rust natif direct (chat.postMessage, conversations.history, reactions.add) + webhook de secours.
+	Direct native Rust Telegram Bot API (getMe, getUpdates, sendMessage, reactions).	Telegram Bot API en Rust natif direct (getMe, getUpdates, sendMessage, réactions).
+	Direct native Rust Tier-1 adapters: Matrix Client-Server v3, AT Protocol (Bluesky), and Mastodon REST v1.	Adaptateurs de niveau 1 en Rust natif direct : Matrix Client-Server v3, AT Protocol (Bluesky) et Mastodon REST v1.
+	Discord Studio (Flagship)	Studio Discord (adaptateur phare)
+	Discord bot	Bot Discord
+	Discord channel ID	ID du salon Discord
+	Distill (Dry Run)	Distiller (essai à blanc)
+	Distill to Memops	Distiller vers Memops
+	Draft Reply	Préparer un brouillon
+	Draft:	Brouillon :
+	Dry Run	Essai à blanc
+	Dry Run Send	Envoi à blanc
+	Durable delivery ledger	Registre de distribution persistant
+	Durable delivery ledger (pending/sent/failed + platform reason) and per-adapter target allowlist.	Registre de distribution persistant (en attente/envoyé/échec + motif de la plateforme) et liste des destinations autorisées par adaptateur.
+	Edit	Modifier
+	Email remains separate in emailops / email-mcp.	L'e-mail reste à part, dans emailops / email-mcp.
+	Enter CommsCraft	Ouvrir CommsCraft
+	Enter sends, Shift+Enter starts a new line	Entrée pour envoyer, Maj+Entrée pour aller à la ligne
+	Entity ID:	ID de l'entité :
+	Error: {err}	Erreur : {err}
+	Esc : Close Command Palette	Échap : fermer la palette de commandes
+	Event Kind:	Type d'événement :
+	Every (min):	Toutes les (min) :
+	Export Snapshot JSON	Exporter un instantané JSON
+	F1 or Ctrl + / : Keyboard Shortcuts	F1 ou Ctrl + / : raccourcis clavier
+	FTS5 Search	Recherche FTS5
+	Failed CI	CI en échec
+	Fetch channel names from Discord and Slack	Récupérer les noms des salons de Discord et Slack
+	File	Fichier
+	Filter by author, channel, or text...	Filtrer par auteur, salon ou texte...
+	Filter commands or pages:	Filtrer les commandes ou les pages :
+	Find a conversation	Rechercher une conversation
+	Fleet Notify & DevCraft	Notifications de la flotte et DevCraft
+	Fleet Notify & DevCraft Control Plane	Pilotage des notifications de la flotte et de DevCraft
+	Forum Title:	Titre du forum :
+	Forum post title	Titre du post de forum
+	Functions	Fonctions
+	Get Started	Commencer
+	Getting Started...	Premiers pas...
+	Go to: {page}	Aller à : {page}
+	Guild ID:	ID du serveur :
+	Guilds	Serveurs
+	Guilds, channel tree, messages with 1-click Memops/Todo/Bookmark actions, forums/threads, and moderation.	Serveurs, arborescence des salons, messages avec actions Memops/Todo/Signet en un clic, forums/fils et modération.
+	Handles (adapter=handle, ...):	Identifiants (adapter=handle, ...):
+	Help	Aide
+	Help & Docs...	Aide et documentation...
+	Hide	Masquer
+	Home Timeline	Fil d'accueil
+	Hourly Message Activity (SQLite Telemetry)	Activité des messages par heure (statistiques SQLite)
+	INBOX CACHED	RÉCEPTION EN CACHE
+	Import Apply	Appliquer l'importation
+	Import Dry Run	Importation à blanc
+	Import Snapshot JSON...	Importer un instantané JSON...
+	In Telegram, write /newbot to @BotFather	Dans Telegram, écrire /newbot à @BotFather
+	Inbound TTL: {n} days	Conservation des messages reçus : {n} jours
+	Inbox: {inbox} | Outbox: {outbox} | Approvals: {approvals}	Réception : {inbox} | Envoi : {outbox} | Approbations : {approvals}
+	Incident or status title	Titre de l'incident ou de l'état
+	Ingest (Dry Run)	Ingérer (essai à blanc)
+	Inspect Status JSON	Examiner l'état en JSON
+	Instruction:	Consigne :
+	Invoice overdue 14 days	Facture en retard de 14 jours
+	Job Name:	Nom de la tâche :
+	Keyboard Shortcuts	Raccourcis clavier
+	Keyboard Shortcuts...  [F1]	Raccourcis clavier...  [F1]
+	Label:	Libellé :
+	Language	Langue
+	Last Response JSON	Dernière réponse (JSON)
+	Licenses & Notices	Licences et mentions
+	Licenses & Notices...	Licences et mentions...
+	List Invoices	Lister les factures
+	List SMB Tasks	Lister les tâches SMB
+	Live Listeners	Écoute en direct
+	Load Feed	Charger le fil
+	Load Messages	Charger les messages
+	Load Recent	Charger les récents
+	Loaded Messages (1-Click Pills)	Messages chargés (actions en un clic)
+	Local LLM & Chat Dock Settings	Paramètres du LLM local et du volet de chat
+	Local Store & Integrations	Stockage local et intégrations
+	Local-first LLM workflows (Ollama / LM Studio) and SMBCraft / Craft-Biz event routing.	Flux LLM privilégiant le local (Ollama / LM Studio) et routage des événements SMBCraft / Craft-Biz.
+	Make a DevCraft todo	Créer un todo DevCraft
+	Mastodon (REST v1)	Mastodon (REST v1)
+	Matrix & Social	Matrix et réseaux sociaux
+	Matrix & Social (Bluesky / Mastodon)	Matrix et réseaux sociaux (Bluesky / Mastodon)
+	Matrix Room	Salon Matrix
+	Max	Max.
+	Memops Distiller (Ollama -> :10705)	Distillateur Memops (Ollama -> :10705)
+	Memops REST URL: {url}	URL REST de Memops : {url}
+	Mentions and direct messages	Mentions et messages privés
+	Message or forum post body...	Texte du message ou du post de forum...
+	Message store not readable	Stockage des messages illisible
+	Message store open	Stockage des messages ouvert
+	Message text to post to Slack	Texte du message à publier sur Slack
+	Message text to send via Telegram	Texte du message à envoyer par Telegram
+	Message text...	Texte du message...
+	Message {name}	Écrire à {name}
+	Message:	Message :
+	Messages	Messages
+	Migrate Legacy DBs (Dry Run)	Migrer les anciennes bases (essai à blanc)
+	Mobile Command Tester	Testeur de commandes mobiles
+	Mobile DevCraft chat commands (!todo, !claim, !release, !status, !ci) and reaction/routing rules.	Commandes DevCraft par chat depuis le mobile (!todo, !claim, !release, !status, !ci) et règles de réaction et de routage.
+	Mod User ID:	ID utilisateur (modération) :
+	Model:	Modèle :
+	Morning Digest (Dry Run)	Résumé matinal (essai à blanc)
+	Morning fleet ping	Signal matinal de la flotte
+	My Accounts	Mes comptes
+	Name:	Nom :
+	Needs me	Requiert mon attention
+	New messages show up here while CommsCraft is open.	Les nouveaux messages s'affichent ici tant que CommsCraft est ouvert.
+	No account connected	Aucun compte connecté
+	No custom rules stored yet. Default emoji workflows are active: approve/reject, brain (Memops), pushpin (Todo), bookmark.	Aucune règle personnalisée pour le moment. Les actions par emoji par défaut sont actives : approuver/rejeter, cerveau (Memops), punaise (Todo), signet.
+	No hourly inbound activity recorded yet.	Aucune activité horaire de réception enregistrée pour le moment.
+	No inbound messages cached yet.	Aucun message reçu en cache pour le moment.
+	No messages yet.	Aucun message pour le moment.
+	No outbox entries yet.	La boîte d'envoi est encore vide.
+	No summary. {error}	Aucun résumé. {error}
+	No unified contacts stored yet.	Aucun contact unifié enregistré pour le moment.
+	None yet. Until you add one, ! commands and reactions from chat are ignored. Send the bot a message, then click This is me.	Aucun pour le moment. Tant que vous n'en ajoutez pas, les commandes ! et les réactions du chat sont ignorées. Envoyez un message au bot, puis cliquez sur « C'est moi ».
+	Not available on this system yet.	Pas encore disponible sur ce système.
+	Not sent. {e}	Non envoyé. {e}
+	Not sent: {e}	Non envoyé : {e}
+	Not set up: {hint}	Non configuré : {hint}
+	Note Title:	Titre de la note :
+	Nothing here yet. Press Sync, or send the bot a message.	Rien ici pour le moment. Appuyez sur « Sync » ou envoyez un message au bot.
+	Nothing is waiting for you	Rien ne vous attend
+	Notification body	Texte de la notification
+	Notify (Dry Run)	Notifier (essai à blanc)
+	Notify Routes (repo:* / topic:* / default)	Routes de notification (repo:* / topic:* / default)
+	Numeric chat_id or @channel	chat_id numérique ou @channel
+	OUTBOX SENT / FAIL	ENVOIS RÉUSSIS / ÉCHOUÉS
+	Off	Désactivé
+	Ollama LLM: {url} ({model})	LLM Ollama : {url} ({model})
+	Open calls	Ouvrir les appels
+	Open chat	Ouvrir le chat
+	Open chats	Ouvrir les discussions
+	Open run	Ouvrir l'exécution
+	Open {name}	Ouvrir {name}
+	Optional note title	Titre de la note (facultatif)
+	Other Crafts	Autres Crafts
+	Outbox & Allowlist	Boîte d'envoi et autorisations
+	Outbox Delivery Ledger	Registre de distribution de la boîte d'envoi
+	Outbox, Contacts & Templates	Boîte d'envoi, contacts et modèles
+	Overview	Vue d'ensemble
+	PENDING APPROVALS	APPROBATIONS EN ATTENTE
+	Paste message or thread snippet...	Collez un message ou un extrait de fil...
+	Pattern:	Motif :
+	Payload:	Contenu :
+	Phone-in-the-loop gate	Validation par téléphone
+	Pick a conversation	Choisissez une conversation
+	Pitfalls & Safety	Pièges et sécurité
+	Planned Extensions	Extensions prévues
+	Planned Extensions...	Extensions prévues...
+	Platform tools	Outils de la plateforme
+	Post	Publier
+	Post:	Post :
+	Preferences...  [Ctrl+,]	Préférences...  [Ctrl+,]
+	Preview	Aperçu
+	Prompt:	Prompt :
+	Prune Expired	Purger les éléments expirés
+	Prune Expired Inbox	Purger les messages reçus expirés
+	Publish	Publier
+	Pure-Rust ArtCraft unified non-email communications cockpit & MCP server.	Poste de pilotage ArtCraft 100 % Rust pour toutes les communications hors e-mail, avec serveur MCP.
+	Quick Render & Dispatch	Générer et envoyer rapidement
+	Quick Reply / Send	Réponse / envoi rapide
+	Quit	Quitter
+	Raw JSON:	JSON brut :
+	Receive Signal	Recevoir de Signal
+	Refresh	Actualiser
+	Refresh Store & Health	Actualiser le stockage et l'état
+	Reject	Rejeter
+	Release Note	Note de version
+	Release cut or deploy	Préparation de version ou déploiement
+	Reload	Recharger
+	Reload list	Recharger la liste
+	Remote Approvals Gatekeeper	Contrôle des approbations à distance
+	Remove	Retirer
+	Reply Context:	Contexte de la réponse :
+	Repo:	Dépôt :
+	Repository: https://github.com/sandraschi/commscraft	Dépôt : https://github.com/sandraschi/commscraft
+	Reset 100%	Rétablir 100 %
+	Reset Panel Layout	Réinitialiser la disposition des volets
+	Reset Zoom (100%)	Réinitialiser le zoom (100 %)
+	Resolve:	Rechercher :
+	Restore	Restaurer
+	Retry	Réessayer
+	Retry All Failed	Réessayer tous les échecs
+	Retry Failed (Dry Run)	Réessayer les échecs (essai à blanc)
+	Retrying in {secs}s: {error}	Nouvelle tentative dans {secs} s : {error}
+	Reusable Message Templates ({{var}})	Modèles de messages réutilisables ({{var}})
+	Right-click for actions	Clic droit pour les actions
+	Roles	Rôles
+	Room ID:	ID du salon :
+	Route (Dry Run)	Acheminer (essai à blanc)
+	Route Craft-Biz Event -> Universal Fleet Notify Bus (topic:biz):	Acheminer un événement Craft-Biz -> bus universel de notifications de la flotte (topic:biz) :
+	Route Key:	Clé de route :
+	Run Due (Dry Run)	Exécuter les tâches dues (essai à blanc)
+	Run Due Scheduled Jobs (Dry Run)	Exécuter les tâches planifiées dues (essai à blanc)
+	Run via DevCraft	Exécuter via DevCraft
+	SMB Summary	Synthèse SMB
+	SQLite WAL DB: {path}	Base SQLite WAL : {path}
+	Safety posture: #![forbid(unsafe_code)] + zero-panic clippy deny gates.	Niveau de sécurité : #![forbid(unsafe_code)] + règles Clippy bloquantes interdisant les paniques.
+	Same as the system	Comme le système
+	Sanitized WAL SQLite	SQLite WAL assaini
+	Sanitized inbound messages across non-email adapters (7-day TTL default).	Messages reçus et assainis de tous les adaptateurs hors e-mail (conservés 7 jours par défaut).
+	Save	Enregistrer
+	Save Contact	Enregistrer le contact
+	Save Job	Enregistrer la tâche
+	Save Rule	Enregistrer la règle
+	Save Template	Enregistrer le modèle
+	Save to Memops	Enregistrer dans Memops
+	Scheduled Comms Jobs	Envois planifiés
+	Scheduled message text	Texte du message planifié
+	Search Directory	Rechercher dans l'annuaire
+	Search:	Rechercher :
+	Secret:	Secret :
+	Seen on {app}: {name} ({id})	Vu sur {app} : {name} ({id})
+	Send	Envoyer
+	Send Event	Envoyer l'événement
+	Send Message	Envoyer le message
+	Send Morning Digest	Envoyer le résumé matinal
+	Send Notify	Envoyer la notification
+	Send message to Matrix room...	Envoyer un message au salon Matrix...
+	Severity:	Gravité :
+	Show Sidebar Rail  [Ctrl+B]	Afficher la barre latérale  [Ctrl+B]
+	Show a desktop notification for new messages while I am in another window	Afficher une notification pour les nouveaux messages quand je suis dans une autre fenêtre
+	Show this welcome screen on startup	Afficher cet écran d'accueil au démarrage
+	Showing the local copy only. {e}	Seule la copie locale est affichée. {e}
+	Sidebar Rail  [Ctrl+B]	Barre latérale  [Ctrl+B]
+	Sig:	Signature :
+	Skills	Skills
+	Slack Web API & Webhook	Slack Web API et webhook
+	Slack app-level token	Jeton d'application Slack
+	Slack bot	Bot Slack
+	Snapshot Import & Inbound Webhook Relay	Importation d'instantanés et relais des webhooks entrants
+	Snapshot JSON path:	Chemin de l'instantané JSON :
+	Sound, video and screen sharing; others can join in a browser. Needs a meeting server.	Audio, vidéo et partage d'écran ; les autres peuvent participer depuis un navigateur. Nécessite un serveur de réunion.
+	Start	Démarrer
+	Start configured listeners when CommsCraft opens	Démarrer l'écoute configurée à l'ouverture de CommsCraft
+	Starts with xapp-, needed to receive messages	Commence par xapp-, nécessaire pour recevoir des messages
+	Starts with xoxb-	Commence par xoxb-
+	Status:	État :
+	Stop	Arrêter
+	Stopped: {error}	Arrêté : {error}
+	Stored Contacts ({n})	Contacts enregistrés ({n})
+	Summarize unread conversations with your local model	Résumer les conversations non lues avec votre modèle local
+	Summary:	Résumé :
+	Sync	Sync
+	Sync Repo Routes	Synchroniser les routes des dépôts
+	Tags:	Étiquettes :
+	Target ID:	ID de la cible :
+	Target:	Cible :
+	Telegram Bot API	Telegram Bot API
+	Telegram bot	Bot Telegram
+	Telegram, Discord or Slack. Paste the bot token once; it is kept in your system's credential store.	Telegram, Discord ou Slack. Collez une seule fois le jeton du bot ; il est conservé dans le gestionnaire d'identifiants de votre système.
+	Template ID:	ID du modèle :
+	Templates & Webhooks ({n})	Modèles et webhooks ({n})
+	The call settings were not saved: {err}	Les paramètres d'appel n'ont pas été enregistrés : {err}
+	Theme: {skin}	Thème : {skin}
+	Then send your bot a message and say which account is yours:	Envoyez ensuite un message à votre bot et indiquez quel compte est le vôtre :
+	Thinking...	Réflexion...
+	This is me	C'est moi
+	This model runs in the cloud: summaries send your messages there.	Ce modèle s'exécute dans le cloud : les résumés y envoient vos messages.
+	Tier-2 Bridges (Teams / WhatsApp / Signal)	Passerelles de niveau 2 (Teams / WhatsApp / Signal)
+	Tips & Tricks	Trucs et astuces
+	Tips & Tricks...	Trucs et astuces...
+	Title:	Titre :
+	Today / Unified Inbox	Aujourd'hui / Réception unifiée
+	Toggle Chat Dock [Ctrl+J]	Afficher/masquer le volet de chat [Ctrl+J]
+	Toggle Light / Dark theme	Basculer entre thème clair et sombre
+	Tokens are kept in your system's credential store, not in a file or the database.	Les jetons sont conservés dans le gestionnaire d'identifiants de votre système, pas dans un fichier ni dans la base de données.
+	Tone:	Ton :
+	Tools	Outils
+	Topic:	Sujet :
+	Trigger:	Déclencheur :
+	Type page or action (e.g. discord, digest, refresh)...	Saisissez une page ou une action (p. ex. discord, digest, refresh)...
+	Universal Fleet Notify Bus, DevCraft morning digest, remote approvals, and Memops distiller.	Bus universel de notifications de la flotte, résumé matinal DevCraft, approbations à distance et distillateur Memops.
+	Upsert Automation Rule	Enregistrer la règle d'automatisation
+	Upsert Route	Enregistrer la route
+	Usage	Utilisation
+	Usage (GUI, CLI & MCP)...	Utilisation (interface, CLI et MCP)...
+	User ID:	ID utilisateur :
+	Vars JSON:	Variables (JSON) :
+	View	Affichage
+	View Prompt	Voir le prompt
+	Visibility:	Visibilité :
+	Welcome Screen...	Écran d'accueil...
+	While you were away	Pendant votre absence
+	Window	Fenêtre
+	Write reply...	Écrire une réponse...
+	Your chats, notifications and calls in one place, on your own computer.	Vos discussions, notifications et appels réunis au même endroit, sur votre propre ordinateur.
+	Zero HTTP sidecars | Email: emailops	Aucun service HTTP annexe | E-mail : emailops
+	Zoom In (Ctrl+Wheel Up)	Zoom avant (Ctrl+molette vers le haut)
+	Zoom Out (Ctrl+Wheel Down)	Zoom arrière (Ctrl+molette vers le bas)
+	Zoom: {zoom_pct}% (Ctrl + MouseWheel)	Zoom : {zoom_pct} % (Ctrl + molette)
+	by {name}	par {name}
+	commscraft is dual-licensed under MIT OR Apache-2.0.	commscraft est distribué sous double licence MIT OR Apache-2.0.
+	discord.com/developers, Bot, with the Message Content intent switched on	discord.com/developers, Bot, avec l'option Message Content Intent activée
+	e.g. #fleet-ops	p. ex. #fleet-ops
+	e.g. Confirm delivery for Friday	p. ex. Confirmer la livraison de vendredi
+	e.g. ci, digest, general	p. ex. ci, digest, general
+	e.g. commscraft	p. ex. commscraft
+	e.g. publish_v0.1	p. ex. publish_v0.1
+	name, id, or handle	nom, ID ou identifiant
+	not set	non défini
+	numeric account id	ID de compte numérique
+	optional thread grouping key	clé de regroupement en fil (facultative)
+	paste the token	collez le jeton
+	repo:commscraft or topic:ci	repo:commscraft ou topic:ci
+	saved	enregistré
+	set by the environment or .env	défini par l'environnement ou .env
+	{app} is not set up, so you can only read here.	{app} n'est pas configuré, vous pouvez uniquement lire ici.
+	{hour}: {n} messages	{hour} : {n} messages
+	{label} removed.	{label} : suppression effectuée.
+	{label} saved.	{label} : enregistrement effectué.
+	{model} (cloud)	{model} (cloud)
+	{model} is not installed, so AI features do not work. Pick another.	{model} n'est pas installé, les fonctions d'IA ne marchent donc pas. Choisissez un autre modèle.
+	{page} (on)	{page} (activé)
+	{text} Restart CommsCraft to use it: {e}	{text} Redémarrez CommsCraft pour l'utiliser : {e}

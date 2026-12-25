@@ -1,0 +1,423 @@
+# Japanese (ja) texts of CommsCraft. Machine translation, not yet reviewed.
+# Columns, separated by a TAB: context, English source text, translation.
+# context is usually empty; @plural rows carry the plural forms, separated by |.
+# {name} placeholders must appear in both texts. Lines starting with # are ignored.
+@plural	{n} account connected|{n} accounts connected	{n} 件のアカウントを接続済み
+	1. Connect an account	1. アカウントを接続
+	100% Safe Rust (#![forbid(unsafe_code)]), zero localhost HTTP sidecars.	100% 安全な Rust（#![forbid(unsafe_code)]）。localhost の HTTP サイドカーはありません。
+	2. Read and reply	2. 読んで返信
+	3. Start a call	3. 通話を開始
+	AI & Craft-Biz	AI と Craft-Biz
+	AI Comms Workflows (Local-First)	AI 連絡ワークフロー（ローカル優先）
+	AI Daily Briefing	AI デイリーブリーフィング
+	AI Triage Inbox	AI 仕分け受信箱
+	AI Workflows & Craft-Biz Integration	AI ワークフローと Craft-Biz 連携
+	AI features now use {model}.	AI 機能は {model} を使用するようになりました。
+	AI model	AI モデル
+	AI model: {model}	AI モデル: {model}
+	AI: no model chosen	AI: モデル未選択
+	About CommsCraft	CommsCraft について
+	Action:	アクション:
+	Action: Dry-Run DevCraft Morning Digest	アクション: DevCraft 朝のダイジェストをテスト実行
+	Action: Refresh Status & Store	アクション: ステータスとストアを更新
+	Action: Show the Welcome Screen	アクション: ようこそ画面を表示
+	Active Threads	アクティブなスレッド
+	Actor Handle:	操作者ハンドル:
+	Adapter Capability & Credential Matrix	アダプターの機能と認証情報の一覧
+	Adapters & Settings	アダプターと設定
+	Adapters: {configured}/{all} active	アダプター: {configured}/{all} 有効
+	Add	追加
+	Add / Update Allowlist Rule	許可ルールを追加・更新
+	Add / Update Unified Contact	統合連絡先を追加・更新
+	Admin	管理
+	All	すべて
+	All conversations in one list, with unread counts. Needs a connected account.	すべての会話を未読数とともに一覧表示します。接続済みのアカウントが必要です。
+	Allow once	今回のみ許可
+	Allowlist is empty (all configured adapter targets currently permitted).	許可リストは空です（現在、設定済みアダプターのすべての宛先が許可されています）。
+	Appearance & Zoom	外観とズーム
+	Approval needed	承認が必要です
+	Approvals	承認
+	Approve	承認
+	Ask for approval	承認を依頼
+	Ask local LLM or run a tool...	ローカル LLM に質問、またはツールを実行...
+	Audit Log	監査ログ
+	Base URL:	ベース URL:
+	Bluesky (AT Protocol)	Bluesky (AT Protocol)
+	Body:	本文:
+	Bookmark	ブックマーク
+	Brain reaction -> Memops	脳のリアクション -> Memops
+	Bridge & Automation Rules	ブリッジと自動化ルール
+	Bridge & Rules	ブリッジとルール
+	Bundled Skills...	同梱スキル...
+	CONFIGURED ADAPTERS	設定済みアダプター
+	Calls	通話
+	Calls need a meeting server that everyone in the call can reach. Its address is in Settings on this page. Calling by MeetCraft (yaya.tech).	通話には、参加者全員が接続できる会議サーバーが必要です。アドレスはこのページの設定にあります。通話機能は MeetCraft（yaya.tech）によるものです。
+	Calls: MeetCraft by Andre Tregear, yaya.tech (MIT OR Apache-2.0), see ATTRIBUTION.md.	通話: MeetCraft（作者 Andre Tregear、yaya.tech、MIT OR Apache-2.0）。ATTRIBUTION.md を参照してください。
+	Card title (Teams) or E.164 phone (WhatsApp/Signal)	カードのタイトル（Teams）または E.164 形式の電話番号（WhatsApp/Signal）
+	Catch me up	未読をまとめる
+	Channel ID:	チャンネル ID:
+	Channel Tree	チャンネル一覧
+	Chat Dock  [Ctrl+J]	チャットドック  [Ctrl+J]
+	Chat ID:	チャット ID:
+	Chat Preprompt Inspector	チャットのプリプロンプト確認
+	Chat [Ctrl+J]	チャット [Ctrl+J]
+	Chats	チャット
+	Clear	クリア
+	Clear Last Response	直前の応答を消去
+	Clear Timeout	タイムアウトを解除
+	Click 'Load Messages' to fetch messages for the selected channel.	「メッセージを読み込む」をクリックすると、選択したチャンネルのメッセージを取得します。
+	Click to reset zoom to 100%	クリックでズームを 100% にリセット
+	Click zoom pill in topbar : Reset zoom to 100%	上部バーのズーム表示をクリック : ズームを 100% にリセット
+	Close	閉じる
+	Close [Esc]	閉じる [Esc]
+	Cloud provider active: chat sends app context to {provider}	クラウドプロバイダー使用中: チャットはアプリの情報を {provider} に送信します
+	Command Palette (Ctrl+K)	コマンドパレット（Ctrl+K）
+	Command Palette [Ctrl+K]	コマンドパレット [Ctrl+K]
+	Command Palette...  [Ctrl+K]	コマンドパレット...  [Ctrl+K]
+	Command:	コマンド:
+	Common Pitfalls & Safety...	よくある落とし穴と安全対策...
+	Comms	連絡
+	CommsCraft Chat [Ctrl+J]	CommsCraft チャット [Ctrl+J]
+	CommsCraft Help Center (v{version})	CommsCraft ヘルプセンター（v{version}）
+	Compose Bluesky post...	Bluesky の投稿を作成...
+	Compose Mastodon status...	Mastodon の投稿を作成...
+	Confirm write tool: {tool}	書き込みツールの確認: {tool}
+	Connect accounts	アカウントを接続
+	Connect an account	アカウントを接続
+	Connected	接続済み
+	Connected, last message {when}	接続済み、最終メッセージ {when}
+	Connecting...	接続中...
+	Contacts ({n})	連絡先（{n}）
+	Copy text	テキストをコピー
+	Craft-Biz / SMBCraft Bridge	Craft-Biz / SMBCraft ブリッジ
+	Create Forum Post	フォーラム投稿を作成
+	Ctrl + , : Settings	Ctrl + , : 設定
+	Ctrl + B : Show / Hide Sidebar Rail	Ctrl + B : サイドバーの表示・非表示
+	Ctrl + J : Toggle In-App Chat Dock	Ctrl + J : アプリ内チャットドックの表示切り替え
+	Ctrl + K : Toggle Command Palette	Ctrl + K : コマンドパレットの表示切り替え
+	Ctrl + MouseWheel : Global UI Zoom (60% - 250%)	Ctrl + マウスホイール : 画面全体のズーム（60% - 250%）
+	Dedupe Key:	重複排除キー:
+	Delete	削除
+	Deny	拒否
+	DevCraft Binary: {path}	DevCraft 実行ファイル: {path}
+	DevCraft Morning Digest & Fleet Notify	DevCraft 朝のダイジェストとフリート通知
+	DevCraft Status	DevCraft ステータス
+	Direct Pure-Rust stack:	直接利用する Pure-Rust 構成:
+	Direct native Rust	ネイティブ Rust で直接接続
+	Direct native Rust Slack Web API (chat.postMessage, conversations.history, reactions.add) + webhook fallback.	Slack Web API をネイティブ Rust で直接利用（chat.postMessage、conversations.history、reactions.add）。代替手段として Webhook に対応。
+	Direct native Rust Telegram Bot API (getMe, getUpdates, sendMessage, reactions).	Telegram Bot API をネイティブ Rust で直接利用（getMe、getUpdates、sendMessage、リアクション）。
+	Direct native Rust Tier-1 adapters: Matrix Client-Server v3, AT Protocol (Bluesky), and Mastodon REST v1.	ネイティブ Rust で直接接続する Tier-1 アダプター: Matrix Client-Server v3、AT Protocol（Bluesky）、Mastodon REST v1。
+	Discord Studio (Flagship)	Discord スタジオ（主力）
+	Discord bot	Discord ボット
+	Discord channel ID	Discord のチャンネル ID
+	Distill (Dry Run)	要点抽出（テスト実行）
+	Distill to Memops	要点を Memops へ
+	Draft Reply	返信を下書き
+	Draft:	下書き:
+	Dry Run	テスト実行
+	Dry Run Send	テスト送信（送信なし）
+	Durable delivery ledger	永続的な配信記録
+	Durable delivery ledger (pending/sent/failed + platform reason) and per-adapter target allowlist.	永続的な配信記録（保留・送信済み・失敗とプラットフォームの理由）と、アダプターごとの宛先許可リスト。
+	Edit	編集
+	Email remains separate in emailops / email-mcp.	メールは別扱いで、emailops / email-mcp が担当します。
+	Enter CommsCraft	CommsCraft を開始
+	Enter sends, Shift+Enter starts a new line	Enter で送信、Shift+Enter で改行
+	Entity ID:	エンティティ ID:
+	Error: {err}	エラー: {err}
+	Esc : Close Command Palette	Esc : コマンドパレットを閉じる
+	Event Kind:	イベントの種類:
+	Every (min):	間隔（分）:
+	Export Snapshot JSON	スナップショット JSON を書き出し
+	F1 or Ctrl + / : Keyboard Shortcuts	F1 または Ctrl + / : キーボードショートカット
+	FTS5 Search	FTS5 検索
+	Failed CI	失敗した CI
+	Fetch channel names from Discord and Slack	Discord と Slack からチャンネル名を取得
+	File	ファイル
+	Filter by author, channel, or text...	投稿者、チャンネル、本文で絞り込み...
+	Filter commands or pages:	コマンドやページを絞り込み:
+	Find a conversation	会話を検索
+	Fleet Notify & DevCraft	フリート通知と DevCraft
+	Fleet Notify & DevCraft Control Plane	フリート通知と DevCraft コントロールプレーン
+	Forum Title:	フォーラムのタイトル:
+	Forum post title	フォーラム投稿のタイトル
+	Functions	機能
+	Get Started	はじめる
+	Getting Started...	はじめに...
+	Go to: {page}	移動: {page}
+	Guild ID:	サーバー ID:
+	Guilds	サーバー
+	Guilds, channel tree, messages with 1-click Memops/Todo/Bookmark actions, forums/threads, and moderation.	サーバー、チャンネル一覧、ワンクリックで Memops・Todo・ブックマークに登録できるメッセージ、フォーラム・スレッド、モデレーション。
+	Handles (adapter=handle, ...):	ハンドル（adapter=handle, ...）:
+	Help	ヘルプ
+	Help & Docs...	ヘルプとドキュメント...
+	Hide	非表示
+	Home Timeline	ホームタイムライン
+	Hourly Message Activity (SQLite Telemetry)	時間帯別のメッセージ数（SQLite 統計）
+	INBOX CACHED	受信キャッシュ
+	Import Apply	インポートを適用
+	Import Dry Run	インポートのテスト実行
+	Import Snapshot JSON...	スナップショット JSON を読み込む...
+	In Telegram, write /newbot to @BotFather	Telegram で @BotFather に /newbot と送信
+	Inbound TTL: {n} days	受信データの保持期間: {n} 日
+	Inbox: {inbox} | Outbox: {outbox} | Approvals: {approvals}	受信箱: {inbox} | 送信箱: {outbox} | 承認: {approvals}
+	Incident or status title	障害または状況のタイトル
+	Ingest (Dry Run)	取り込み（テスト実行）
+	Inspect Status JSON	ステータス JSON を確認
+	Instruction:	指示:
+	Invoice overdue 14 days	請求書の支払いが 14 日超過
+	Job Name:	ジョブ名:
+	Keyboard Shortcuts	キーボードショートカット
+	Keyboard Shortcuts...  [F1]	キーボードショートカット...  [F1]
+	Label:	ラベル:
+	Language	言語
+	Last Response JSON	直前の応答 JSON
+	Licenses & Notices	ライセンスと通知
+	Licenses & Notices...	ライセンスと通知...
+	List Invoices	請求書を一覧表示
+	List SMB Tasks	SMB タスクを一覧表示
+	Live Listeners	リアルタイム受信
+	Load Feed	フィードを読み込む
+	Load Messages	メッセージを読み込む
+	Load Recent	最近の項目を読み込む
+	Loaded Messages (1-Click Pills)	読み込んだメッセージ（ワンクリック操作）
+	Local LLM & Chat Dock Settings	ローカル LLM とチャットドックの設定
+	Local Store & Integrations	ローカル保存と連携
+	Local-first LLM workflows (Ollama / LM Studio) and SMBCraft / Craft-Biz event routing.	ローカル優先の LLM ワークフロー（Ollama / LM Studio）と、SMBCraft / Craft-Biz のイベント振り分け。
+	Make a DevCraft todo	DevCraft の Todo を作成
+	Mastodon (REST v1)	Mastodon (REST v1)
+	Matrix & Social	Matrix と SNS
+	Matrix & Social (Bluesky / Mastodon)	Matrix と SNS（Bluesky / Mastodon）
+	Matrix Room	Matrix ルーム
+	Max	最大化
+	Memops Distiller (Ollama -> :10705)	Memops 要点抽出（Ollama -> :10705）
+	Memops REST URL: {url}	Memops REST URL: {url}
+	Mentions and direct messages	メンションとダイレクトメッセージ
+	Message or forum post body...	メッセージまたはフォーラム投稿の本文...
+	Message store not readable	メッセージストアを読み取れません
+	Message store open	メッセージストアを開きました
+	Message text to post to Slack	Slack に投稿するメッセージ
+	Message text to send via Telegram	Telegram で送信するメッセージ
+	Message text...	メッセージを入力...
+	Message {name}	{name} へのメッセージ
+	Message:	メッセージ:
+	Messages	メッセージ
+	Migrate Legacy DBs (Dry Run)	旧データベースを移行（テスト実行）
+	Mobile Command Tester	モバイルコマンドのテスト
+	Mobile DevCraft chat commands (!todo, !claim, !release, !status, !ci) and reaction/routing rules.	スマートフォンから使う DevCraft チャットコマンド（!todo、!claim、!release、!status、!ci）と、リアクション・振り分けのルール。
+	Mod User ID:	対象ユーザー ID（管理）:
+	Model:	モデル:
+	Morning Digest (Dry Run)	朝のダイジェスト（テスト実行）
+	Morning fleet ping	朝のフリート通知
+	My Accounts	自分のアカウント
+	Name:	名前:
+	Needs me	要対応
+	New messages show up here while CommsCraft is open.	CommsCraft の起動中は、新しいメッセージがここに表示されます。
+	No account connected	アカウント未接続
+	No custom rules stored yet. Default emoji workflows are active: approve/reject, brain (Memops), pushpin (Todo), bookmark.	独自ルールはまだ保存されていません。標準の絵文字ワークフローが有効です: 承認・却下、脳（Memops）、画びょう（Todo）、ブックマーク。
+	No hourly inbound activity recorded yet.	時間帯別の受信記録はまだありません。
+	No inbound messages cached yet.	受信メッセージのキャッシュはまだありません。
+	No messages yet.	メッセージはまだありません。
+	No outbox entries yet.	送信箱にはまだ何もありません。
+	No summary. {error}	要約できませんでした。{error}
+	No unified contacts stored yet.	統合連絡先はまだ保存されていません。
+	None yet. Until you add one, ! commands and reactions from chat are ignored. Send the bot a message, then click This is me.	まだ登録されていません。登録するまで、チャットからの ! コマンドとリアクションは無視されます。ボットにメッセージを送ってから「これは自分です」をクリックしてください。
+	Not available on this system yet.	このシステムではまだ利用できません。
+	Not sent. {e}	送信されませんでした。{e}
+	Not sent: {e}	未送信: {e}
+	Not set up: {hint}	未設定: {hint}
+	Note Title:	ノートのタイトル:
+	Nothing here yet. Press Sync, or send the bot a message.	まだ何もありません。Sync を押すか、ボットにメッセージを送ってください。
+	Nothing is waiting for you	対応待ちの項目はありません
+	Notification body	通知の本文
+	Notify (Dry Run)	通知（テスト実行）
+	Notify Routes (repo:* / topic:* / default)	通知ルート（repo:* / topic:* / default）
+	Numeric chat_id or @channel	数字の chat_id または @channel
+	OUTBOX SENT / FAIL	送信成功 / 失敗
+	Off	オフ
+	Ollama LLM: {url} ({model})	Ollama LLM: {url}（{model}）
+	Open calls	通話を開く
+	Open chat	チャットを開く
+	Open chats	チャット一覧を開く
+	Open run	実行結果を開く
+	Open {name}	{name} を開く
+	Optional note title	ノートのタイトル（任意）
+	Other Crafts	その他の Craft
+	Outbox & Allowlist	送信箱と許可リスト
+	Outbox Delivery Ledger	送信箱の配信記録
+	Outbox, Contacts & Templates	送信箱、連絡先、テンプレート
+	Overview	概要
+	PENDING APPROVALS	承認待ち
+	Paste message or thread snippet...	メッセージやスレッドの抜粋を貼り付け...
+	Pattern:	パターン:
+	Payload:	ペイロード:
+	Phone-in-the-loop gate	スマートフォンでの承認ゲート
+	Pick a conversation	会話を選択
+	Pitfalls & Safety	落とし穴と安全対策
+	Planned Extensions	今後の拡張予定
+	Planned Extensions...	今後の拡張予定...
+	Platform tools	プラットフォームツール
+	Post	投稿
+	Post:	投稿:
+	Preferences...  [Ctrl+,]	環境設定...  [Ctrl+,]
+	Preview	プレビュー
+	Prompt:	プロンプト:
+	Prune Expired	期限切れを削除
+	Prune Expired Inbox	受信箱の期限切れを削除
+	Publish	公開
+	Pure-Rust ArtCraft unified non-email communications cockpit & MCP server.	メール以外の連絡をまとめて扱う、Pure-Rust 製の ArtCraft 統合コックピット兼 MCP サーバー。
+	Quick Render & Dispatch	すぐに生成して送信
+	Quick Reply / Send	クイック返信・送信
+	Quit	終了
+	Raw JSON:	生の JSON:
+	Receive Signal	シグナルを受信
+	Refresh	更新
+	Refresh Store & Health	ストアと状態を更新
+	Reject	却下
+	Release Note	リリースノート
+	Release cut or deploy	リリース作成またはデプロイ
+	Reload	再読み込み
+	Reload list	一覧を再読み込み
+	Remote Approvals Gatekeeper	リモート承認ゲート
+	Remove	削除
+	Reply Context:	返信の文脈:
+	Repo:	リポジトリ:
+	Repository: https://github.com/sandraschi/commscraft	リポジトリ: https://github.com/sandraschi/commscraft
+	Reset 100%	100% に戻す
+	Reset Panel Layout	パネル配置をリセット
+	Reset Zoom (100%)	ズームをリセット（100%）
+	Resolve:	検索:
+	Restore	元に戻す
+	Retry	再試行
+	Retry All Failed	失敗分をすべて再送
+	Retry Failed (Dry Run)	失敗分を再送（テスト実行）
+	Retrying in {secs}s: {error}	{secs} 秒後に再試行します: {error}
+	Reusable Message Templates ({{var}})	再利用できるメッセージテンプレート（{{var}}）
+	Right-click for actions	右クリックで操作を表示
+	Roles	ロール
+	Room ID:	ルーム ID:
+	Route (Dry Run)	振り分け（テスト実行）
+	Route Craft-Biz Event -> Universal Fleet Notify Bus (topic:biz):	Craft-Biz イベントを共通フリート通知バスへ振り分け（topic:biz）:
+	Route Key:	ルートキー:
+	Run Due (Dry Run)	期限分を実行（テスト実行）
+	Run Due Scheduled Jobs (Dry Run)	期限が来た予約ジョブを実行（テスト実行）
+	Run via DevCraft	DevCraft 経由で実行
+	SMB Summary	SMB の概要
+	SQLite WAL DB: {path}	SQLite WAL データベース: {path}
+	Safety posture: #![forbid(unsafe_code)] + zero-panic clippy deny gates.	安全対策: #![forbid(unsafe_code)] と、panic を一切許さない clippy の deny 設定。
+	Same as the system	システム設定に合わせる
+	Sanitized WAL SQLite	無害化済み WAL SQLite
+	Sanitized inbound messages across non-email adapters (7-day TTL default).	メール以外の全アダプターで受信した無害化済みメッセージ（保持期間は既定で 7 日）。
+	Save	保存
+	Save Contact	連絡先を保存
+	Save Job	ジョブを保存
+	Save Rule	ルールを保存
+	Save Template	テンプレートを保存
+	Save to Memops	Memops に保存
+	Scheduled Comms Jobs	予約連絡ジョブ
+	Scheduled message text	予約メッセージの本文
+	Search Directory	ディレクトリを検索
+	Search:	検索:
+	Secret:	シークレット:
+	Seen on {app}: {name} ({id})	{app} で確認: {name}（{id}）
+	Send	送信
+	Send Event	イベントを送信
+	Send Message	メッセージを送信
+	Send Morning Digest	朝のダイジェストを送信
+	Send Notify	通知を送信
+	Send message to Matrix room...	Matrix ルームにメッセージを送信...
+	Severity:	重大度:
+	Show Sidebar Rail  [Ctrl+B]	サイドバーを表示  [Ctrl+B]
+	Show a desktop notification for new messages while I am in another window	別のウィンドウを使用中に、新着メッセージをデスクトップ通知で表示する
+	Show this welcome screen on startup	起動時にこのようこそ画面を表示
+	Showing the local copy only. {e}	ローカルのコピーのみを表示しています。{e}
+	Sidebar Rail  [Ctrl+B]	サイドバー  [Ctrl+B]
+	Sig:	署名:
+	Skills	スキル
+	Slack Web API & Webhook	Slack Web API と Webhook
+	Slack app-level token	Slack アプリレベルトークン
+	Slack bot	Slack ボット
+	Snapshot Import & Inbound Webhook Relay	スナップショット読み込みと受信 Webhook 中継
+	Snapshot JSON path:	スナップショット JSON のパス:
+	Sound, video and screen sharing; others can join in a browser. Needs a meeting server.	音声、ビデオ、画面共有に対応。相手はブラウザーから参加できます。会議サーバーが必要です。
+	Start	開始
+	Start configured listeners when CommsCraft opens	CommsCraft の起動時に設定済みの受信を開始する
+	Starts with xapp-, needed to receive messages	xapp- で始まり、メッセージの受信に必要です
+	Starts with xoxb-	xoxb- で始まります
+	Status:	ステータス:
+	Stop	停止
+	Stopped: {error}	停止しました: {error}
+	Stored Contacts ({n})	保存済みの連絡先（{n}）
+	Summarize unread conversations with your local model	ローカルモデルで未読の会話を要約
+	Summary:	要約:
+	Sync	Sync
+	Sync Repo Routes	リポジトリのルートを同期
+	Tags:	タグ:
+	Target ID:	対象 ID:
+	Target:	宛先:
+	Telegram Bot API	Telegram Bot API
+	Telegram bot	Telegram ボット
+	Telegram, Discord or Slack. Paste the bot token once; it is kept in your system's credential store.	Telegram、Discord、Slack に対応。ボットトークンを一度貼り付けると、システムの資格情報ストアに保存されます。
+	Template ID:	テンプレート ID:
+	Templates & Webhooks ({n})	テンプレートと Webhook（{n}）
+	The call settings were not saved: {err}	通話の設定を保存できませんでした: {err}
+	Theme: {skin}	テーマ: {skin}
+	Then send your bot a message and say which account is yours:	次にボットへメッセージを送り、どのアカウントが自分のものかを指定してください:
+	Thinking...	考えています...
+	This is me	これは自分です
+	This model runs in the cloud: summaries send your messages there.	このモデルはクラウドで動作するため、要約するとメッセージがクラウドに送信されます。
+	Tier-2 Bridges (Teams / WhatsApp / Signal)	Tier-2 ブリッジ（Teams / WhatsApp / Signal）
+	Tips & Tricks	ヒントとコツ
+	Tips & Tricks...	ヒントとコツ...
+	Title:	タイトル:
+	Today / Unified Inbox	今日 / 統合受信箱
+	Toggle Chat Dock [Ctrl+J]	チャットドックの表示切り替え [Ctrl+J]
+	Toggle Light / Dark theme	ライト / ダークテーマの切り替え
+	Tokens are kept in your system's credential store, not in a file or the database.	トークンはファイルやデータベースではなく、システムの資格情報ストアに保存されます。
+	Tone:	文体:
+	Tools	ツール
+	Topic:	トピック:
+	Trigger:	トリガー:
+	Type page or action (e.g. discord, digest, refresh)...	ページ名か操作を入力（例: discord, digest, refresh）...
+	Universal Fleet Notify Bus, DevCraft morning digest, remote approvals, and Memops distiller.	共通フリート通知バス、DevCraft 朝のダイジェスト、リモート承認、Memops 要点抽出。
+	Upsert Automation Rule	自動化ルールを追加・更新
+	Upsert Route	ルートを追加・更新
+	Usage	使い方
+	Usage (GUI, CLI & MCP)...	使い方（GUI、CLI、MCP）...
+	User ID:	ユーザー ID:
+	Vars JSON:	変数 JSON:
+	View	表示
+	View Prompt	プロンプトを表示
+	Visibility:	公開範囲:
+	Welcome Screen...	ようこそ画面...
+	While you were away	不在中の出来事
+	Window	ウィンドウ
+	Write reply...	返信を入力...
+	Your chats, notifications and calls in one place, on your own computer.	チャット、通知、通話を、自分のコンピューター上の一か所にまとめます。
+	Zero HTTP sidecars | Email: emailops	HTTP サイドカーなし | メール: emailops
+	Zoom In (Ctrl+Wheel Up)	拡大（Ctrl+ホイール上）
+	Zoom Out (Ctrl+Wheel Down)	縮小（Ctrl+ホイール下）
+	Zoom: {zoom_pct}% (Ctrl + MouseWheel)	ズーム: {zoom_pct}%（Ctrl + マウスホイール）
+	by {name}	作成者: {name}
+	commscraft is dual-licensed under MIT OR Apache-2.0.	commscraft は MIT OR Apache-2.0 のデュアルライセンスです。
+	discord.com/developers, Bot, with the Message Content intent switched on	discord.com/developers の Bot で Message Content Intent をオンにする
+	e.g. #fleet-ops	例: #fleet-ops
+	e.g. Confirm delivery for Friday	例: 金曜日の納品を確認
+	e.g. ci, digest, general	例: ci, digest, general
+	e.g. commscraft	例: commscraft
+	e.g. publish_v0.1	例: publish_v0.1
+	name, id, or handle	名前、ID、ハンドル
+	not set	未設定
+	numeric account id	数字のアカウント ID
+	optional thread grouping key	スレッドをまとめるキー（任意）
+	paste the token	トークンを貼り付け
+	repo:commscraft or topic:ci	repo:commscraft または topic:ci
+	saved	保存済み
+	set by the environment or .env	環境変数または .env で設定
+	{app} is not set up, so you can only read here.	{app} が未設定のため、ここでは閲覧のみできます。
+	{hour}: {n} messages	{hour}: {n} 件のメッセージ
+	{label} removed.	{label} を削除しました。
+	{label} saved.	{label} を保存しました。
+	{model} (cloud)	{model}（クラウド）
+	{model} is not installed, so AI features do not work. Pick another.	{model} がインストールされていないため、AI 機能は動作しません。別のモデルを選んでください。
+	{page} (on)	{page}（オン）
+	{text} Restart CommsCraft to use it: {e}	{text} 使用するには CommsCraft を再起動してください: {e}

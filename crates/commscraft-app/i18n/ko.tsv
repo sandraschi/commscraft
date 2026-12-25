@@ -1,0 +1,423 @@
+# Korean (ko) texts of CommsCraft. Machine translation, not yet reviewed.
+# Columns, separated by a TAB: context, English source text, translation.
+# context is usually empty; @plural rows carry the plural forms, separated by |.
+# {name} placeholders must appear in both texts. Lines starting with # are ignored.
+@plural	{n} account connected|{n} accounts connected	계정 {n}개 연결됨
+	1. Connect an account	1. 계정 연결
+	100% Safe Rust (#![forbid(unsafe_code)]), zero localhost HTTP sidecars.	100% 안전한 Rust(#![forbid(unsafe_code)]), localhost HTTP 보조 프로세스 없음.
+	2. Read and reply	2. 읽고 답장하기
+	3. Start a call	3. 통화 시작
+	AI & Craft-Biz	AI 및 Craft-Biz
+	AI Comms Workflows (Local-First)	AI 메시지 워크플로(로컬 우선)
+	AI Daily Briefing	AI 일일 브리핑
+	AI Triage Inbox	AI 받은 편지함 분류
+	AI Workflows & Craft-Biz Integration	AI 워크플로 및 Craft-Biz 연동
+	AI features now use {model}.	이제 AI 기능에서 {model}을(를) 사용합니다.
+	AI model	AI 모델
+	AI model: {model}	AI 모델: {model}
+	AI: no model chosen	AI: 선택한 모델 없음
+	About CommsCraft	CommsCraft 정보
+	Action:	작업:
+	Action: Dry-Run DevCraft Morning Digest	작업: DevCraft 아침 요약 시험 실행
+	Action: Refresh Status & Store	작업: 상태 및 저장소 새로 고침
+	Action: Show the Welcome Screen	작업: 시작 화면 표시
+	Active Threads	활성 스레드
+	Actor Handle:	계정 핸들:
+	Adapter Capability & Credential Matrix	어댑터 기능 및 자격 증명 표
+	Adapters & Settings	어댑터 및 설정
+	Adapters: {configured}/{all} active	어댑터: {configured}/{all} 활성
+	Add	추가
+	Add / Update Allowlist Rule	허용 규칙 추가/수정
+	Add / Update Unified Contact	통합 연락처 추가/수정
+	Admin	관리
+	All	전체
+	All conversations in one list, with unread counts. Needs a connected account.	모든 대화를 읽지 않은 메시지 수와 함께 한 목록에 표시합니다. 연결된 계정이 필요합니다.
+	Allow once	한 번 허용
+	Allowlist is empty (all configured adapter targets currently permitted).	허용 목록이 비어 있습니다(현재 설정된 어댑터의 모든 대상이 허용됩니다).
+	Appearance & Zoom	모양 및 확대/축소
+	Approval needed	승인 필요
+	Approvals	승인
+	Approve	승인
+	Ask for approval	승인 요청
+	Ask local LLM or run a tool...	로컬 LLM에 질문하거나 도구 실행...
+	Audit Log	감사 로그
+	Base URL:	기본 URL:
+	Bluesky (AT Protocol)	Bluesky (AT Protocol)
+	Body:	본문:
+	Bookmark	북마크
+	Brain reaction -> Memops	뇌 반응 -> Memops
+	Bridge & Automation Rules	브리지 및 자동화 규칙
+	Bridge & Rules	브리지 및 규칙
+	Bundled Skills...	기본 제공 Skills...
+	CONFIGURED ADAPTERS	설정된 어댑터
+	Calls	통화
+	Calls need a meeting server that everyone in the call can reach. Its address is in Settings on this page. Calling by MeetCraft (yaya.tech).	통화하려면 모든 참가자가 접속할 수 있는 회의 서버가 필요합니다. 서버 주소는 이 페이지의 설정에 있습니다. 통화 기능 제공: MeetCraft(yaya.tech).
+	Calls: MeetCraft by Andre Tregear, yaya.tech (MIT OR Apache-2.0), see ATTRIBUTION.md.	통화: Andre Tregear의 MeetCraft, yaya.tech(MIT OR Apache-2.0), ATTRIBUTION.md 참조.
+	Card title (Teams) or E.164 phone (WhatsApp/Signal)	카드 제목(Teams) 또는 E.164 전화번호(WhatsApp/Signal)
+	Catch me up	밀린 내용 확인
+	Channel ID:	채널 ID:
+	Channel Tree	채널 트리
+	Chat Dock  [Ctrl+J]	채팅 도크  [Ctrl+J]
+	Chat ID:	채팅 ID:
+	Chat Preprompt Inspector	채팅 사전 프롬프트 보기
+	Chat [Ctrl+J]	채팅 [Ctrl+J]
+	Chats	채팅
+	Clear	지우기
+	Clear Last Response	마지막 응답 지우기
+	Clear Timeout	타임아웃 해제
+	Click 'Load Messages' to fetch messages for the selected channel.	'메시지 불러오기'를 클릭하면 선택한 채널의 메시지를 가져옵니다.
+	Click to reset zoom to 100%	클릭하면 배율이 100%로 초기화됩니다
+	Click zoom pill in topbar : Reset zoom to 100%	상단 바의 배율 표시 클릭 : 배율 100%로 초기화
+	Close	닫기
+	Close [Esc]	닫기 [Esc]
+	Cloud provider active: chat sends app context to {provider}	클라우드 제공업체 사용 중: 채팅이 앱 컨텍스트를 {provider}(으)로 전송합니다
+	Command Palette (Ctrl+K)	명령 팔레트(Ctrl+K)
+	Command Palette [Ctrl+K]	명령 팔레트 [Ctrl+K]
+	Command Palette...  [Ctrl+K]	명령 팔레트...  [Ctrl+K]
+	Command:	명령:
+	Common Pitfalls & Safety...	흔한 실수 및 안전...
+	Comms	메시지
+	CommsCraft Chat [Ctrl+J]	CommsCraft 채팅 [Ctrl+J]
+	CommsCraft Help Center (v{version})	CommsCraft 도움말 센터(v{version})
+	Compose Bluesky post...	Bluesky 게시물 작성...
+	Compose Mastodon status...	Mastodon 게시물 작성...
+	Confirm write tool: {tool}	쓰기 도구 확인: {tool}
+	Connect accounts	계정 연결
+	Connect an account	계정 연결
+	Connected	연결됨
+	Connected, last message {when}	연결됨, 마지막 메시지 {when}
+	Connecting...	연결 중...
+	Contacts ({n})	연락처({n})
+	Copy text	텍스트 복사
+	Craft-Biz / SMBCraft Bridge	Craft-Biz / SMBCraft 브리지
+	Create Forum Post	포럼 게시물 만들기
+	Ctrl + , : Settings	Ctrl + , : 설정
+	Ctrl + B : Show / Hide Sidebar Rail	Ctrl + B : 사이드바 표시/숨기기
+	Ctrl + J : Toggle In-App Chat Dock	Ctrl + J : 앱 내 채팅 도크 열기/닫기
+	Ctrl + K : Toggle Command Palette	Ctrl + K : 명령 팔레트 열기/닫기
+	Ctrl + MouseWheel : Global UI Zoom (60% - 250%)	Ctrl + 마우스 휠 : 전체 UI 확대/축소(60% - 250%)
+	Dedupe Key:	중복 방지 키:
+	Delete	삭제
+	Deny	거부
+	DevCraft Binary: {path}	DevCraft 실행 파일: {path}
+	DevCraft Morning Digest & Fleet Notify	DevCraft 아침 요약 및 Fleet 알림
+	DevCraft Status	DevCraft 상태
+	Direct Pure-Rust stack:	직접 사용하는 순수 Rust 스택:
+	Direct native Rust	Rust 직접 구현
+	Direct native Rust Slack Web API (chat.postMessage, conversations.history, reactions.add) + webhook fallback.	Rust로 직접 구현한 Slack Web API(chat.postMessage, conversations.history, reactions.add) + 웹훅 대체 경로.
+	Direct native Rust Telegram Bot API (getMe, getUpdates, sendMessage, reactions).	Rust로 직접 구현한 Telegram Bot API(getMe, getUpdates, sendMessage, 반응).
+	Direct native Rust Tier-1 adapters: Matrix Client-Server v3, AT Protocol (Bluesky), and Mastodon REST v1.	Rust로 직접 구현한 1단계 어댑터: Matrix Client-Server v3, AT Protocol(Bluesky), Mastodon REST v1.
+	Discord Studio (Flagship)	Discord 스튜디오(대표 기능)
+	Discord bot	Discord 봇
+	Discord channel ID	Discord 채널 ID
+	Distill (Dry Run)	요약 정리(시험 실행)
+	Distill to Memops	Memops에 요약 정리
+	Draft Reply	답장 초안 작성
+	Draft:	초안:
+	Dry Run	시험 실행
+	Dry Run Send	전송 시험 실행
+	Durable delivery ledger	영구 전송 기록
+	Durable delivery ledger (pending/sent/failed + platform reason) and per-adapter target allowlist.	영구 전송 기록(대기/전송됨/실패 + 플랫폼 사유) 및 어댑터별 대상 허용 목록.
+	Edit	편집
+	Email remains separate in emailops / email-mcp.	이메일은 emailops / email-mcp에서 별도로 관리합니다.
+	Enter CommsCraft	CommsCraft 시작
+	Enter sends, Shift+Enter starts a new line	Enter는 전송, Shift+Enter는 줄 바꿈
+	Entity ID:	개체 ID:
+	Error: {err}	오류: {err}
+	Esc : Close Command Palette	Esc : 명령 팔레트 닫기
+	Event Kind:	이벤트 종류:
+	Every (min):	주기(분):
+	Export Snapshot JSON	스냅샷 JSON 내보내기
+	F1 or Ctrl + / : Keyboard Shortcuts	F1 또는 Ctrl + / : 키보드 단축키
+	FTS5 Search	FTS5 검색
+	Failed CI	실패한 CI
+	Fetch channel names from Discord and Slack	Discord와 Slack에서 채널 이름 가져오기
+	File	파일
+	Filter by author, channel, or text...	작성자, 채널 또는 텍스트로 필터링...
+	Filter commands or pages:	명령 또는 페이지 필터:
+	Find a conversation	대화 찾기
+	Fleet Notify & DevCraft	Fleet 알림 및 DevCraft
+	Fleet Notify & DevCraft Control Plane	Fleet 알림 및 DevCraft 제어 센터
+	Forum Title:	포럼 제목:
+	Forum post title	포럼 게시물 제목
+	Functions	기능
+	Get Started	시작하기
+	Getting Started...	시작 안내...
+	Go to: {page}	이동: {page}
+	Guild ID:	서버 ID:
+	Guilds	서버
+	Guilds, channel tree, messages with 1-click Memops/Todo/Bookmark actions, forums/threads, and moderation.	서버, 채널 트리, 원클릭 Memops/Todo/북마크 작업이 가능한 메시지, 포럼/스레드, 관리 기능.
+	Handles (adapter=handle, ...):	핸들(adapter=handle, ...):
+	Help	도움말
+	Help & Docs...	도움말 및 문서...
+	Hide	숨기기
+	Home Timeline	홈 타임라인
+	Hourly Message Activity (SQLite Telemetry)	시간별 메시지 활동(SQLite 통계)
+	INBOX CACHED	저장된 수신 메시지
+	Import Apply	가져오기 적용
+	Import Dry Run	가져오기 시험 실행
+	Import Snapshot JSON...	스냅샷 JSON 가져오기...
+	In Telegram, write /newbot to @BotFather	Telegram에서 @BotFather에게 /newbot 보내기
+	Inbound TTL: {n} days	수신 보관 기간: {n}일
+	Inbox: {inbox} | Outbox: {outbox} | Approvals: {approvals}	받은 편지함: {inbox} | 보낼 편지함: {outbox} | 승인: {approvals}
+	Incident or status title	장애 또는 상태 제목
+	Ingest (Dry Run)	수집(시험 실행)
+	Inspect Status JSON	상태 JSON 보기
+	Instruction:	지시:
+	Invoice overdue 14 days	청구서 14일 연체
+	Job Name:	작업 이름:
+	Keyboard Shortcuts	키보드 단축키
+	Keyboard Shortcuts...  [F1]	키보드 단축키...  [F1]
+	Label:	레이블:
+	Language	언어
+	Last Response JSON	마지막 응답 JSON
+	Licenses & Notices	라이선스 및 고지
+	Licenses & Notices...	라이선스 및 고지...
+	List Invoices	청구서 목록 보기
+	List SMB Tasks	SMB 작업 목록 보기
+	Live Listeners	실시간 수신기
+	Load Feed	피드 불러오기
+	Load Messages	메시지 불러오기
+	Load Recent	최근 항목 불러오기
+	Loaded Messages (1-Click Pills)	불러온 메시지(원클릭 작업)
+	Local LLM & Chat Dock Settings	로컬 LLM 및 채팅 도크 설정
+	Local Store & Integrations	로컬 저장소 및 연동
+	Local-first LLM workflows (Ollama / LM Studio) and SMBCraft / Craft-Biz event routing.	로컬 우선 LLM 워크플로(Ollama / LM Studio)와 SMBCraft / Craft-Biz 이벤트 라우팅.
+	Make a DevCraft todo	DevCraft 할 일 만들기
+	Mastodon (REST v1)	Mastodon (REST v1)
+	Matrix & Social	Matrix 및 소셜
+	Matrix & Social (Bluesky / Mastodon)	Matrix 및 소셜(Bluesky / Mastodon)
+	Matrix Room	Matrix 방
+	Max	최대화
+	Memops Distiller (Ollama -> :10705)	Memops 요약기(Ollama -> :10705)
+	Memops REST URL: {url}	Memops REST URL: {url}
+	Mentions and direct messages	멘션 및 다이렉트 메시지
+	Message or forum post body...	메시지 또는 포럼 게시물 본문...
+	Message store not readable	메시지 저장소를 읽을 수 없음
+	Message store open	메시지 저장소 열림
+	Message text to post to Slack	Slack에 게시할 메시지
+	Message text to send via Telegram	Telegram으로 보낼 메시지
+	Message text...	메시지 내용...
+	Message {name}	{name}에게 메시지 보내기
+	Message:	메시지:
+	Messages	메시지
+	Migrate Legacy DBs (Dry Run)	이전 DB 마이그레이션(시험 실행)
+	Mobile Command Tester	모바일 명령 테스트
+	Mobile DevCraft chat commands (!todo, !claim, !release, !status, !ci) and reaction/routing rules.	모바일용 DevCraft 채팅 명령(!todo, !claim, !release, !status, !ci)과 반응/라우팅 규칙.
+	Mod User ID:	관리 대상 사용자 ID:
+	Model:	모델:
+	Morning Digest (Dry Run)	아침 요약(시험 실행)
+	Morning fleet ping	아침 Fleet 알림
+	My Accounts	내 계정
+	Name:	이름:
+	Needs me	내 확인 필요
+	New messages show up here while CommsCraft is open.	CommsCraft가 열려 있는 동안 새 메시지가 여기에 표시됩니다.
+	No account connected	연결된 계정 없음
+	No custom rules stored yet. Default emoji workflows are active: approve/reject, brain (Memops), pushpin (Todo), bookmark.	저장된 사용자 지정 규칙이 아직 없습니다. 기본 이모지 워크플로가 활성 상태입니다: 승인/거부, 뇌(Memops), 압정(Todo), 북마크.
+	No hourly inbound activity recorded yet.	기록된 시간별 수신 활동이 아직 없습니다.
+	No inbound messages cached yet.	저장된 수신 메시지가 아직 없습니다.
+	No messages yet.	아직 메시지가 없습니다.
+	No outbox entries yet.	보낼 편지함에 아직 항목이 없습니다.
+	No summary. {error}	요약이 없습니다. {error}
+	No unified contacts stored yet.	저장된 통합 연락처가 아직 없습니다.
+	None yet. Until you add one, ! commands and reactions from chat are ignored. Send the bot a message, then click This is me.	아직 없습니다. 하나를 추가하기 전까지 채팅의 ! 명령과 반응은 무시됩니다. 봇에게 메시지를 보낸 다음 '본인입니다'를 클릭하세요.
+	Not available on this system yet.	이 시스템에서는 아직 사용할 수 없습니다.
+	Not sent. {e}	전송되지 않았습니다. {e}
+	Not sent: {e}	전송되지 않음: {e}
+	Not set up: {hint}	설정되지 않음: {hint}
+	Note Title:	노트 제목:
+	Nothing here yet. Press Sync, or send the bot a message.	아직 내용이 없습니다. Sync를 누르거나 봇에게 메시지를 보내세요.
+	Nothing is waiting for you	확인할 항목이 없습니다
+	Notification body	알림 본문
+	Notify (Dry Run)	알림(시험 실행)
+	Notify Routes (repo:* / topic:* / default)	알림 경로(repo:* / topic:* / default)
+	Numeric chat_id or @channel	숫자 chat_id 또는 @channel
+	OUTBOX SENT / FAIL	발신 성공 / 실패
+	Off	꺼짐
+	Ollama LLM: {url} ({model})	Ollama LLM: {url} ({model})
+	Open calls	통화 열기
+	Open chat	채팅 열기
+	Open chats	채팅 목록 열기
+	Open run	실행 내역 열기
+	Open {name}	{name} 열기
+	Optional note title	노트 제목(선택 사항)
+	Other Crafts	다른 Crafts
+	Outbox & Allowlist	보낼 편지함 및 허용 목록
+	Outbox Delivery Ledger	보낼 편지함 전송 기록
+	Outbox, Contacts & Templates	보낼 편지함, 연락처 및 템플릿
+	Overview	개요
+	PENDING APPROVALS	승인 대기
+	Paste message or thread snippet...	메시지 또는 스레드 일부 붙여넣기...
+	Pattern:	패턴:
+	Payload:	페이로드:
+	Phone-in-the-loop gate	휴대전화 승인 절차
+	Pick a conversation	대화 선택
+	Pitfalls & Safety	주의 사항 및 안전
+	Planned Extensions	예정된 확장 기능
+	Planned Extensions...	예정된 확장 기능...
+	Platform tools	플랫폼 도구
+	Post	게시
+	Post:	게시물:
+	Preferences...  [Ctrl+,]	환경 설정...  [Ctrl+,]
+	Preview	미리 보기
+	Prompt:	프롬프트:
+	Prune Expired	만료 항목 정리
+	Prune Expired Inbox	만료된 수신 메시지 정리
+	Publish	게시
+	Pure-Rust ArtCraft unified non-email communications cockpit & MCP server.	순수 Rust로 만든 ArtCraft의 이메일 외 통합 커뮤니케이션 콕핏 및 MCP 서버.
+	Quick Render & Dispatch	빠른 렌더링 및 발송
+	Quick Reply / Send	빠른 답장 / 전송
+	Quit	종료
+	Raw JSON:	원본 JSON:
+	Receive Signal	Signal 수신
+	Refresh	새로 고침
+	Refresh Store & Health	저장소 및 상태 새로 고침
+	Reject	거절
+	Release Note	릴리스 노트
+	Release cut or deploy	릴리스 생성 또는 배포
+	Reload	다시 불러오기
+	Reload list	목록 다시 불러오기
+	Remote Approvals Gatekeeper	원격 승인 관리
+	Remove	제거
+	Reply Context:	답장 맥락:
+	Repo:	저장소:
+	Repository: https://github.com/sandraschi/commscraft	저장소: https://github.com/sandraschi/commscraft
+	Reset 100%	100%로 초기화
+	Reset Panel Layout	패널 배치 초기화
+	Reset Zoom (100%)	배율 초기화(100%)
+	Resolve:	검색:
+	Restore	복원
+	Retry	다시 시도
+	Retry All Failed	실패 항목 모두 다시 시도
+	Retry Failed (Dry Run)	실패 항목 다시 시도(시험 실행)
+	Retrying in {secs}s: {error}	{secs}초 후 다시 시도: {error}
+	Reusable Message Templates ({{var}})	재사용 메시지 템플릿({{var}})
+	Right-click for actions	마우스 오른쪽 버튼으로 작업 보기
+	Roles	역할
+	Room ID:	방 ID:
+	Route (Dry Run)	라우팅(시험 실행)
+	Route Craft-Biz Event -> Universal Fleet Notify Bus (topic:biz):	Craft-Biz 이벤트 라우팅 -> 통합 Fleet 알림 버스(topic:biz):
+	Route Key:	라우트 키:
+	Run Due (Dry Run)	예정 작업 실행(시험 실행)
+	Run Due Scheduled Jobs (Dry Run)	실행 시점이 된 예약 작업 실행(시험 실행)
+	Run via DevCraft	DevCraft로 실행
+	SMB Summary	SMB 요약
+	SQLite WAL DB: {path}	SQLite WAL DB: {path}
+	Safety posture: #![forbid(unsafe_code)] + zero-panic clippy deny gates.	안전 정책: #![forbid(unsafe_code)] + 패닉을 차단하는 clippy deny 검사.
+	Same as the system	시스템 설정과 동일
+	Sanitized WAL SQLite	정제된 WAL SQLite
+	Sanitized inbound messages across non-email adapters (7-day TTL default).	이메일 외 어댑터의 정제된 수신 메시지(기본 보관 기간 7일).
+	Save	저장
+	Save Contact	연락처 저장
+	Save Job	작업 저장
+	Save Rule	규칙 저장
+	Save Template	템플릿 저장
+	Save to Memops	Memops에 저장
+	Scheduled Comms Jobs	예약 메시지 작업
+	Scheduled message text	예약 메시지 내용
+	Search Directory	디렉터리 검색
+	Search:	검색:
+	Secret:	시크릿:
+	Seen on {app}: {name} ({id})	{app}에서 확인됨: {name} ({id})
+	Send	전송
+	Send Event	이벤트 전송
+	Send Message	메시지 전송
+	Send Morning Digest	아침 요약 전송
+	Send Notify	알림 전송
+	Send message to Matrix room...	Matrix 방에 메시지 보내기...
+	Severity:	심각도:
+	Show Sidebar Rail  [Ctrl+B]	사이드바 표시  [Ctrl+B]
+	Show a desktop notification for new messages while I am in another window	다른 창을 사용하는 동안 새 메시지가 오면 바탕 화면 알림 표시
+	Show this welcome screen on startup	시작할 때 이 시작 화면 표시
+	Showing the local copy only. {e}	로컬 사본만 표시합니다. {e}
+	Sidebar Rail  [Ctrl+B]	사이드바  [Ctrl+B]
+	Sig:	서명:
+	Skills	Skills
+	Slack Web API & Webhook	Slack Web API 및 웹훅
+	Slack app-level token	Slack 앱 수준 토큰
+	Slack bot	Slack 봇
+	Snapshot Import & Inbound Webhook Relay	스냅샷 가져오기 및 수신 웹훅 중계
+	Snapshot JSON path:	스냅샷 JSON 경로:
+	Sound, video and screen sharing; others can join in a browser. Needs a meeting server.	음성, 영상, 화면 공유를 지원하며, 다른 사람은 브라우저로 참여할 수 있습니다. 회의 서버가 필요합니다.
+	Start	시작
+	Start configured listeners when CommsCraft opens	CommsCraft를 열 때 설정된 수신기 시작
+	Starts with xapp-, needed to receive messages	xapp-로 시작, 메시지 수신에 필요
+	Starts with xoxb-	xoxb-로 시작
+	Status:	상태:
+	Stop	중지
+	Stopped: {error}	중지됨: {error}
+	Stored Contacts ({n})	저장된 연락처({n})
+	Summarize unread conversations with your local model	로컬 모델로 읽지 않은 대화 요약
+	Summary:	요약:
+	Sync	Sync
+	Sync Repo Routes	저장소 경로 동기화
+	Tags:	태그:
+	Target ID:	대상 ID:
+	Target:	대상:
+	Telegram Bot API	Telegram Bot API
+	Telegram bot	Telegram 봇
+	Telegram, Discord or Slack. Paste the bot token once; it is kept in your system's credential store.	Telegram, Discord 또는 Slack. 봇 토큰을 한 번만 붙여넣으세요. 토큰은 시스템의 자격 증명 저장소에 보관됩니다.
+	Template ID:	템플릿 ID:
+	Templates & Webhooks ({n})	템플릿 및 웹훅({n})
+	The call settings were not saved: {err}	통화 설정이 저장되지 않았습니다: {err}
+	Theme: {skin}	테마: {skin}
+	Then send your bot a message and say which account is yours:	그런 다음 봇에게 메시지를 보내고 본인 계정을 지정하세요:
+	Thinking...	생각 중...
+	This is me	본인입니다
+	This model runs in the cloud: summaries send your messages there.	이 모델은 클라우드에서 실행됩니다. 요약할 때 메시지가 클라우드로 전송됩니다.
+	Tier-2 Bridges (Teams / WhatsApp / Signal)	2단계 브리지(Teams / WhatsApp / Signal)
+	Tips & Tricks	유용한 팁
+	Tips & Tricks...	유용한 팁...
+	Title:	제목:
+	Today / Unified Inbox	오늘 / 통합 받은 편지함
+	Toggle Chat Dock [Ctrl+J]	채팅 도크 열기/닫기 [Ctrl+J]
+	Toggle Light / Dark theme	밝은/어두운 테마 전환
+	Tokens are kept in your system's credential store, not in a file or the database.	토큰은 파일이나 데이터베이스가 아닌 시스템의 자격 증명 저장소에 보관됩니다.
+	Tone:	어조:
+	Tools	도구
+	Topic:	주제:
+	Trigger:	트리거:
+	Type page or action (e.g. discord, digest, refresh)...	페이지 또는 작업 입력(예: discord, digest, refresh)...
+	Universal Fleet Notify Bus, DevCraft morning digest, remote approvals, and Memops distiller.	통합 Fleet 알림 버스, DevCraft 아침 요약, 원격 승인, Memops 요약기.
+	Upsert Automation Rule	자동화 규칙 저장
+	Upsert Route	경로 저장
+	Usage	사용법
+	Usage (GUI, CLI & MCP)...	사용법(GUI, CLI 및 MCP)...
+	User ID:	사용자 ID:
+	Vars JSON:	변수 JSON:
+	View	보기
+	View Prompt	프롬프트 보기
+	Visibility:	공개 범위:
+	Welcome Screen...	시작 화면...
+	While you were away	자리를 비운 동안
+	Window	창
+	Write reply...	답장 작성...
+	Your chats, notifications and calls in one place, on your own computer.	채팅, 알림, 통화를 내 컴퓨터의 한곳에서 관리하세요.
+	Zero HTTP sidecars | Email: emailops	HTTP 보조 프로세스 없음 | 이메일: emailops
+	Zoom In (Ctrl+Wheel Up)	확대(Ctrl+휠 위로)
+	Zoom Out (Ctrl+Wheel Down)	축소(Ctrl+휠 아래로)
+	Zoom: {zoom_pct}% (Ctrl + MouseWheel)	배율: {zoom_pct}% (Ctrl + 마우스 휠)
+	by {name}	작성자: {name}
+	commscraft is dual-licensed under MIT OR Apache-2.0.	commscraft는 MIT OR Apache-2.0 이중 라이선스로 제공됩니다.
+	discord.com/developers, Bot, with the Message Content intent switched on	discord.com/developers의 Bot에서 Message Content Intent 켜기
+	e.g. #fleet-ops	예: #fleet-ops
+	e.g. Confirm delivery for Friday	예: 금요일 배송 확인
+	e.g. ci, digest, general	예: ci, digest, general
+	e.g. commscraft	예: commscraft
+	e.g. publish_v0.1	예: publish_v0.1
+	name, id, or handle	이름, ID 또는 핸들
+	not set	설정되지 않음
+	numeric account id	숫자 계정 ID
+	optional thread grouping key	스레드 묶음 키(선택 사항)
+	paste the token	토큰 붙여넣기
+	repo:commscraft or topic:ci	repo:commscraft 또는 topic:ci
+	saved	저장됨
+	set by the environment or .env	환경 변수 또는 .env에서 설정됨
+	{app} is not set up, so you can only read here.	{app}이(가) 설정되지 않아 여기서는 읽기만 가능합니다.
+	{hour}: {n} messages	{hour}: 메시지 {n}개
+	{label} removed.	{label}을(를) 제거했습니다.
+	{label} saved.	{label}을(를) 저장했습니다.
+	{model} (cloud)	{model} (클라우드)
+	{model} is not installed, so AI features do not work. Pick another.	{model}이(가) 설치되어 있지 않아 AI 기능이 작동하지 않습니다. 다른 모델을 선택하세요.
+	{page} (on)	{page} (실행 중)
+	{text} Restart CommsCraft to use it: {e}	{text} 사용하려면 CommsCraft를 다시 시작하세요: {e}

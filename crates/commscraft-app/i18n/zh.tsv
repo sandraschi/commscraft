@@ -1,0 +1,423 @@
+# Simplified Chinese (zh) texts of CommsCraft. Machine translation, not yet reviewed.
+# Columns, separated by a TAB: context, English source text, translation.
+# context is usually empty; @plural rows carry the plural forms, separated by |.
+# {name} placeholders must appear in both texts. Lines starting with # are ignored.
+@plural	{n} account connected|{n} accounts connected	已连接 {n} 个账户
+	1. Connect an account	1. 连接账户
+	100% Safe Rust (#![forbid(unsafe_code)]), zero localhost HTTP sidecars.	100% 安全 Rust（#![forbid(unsafe_code)]），localhost 上没有任何 HTTP 辅助进程。
+	2. Read and reply	2. 阅读并回复
+	3. Start a call	3. 发起通话
+	AI & Craft-Biz	AI 与 Craft-Biz
+	AI Comms Workflows (Local-First)	AI 通讯工作流（本地优先）
+	AI Daily Briefing	AI 每日简报
+	AI Triage Inbox	AI 分拣收件箱
+	AI Workflows & Craft-Biz Integration	AI 工作流与 Craft-Biz 集成
+	AI features now use {model}.	AI 功能现在使用 {model}。
+	AI model	AI 模型
+	AI model: {model}	AI 模型：{model}
+	AI: no model chosen	AI：未选择模型
+	About CommsCraft	关于 CommsCraft
+	Action:	操作：
+	Action: Dry-Run DevCraft Morning Digest	操作：试运行 DevCraft 晨报
+	Action: Refresh Status & Store	操作：刷新状态和存储
+	Action: Show the Welcome Screen	操作：显示欢迎界面
+	Active Threads	活跃子区
+	Actor Handle:	账户 Handle：
+	Adapter Capability & Credential Matrix	适配器功能与凭据一览
+	Adapters & Settings	适配器与设置
+	Adapters: {configured}/{all} active	适配器：已启用 {configured}/{all}
+	Add	添加
+	Add / Update Allowlist Rule	添加/更新白名单规则
+	Add / Update Unified Contact	添加/更新统一联系人
+	Admin	管理
+	All	全部
+	All conversations in one list, with unread counts. Needs a connected account.	所有会话汇总在一个列表中，并显示未读数。需要已连接的账户。
+	Allow once	允许一次
+	Allowlist is empty (all configured adapter targets currently permitted).	白名单为空（当前允许所有已配置适配器的目标）。
+	Appearance & Zoom	外观与缩放
+	Approval needed	需要审批
+	Approvals	审批
+	Approve	批准
+	Ask for approval	请求审批
+	Ask local LLM or run a tool...	向本地 LLM 提问或运行工具...
+	Audit Log	审计日志
+	Base URL:	基础 URL：
+	Bluesky (AT Protocol)	Bluesky (AT Protocol)
+	Body:	正文：
+	Bookmark	书签
+	Brain reaction -> Memops	大脑表情回应 -> Memops
+	Bridge & Automation Rules	桥接与自动化规则
+	Bridge & Rules	桥接与规则
+	Bundled Skills...	内置 Skills...
+	CONFIGURED ADAPTERS	已配置适配器
+	Calls	通话
+	Calls need a meeting server that everyone in the call can reach. Its address is in Settings on this page. Calling by MeetCraft (yaya.tech).	通话需要一个所有参与者都能访问的会议服务器。服务器地址在本页的“设置”中。通话功能由 MeetCraft（yaya.tech）提供。
+	Calls: MeetCraft by Andre Tregear, yaya.tech (MIT OR Apache-2.0), see ATTRIBUTION.md.	通话：MeetCraft，作者 Andre Tregear，yaya.tech（MIT OR Apache-2.0），详见 ATTRIBUTION.md。
+	Card title (Teams) or E.164 phone (WhatsApp/Signal)	卡片标题（Teams）或 E.164 格式电话号码（WhatsApp/Signal）
+	Catch me up	帮我补上进度
+	Channel ID:	频道 ID：
+	Channel Tree	频道树
+	Chat Dock  [Ctrl+J]	聊天侧栏  [Ctrl+J]
+	Chat ID:	聊天 ID：
+	Chat Preprompt Inspector	查看聊天预设提示词
+	Chat [Ctrl+J]	聊天 [Ctrl+J]
+	Chats	聊天
+	Clear	清空
+	Clear Last Response	清除上次响应
+	Clear Timeout	解除禁言
+	Click 'Load Messages' to fetch messages for the selected channel.	点击“加载消息”获取所选频道的消息。
+	Click to reset zoom to 100%	点击将缩放重置为 100%
+	Click zoom pill in topbar : Reset zoom to 100%	点击顶栏的缩放标签：将缩放重置为 100%
+	Close	关闭
+	Close [Esc]	关闭 [Esc]
+	Cloud provider active: chat sends app context to {provider}	正在使用云端服务商：聊天会将应用上下文发送给 {provider}
+	Command Palette (Ctrl+K)	命令面板（Ctrl+K）
+	Command Palette [Ctrl+K]	命令面板 [Ctrl+K]
+	Command Palette...  [Ctrl+K]	命令面板...  [Ctrl+K]
+	Command:	命令：
+	Common Pitfalls & Safety...	常见陷阱与安全...
+	Comms	通讯
+	CommsCraft Chat [Ctrl+J]	CommsCraft 聊天 [Ctrl+J]
+	CommsCraft Help Center (v{version})	CommsCraft 帮助中心（v{version}）
+	Compose Bluesky post...	撰写 Bluesky 帖子...
+	Compose Mastodon status...	撰写 Mastodon 嘟文...
+	Confirm write tool: {tool}	确认写入类工具：{tool}
+	Connect accounts	连接账户
+	Connect an account	连接账户
+	Connected	已连接
+	Connected, last message {when}	已连接，最后一条消息 {when}
+	Connecting...	正在连接...
+	Contacts ({n})	联系人（{n}）
+	Copy text	复制文本
+	Craft-Biz / SMBCraft Bridge	Craft-Biz / SMBCraft 桥接
+	Create Forum Post	创建论坛帖子
+	Ctrl + , : Settings	Ctrl + , ：设置
+	Ctrl + B : Show / Hide Sidebar Rail	Ctrl + B ：显示/隐藏侧边栏
+	Ctrl + J : Toggle In-App Chat Dock	Ctrl + J ：开关应用内聊天侧栏
+	Ctrl + K : Toggle Command Palette	Ctrl + K ：开关命令面板
+	Ctrl + MouseWheel : Global UI Zoom (60% - 250%)	Ctrl + 鼠标滚轮：全局界面缩放（60% - 250%）
+	Dedupe Key:	去重键：
+	Delete	删除
+	Deny	拒绝
+	DevCraft Binary: {path}	DevCraft 程序：{path}
+	DevCraft Morning Digest & Fleet Notify	DevCraft 晨报与 Fleet 通知
+	DevCraft Status	DevCraft 状态
+	Direct Pure-Rust stack:	直接使用的纯 Rust 技术栈：
+	Direct native Rust	原生 Rust 直连
+	Direct native Rust Slack Web API (chat.postMessage, conversations.history, reactions.add) + webhook fallback.	原生 Rust 直接调用 Slack Web API（chat.postMessage、conversations.history、reactions.add），并以 webhook 作为后备。
+	Direct native Rust Telegram Bot API (getMe, getUpdates, sendMessage, reactions).	原生 Rust 直接调用 Telegram Bot API（getMe、getUpdates、sendMessage、表情回应）。
+	Direct native Rust Tier-1 adapters: Matrix Client-Server v3, AT Protocol (Bluesky), and Mastodon REST v1.	原生 Rust 直连的一级适配器：Matrix Client-Server v3、AT Protocol（Bluesky）和 Mastodon REST v1。
+	Discord Studio (Flagship)	Discord 工作室（旗舰）
+	Discord bot	Discord 机器人
+	Discord channel ID	Discord 频道 ID
+	Distill (Dry Run)	提炼（试运行）
+	Distill to Memops	提炼到 Memops
+	Draft Reply	起草回复
+	Draft:	草稿：
+	Dry Run	试运行
+	Dry Run Send	试发送
+	Durable delivery ledger	持久化投递台账
+	Durable delivery ledger (pending/sent/failed + platform reason) and per-adapter target allowlist.	持久化投递台账（待发送/已发送/失败及平台返回原因）和各适配器的目标白名单。
+	Edit	编辑
+	Email remains separate in emailops / email-mcp.	电子邮件仍单独由 emailops / email-mcp 处理。
+	Enter CommsCraft	进入 CommsCraft
+	Enter sends, Shift+Enter starts a new line	Enter 发送，Shift+Enter 换行
+	Entity ID:	实体 ID：
+	Error: {err}	错误：{err}
+	Esc : Close Command Palette	Esc ：关闭命令面板
+	Event Kind:	事件类型：
+	Every (min):	间隔（分钟）：
+	Export Snapshot JSON	导出快照 JSON
+	F1 or Ctrl + / : Keyboard Shortcuts	F1 或 Ctrl + / ：键盘快捷键
+	FTS5 Search	FTS5 搜索
+	Failed CI	失败的 CI
+	Fetch channel names from Discord and Slack	从 Discord 和 Slack 获取频道名称
+	File	文件
+	Filter by author, channel, or text...	按作者、频道或文本筛选...
+	Filter commands or pages:	筛选命令或页面：
+	Find a conversation	查找会话
+	Fleet Notify & DevCraft	Fleet 通知与 DevCraft
+	Fleet Notify & DevCraft Control Plane	Fleet 通知与 DevCraft 控制面板
+	Forum Title:	论坛标题：
+	Forum post title	论坛帖子标题
+	Functions	功能
+	Get Started	开始使用
+	Getting Started...	入门指南...
+	Go to: {page}	转到：{page}
+	Guild ID:	服务器 ID：
+	Guilds	服务器
+	Guilds, channel tree, messages with 1-click Memops/Todo/Bookmark actions, forums/threads, and moderation.	服务器、频道树、支持一键 Memops/Todo/书签操作的消息、论坛/子区以及管理功能。
+	Handles (adapter=handle, ...):	Handles（adapter=handle, ...）：
+	Help	帮助
+	Help & Docs...	帮助与文档...
+	Hide	隐藏
+	Home Timeline	主页时间线
+	Hourly Message Activity (SQLite Telemetry)	每小时消息量（SQLite 统计）
+	INBOX CACHED	收件箱缓存
+	Import Apply	执行导入
+	Import Dry Run	试导入
+	Import Snapshot JSON...	导入快照 JSON...
+	In Telegram, write /newbot to @BotFather	在 Telegram 中向 @BotFather 发送 /newbot
+	Inbound TTL: {n} days	接收消息保留期：{n} 天
+	Inbox: {inbox} | Outbox: {outbox} | Approvals: {approvals}	收件箱：{inbox} | 发件箱：{outbox} | 审批：{approvals}
+	Incident or status title	事件或状态标题
+	Ingest (Dry Run)	读入（试运行）
+	Inspect Status JSON	查看状态 JSON
+	Instruction:	指令：
+	Invoice overdue 14 days	发票逾期 14 天
+	Job Name:	任务名称：
+	Keyboard Shortcuts	键盘快捷键
+	Keyboard Shortcuts...  [F1]	键盘快捷键...  [F1]
+	Label:	标签：
+	Language	语言
+	Last Response JSON	上次响应 JSON
+	Licenses & Notices	许可证与声明
+	Licenses & Notices...	许可证与声明...
+	List Invoices	列出发票
+	List SMB Tasks	列出 SMB 任务
+	Live Listeners	实时监听
+	Load Feed	加载动态
+	Load Messages	加载消息
+	Load Recent	加载最近内容
+	Loaded Messages (1-Click Pills)	已加载消息（一键操作按钮）
+	Local LLM & Chat Dock Settings	本地 LLM 与聊天侧栏设置
+	Local Store & Integrations	本地存储与集成
+	Local-first LLM workflows (Ollama / LM Studio) and SMBCraft / Craft-Biz event routing.	本地优先的 LLM 工作流（Ollama / LM Studio）以及 SMBCraft / Craft-Biz 事件路由。
+	Make a DevCraft todo	创建 DevCraft 待办
+	Mastodon (REST v1)	Mastodon (REST v1)
+	Matrix & Social	Matrix 与社交
+	Matrix & Social (Bluesky / Mastodon)	Matrix 与社交（Bluesky / Mastodon）
+	Matrix Room	Matrix 房间
+	Max	最大化
+	Memops Distiller (Ollama -> :10705)	Memops 提炼器（Ollama -> :10705）
+	Memops REST URL: {url}	Memops REST URL：{url}
+	Mentions and direct messages	提及和私信
+	Message or forum post body...	消息或论坛帖子正文...
+	Message store not readable	无法读取消息存储
+	Message store open	消息存储已打开
+	Message text to post to Slack	要发布到 Slack 的消息内容
+	Message text to send via Telegram	要通过 Telegram 发送的消息内容
+	Message text...	消息内容...
+	Message {name}	发消息给 {name}
+	Message:	消息：
+	Messages	消息
+	Migrate Legacy DBs (Dry Run)	迁移旧数据库（试运行）
+	Mobile Command Tester	手机命令测试器
+	Mobile DevCraft chat commands (!todo, !claim, !release, !status, !ci) and reaction/routing rules.	手机端 DevCraft 聊天命令（!todo、!claim、!release、!status、!ci）以及表情回应/路由规则。
+	Mod User ID:	被管理用户 ID：
+	Model:	模型：
+	Morning Digest (Dry Run)	晨报（试运行）
+	Morning fleet ping	Fleet 晨间通知
+	My Accounts	我的账户
+	Name:	名称：
+	Needs me	待我处理
+	New messages show up here while CommsCraft is open.	CommsCraft 打开期间，新消息会显示在这里。
+	No account connected	未连接账户
+	No custom rules stored yet. Default emoji workflows are active: approve/reject, brain (Memops), pushpin (Todo), bookmark.	尚未保存自定义规则。默认表情工作流已启用：批准/拒绝、大脑（Memops）、图钉（Todo）、书签。
+	No hourly inbound activity recorded yet.	尚无按小时统计的接收记录。
+	No inbound messages cached yet.	尚未缓存任何接收消息。
+	No messages yet.	暂无消息。
+	No outbox entries yet.	发件箱暂无记录。
+	No summary. {error}	没有摘要。{error}
+	No unified contacts stored yet.	尚未保存统一联系人。
+	None yet. Until you add one, ! commands and reactions from chat are ignored. Send the bot a message, then click This is me.	尚未添加。添加之前，来自聊天的 ! 命令和表情回应会被忽略。给机器人发一条消息，然后点击“这是我”。
+	Not available on this system yet.	此系统暂不支持。
+	Not sent. {e}	未发送。{e}
+	Not sent: {e}	未发送：{e}
+	Not set up: {hint}	未设置：{hint}
+	Note Title:	笔记标题：
+	Nothing here yet. Press Sync, or send the bot a message.	这里还没有内容。请按“Sync”，或给机器人发一条消息。
+	Nothing is waiting for you	没有待您处理的事项
+	Notification body	通知正文
+	Notify (Dry Run)	通知（试运行）
+	Notify Routes (repo:* / topic:* / default)	通知路由（repo:* / topic:* / default）
+	Numeric chat_id or @channel	数字 chat_id 或 @channel
+	OUTBOX SENT / FAIL	发件箱 成功/失败
+	Off	关闭
+	Ollama LLM: {url} ({model})	Ollama LLM：{url}（{model}）
+	Open calls	打开通话
+	Open chat	打开聊天
+	Open chats	打开聊天列表
+	Open run	打开运行记录
+	Open {name}	打开 {name}
+	Optional note title	笔记标题（可选）
+	Other Crafts	其他 Craft 应用
+	Outbox & Allowlist	发件箱与白名单
+	Outbox Delivery Ledger	发件箱投递台账
+	Outbox, Contacts & Templates	发件箱、联系人与模板
+	Overview	概览
+	PENDING APPROVALS	待审批
+	Paste message or thread snippet...	粘贴消息或会话片段...
+	Pattern:	匹配模式：
+	Payload:	载荷：
+	Phone-in-the-loop gate	手机确认关卡
+	Pick a conversation	选择一个会话
+	Pitfalls & Safety	陷阱与安全
+	Planned Extensions	计划中的扩展
+	Planned Extensions...	计划中的扩展...
+	Platform tools	平台工具
+	Post	发布
+	Post:	帖子：
+	Preferences...  [Ctrl+,]	首选项...  [Ctrl+,]
+	Preview	预览
+	Prompt:	提示词：
+	Prune Expired	清除过期项
+	Prune Expired Inbox	清除过期收件
+	Publish	发布
+	Pure-Rust ArtCraft unified non-email communications cockpit & MCP server.	纯 Rust 打造的 ArtCraft 非邮件通讯统一控制台与 MCP 服务器。
+	Quick Render & Dispatch	快速渲染并发送
+	Quick Reply / Send	快速回复/发送
+	Quit	退出
+	Raw JSON:	原始 JSON：
+	Receive Signal	接收 Signal
+	Refresh	刷新
+	Refresh Store & Health	刷新存储与运行状况
+	Reject	驳回
+	Release Note	版本说明
+	Release cut or deploy	版本发布或部署
+	Reload	重新加载
+	Reload list	重新加载列表
+	Remote Approvals Gatekeeper	远程审批把关
+	Remove	移除
+	Reply Context:	回复上下文：
+	Repo:	仓库：
+	Repository: https://github.com/sandraschi/commscraft	代码仓库：https://github.com/sandraschi/commscraft
+	Reset 100%	重置为 100%
+	Reset Panel Layout	重置面板布局
+	Reset Zoom (100%)	重置缩放（100%）
+	Resolve:	查找：
+	Restore	还原
+	Retry	重试
+	Retry All Failed	重试所有失败项
+	Retry Failed (Dry Run)	重试失败项（试运行）
+	Retrying in {secs}s: {error}	{secs} 秒后重试：{error}
+	Reusable Message Templates ({{var}})	可复用消息模板（{{var}}）
+	Right-click for actions	右键点击查看操作
+	Roles	身份组
+	Room ID:	房间 ID：
+	Route (Dry Run)	路由（试运行）
+	Route Craft-Biz Event -> Universal Fleet Notify Bus (topic:biz):	将 Craft-Biz 事件路由到 Fleet 通用通知总线（topic:biz）：
+	Route Key:	路由键：
+	Run Due (Dry Run)	运行到期任务（试运行）
+	Run Due Scheduled Jobs (Dry Run)	运行到期的定时任务（试运行）
+	Run via DevCraft	通过 DevCraft 运行
+	SMB Summary	SMB 摘要
+	SQLite WAL DB: {path}	SQLite WAL 数据库：{path}
+	Safety posture: #![forbid(unsafe_code)] + zero-panic clippy deny gates.	安全策略：#![forbid(unsafe_code)] 加上杜绝 panic 的 clippy deny 检查。
+	Same as the system	跟随系统
+	Sanitized WAL SQLite	经净化的 WAL SQLite
+	Sanitized inbound messages across non-email adapters (7-day TTL default).	来自各非邮件适配器、经过净化的接收消息（默认保留 7 天）。
+	Save	保存
+	Save Contact	保存联系人
+	Save Job	保存任务
+	Save Rule	保存规则
+	Save Template	保存模板
+	Save to Memops	保存到 Memops
+	Scheduled Comms Jobs	定时通讯任务
+	Scheduled message text	定时消息内容
+	Search Directory	搜索目录
+	Search:	搜索：
+	Secret:	密钥：
+	Seen on {app}: {name} ({id})	在 {app} 上发现：{name}（{id}）
+	Send	发送
+	Send Event	发送事件
+	Send Message	发送消息
+	Send Morning Digest	发送晨报
+	Send Notify	发送通知
+	Send message to Matrix room...	向 Matrix 房间发送消息...
+	Severity:	严重级别：
+	Show Sidebar Rail  [Ctrl+B]	显示侧边栏  [Ctrl+B]
+	Show a desktop notification for new messages while I am in another window	当我在其他窗口时，为新消息显示桌面通知
+	Show this welcome screen on startup	启动时显示此欢迎界面
+	Showing the local copy only. {e}	仅显示本地副本。{e}
+	Sidebar Rail  [Ctrl+B]	侧边栏  [Ctrl+B]
+	Sig:	签名：
+	Skills	Skills
+	Slack Web API & Webhook	Slack Web API 与 Webhook
+	Slack app-level token	Slack 应用级令牌
+	Slack bot	Slack 机器人
+	Snapshot Import & Inbound Webhook Relay	快照导入与传入 Webhook 中继
+	Snapshot JSON path:	快照 JSON 路径：
+	Sound, video and screen sharing; others can join in a browser. Needs a meeting server.	支持语音、视频和屏幕共享；他人可用浏览器加入。需要会议服务器。
+	Start	启动
+	Start configured listeners when CommsCraft opens	CommsCraft 打开时启动已配置的监听
+	Starts with xapp-, needed to receive messages	以 xapp- 开头，接收消息时需要
+	Starts with xoxb-	以 xoxb- 开头
+	Status:	状态：
+	Stop	停止
+	Stopped: {error}	已停止：{error}
+	Stored Contacts ({n})	已保存的联系人（{n}）
+	Summarize unread conversations with your local model	用本地模型总结未读会话
+	Summary:	摘要：
+	Sync	Sync
+	Sync Repo Routes	同步仓库路由
+	Tags:	标签：
+	Target ID:	目标 ID：
+	Target:	目标：
+	Telegram Bot API	Telegram Bot API
+	Telegram bot	Telegram 机器人
+	Telegram, Discord or Slack. Paste the bot token once; it is kept in your system's credential store.	Telegram、Discord 或 Slack。机器人令牌只需粘贴一次，它会保存在系统的凭据存储中。
+	Template ID:	模板 ID：
+	Templates & Webhooks ({n})	模板与 Webhook（{n}）
+	The call settings were not saved: {err}	通话设置未保存：{err}
+	Theme: {skin}	主题：{skin}
+	Then send your bot a message and say which account is yours:	然后给您的机器人发一条消息，并指明哪个账户是您的：
+	Thinking...	思考中...
+	This is me	这是我
+	This model runs in the cloud: summaries send your messages there.	此模型在云端运行：生成摘要时会将您的消息发送到云端。
+	Tier-2 Bridges (Teams / WhatsApp / Signal)	二级桥接（Teams / WhatsApp / Signal）
+	Tips & Tricks	使用技巧
+	Tips & Tricks...	使用技巧...
+	Title:	标题：
+	Today / Unified Inbox	今天/统一收件箱
+	Toggle Chat Dock [Ctrl+J]	显示/隐藏聊天侧栏 [Ctrl+J]
+	Toggle Light / Dark theme	切换浅色/深色主题
+	Tokens are kept in your system's credential store, not in a file or the database.	令牌保存在系统的凭据存储中，而不是文件或数据库里。
+	Tone:	语气：
+	Tools	工具
+	Topic:	主题：
+	Trigger:	触发条件：
+	Type page or action (e.g. discord, digest, refresh)...	输入页面或操作（例如 discord、digest、refresh）...
+	Universal Fleet Notify Bus, DevCraft morning digest, remote approvals, and Memops distiller.	Fleet 通用通知总线、DevCraft 晨报、远程审批和 Memops 提炼器。
+	Upsert Automation Rule	新增/更新自动化规则
+	Upsert Route	新增/更新路由
+	Usage	用法
+	Usage (GUI, CLI & MCP)...	用法（GUI、CLI 与 MCP）...
+	User ID:	用户 ID：
+	Vars JSON:	变量 JSON：
+	View	视图
+	View Prompt	查看提示词
+	Visibility:	可见性：
+	Welcome Screen...	欢迎界面...
+	While you were away	您离开期间
+	Window	窗口
+	Write reply...	撰写回复...
+	Your chats, notifications and calls in one place, on your own computer.	您的聊天、通知和通话汇于一处，就在您自己的电脑上。
+	Zero HTTP sidecars | Email: emailops	无 HTTP 辅助进程 | 邮件：emailops
+	Zoom In (Ctrl+Wheel Up)	放大（Ctrl+滚轮向上）
+	Zoom Out (Ctrl+Wheel Down)	缩小（Ctrl+滚轮向下）
+	Zoom: {zoom_pct}% (Ctrl + MouseWheel)	缩放：{zoom_pct}%（Ctrl + 鼠标滚轮）
+	by {name}	来自 {name}
+	commscraft is dual-licensed under MIT OR Apache-2.0.	commscraft 采用 MIT OR Apache-2.0 双重许可。
+	discord.com/developers, Bot, with the Message Content intent switched on	discord.com/developers 的 Bot 页面，并开启 Message Content Intent
+	e.g. #fleet-ops	例如 #fleet-ops
+	e.g. Confirm delivery for Friday	例如 确认周五交付
+	e.g. ci, digest, general	例如 ci, digest, general
+	e.g. commscraft	例如 commscraft
+	e.g. publish_v0.1	例如 publish_v0.1
+	name, id, or handle	名称、ID 或 handle
+	not set	未设置
+	numeric account id	数字账户 ID
+	optional thread grouping key	会话分组键（可选）
+	paste the token	粘贴令牌
+	repo:commscraft or topic:ci	repo:commscraft 或 topic:ci
+	saved	已保存
+	set by the environment or .env	由环境变量或 .env 设置
+	{app} is not set up, so you can only read here.	{app} 尚未设置，此处只能查看。
+	{hour}: {n} messages	{hour}：{n} 条消息
+	{label} removed.	已移除 {label}。
+	{label} saved.	已保存 {label}。
+	{model} (cloud)	{model}（云端）
+	{model} is not installed, so AI features do not work. Pick another.	未安装 {model}，AI 功能无法使用。请选择其他模型。
+	{page} (on)	{page}（运行中）
+	{text} Restart CommsCraft to use it: {e}	{text} 请重启 CommsCraft 后使用：{e}

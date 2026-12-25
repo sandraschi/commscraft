@@ -1,0 +1,421 @@
+# Pseudo right-to-left (ar-XB): every text inside a right-to-left override.
+# Generated from en.tsv, never offered to users.
+@plural	{n} account connected|{n} accounts connected	‮{n} accounts connected‬|‮{n} account connected‬|‮{n} accounts connected‬|‮{n} accounts connected‬|‮{n} accounts connected‬|‮{n} accounts connected‬
+	1. Connect an account	‮1. Connect an account‬
+	100% Safe Rust (#![forbid(unsafe_code)]), zero localhost HTTP sidecars.	‮100% Safe Rust (#![forbid(unsafe_code)]), zero localhost HTTP sidecars.‬
+	2. Read and reply	‮2. Read and reply‬
+	3. Start a call	‮3. Start a call‬
+	AI & Craft-Biz	‮AI & Craft-Biz‬
+	AI Comms Workflows (Local-First)	‮AI Comms Workflows (Local-First)‬
+	AI Daily Briefing	‮AI Daily Briefing‬
+	AI Triage Inbox	‮AI Triage Inbox‬
+	AI Workflows & Craft-Biz Integration	‮AI Workflows & Craft-Biz Integration‬
+	AI features now use {model}.	‮AI features now use {model}.‬
+	AI model	‮AI model‬
+	AI model: {model}	‮AI model: {model}‬
+	AI: no model chosen	‮AI: no model chosen‬
+	About CommsCraft	‮About CommsCraft‬
+	Action:	‮Action:‬
+	Action: Dry-Run DevCraft Morning Digest	‮Action: Dry-Run DevCraft Morning Digest‬
+	Action: Refresh Status & Store	‮Action: Refresh Status & Store‬
+	Action: Show the Welcome Screen	‮Action: Show the Welcome Screen‬
+	Active Threads	‮Active Threads‬
+	Actor Handle:	‮Actor Handle:‬
+	Adapter Capability & Credential Matrix	‮Adapter Capability & Credential Matrix‬
+	Adapters & Settings	‮Adapters & Settings‬
+	Adapters: {configured}/{all} active	‮Adapters: {configured}/{all} active‬
+	Add	‮Add‬
+	Add / Update Allowlist Rule	‮Add / Update Allowlist Rule‬
+	Add / Update Unified Contact	‮Add / Update Unified Contact‬
+	Admin	‮Admin‬
+	All	‮All‬
+	All conversations in one list, with unread counts. Needs a connected account.	‮All conversations in one list, with unread counts. Needs a connected account.‬
+	Allow once	‮Allow once‬
+	Allowlist is empty (all configured adapter targets currently permitted).	‮Allowlist is empty (all configured adapter targets currently permitted).‬
+	Appearance & Zoom	‮Appearance & Zoom‬
+	Approval needed	‮Approval needed‬
+	Approvals	‮Approvals‬
+	Approve	‮Approve‬
+	Ask for approval	‮Ask for approval‬
+	Ask local LLM or run a tool...	‮Ask local LLM or run a tool‬...
+	Audit Log	‮Audit Log‬
+	Base URL:	‮Base URL:‬
+	Bluesky (AT Protocol)	‮Bluesky (AT Protocol)‬
+	Body:	‮Body:‬
+	Bookmark	‮Bookmark‬
+	Brain reaction -> Memops	‮Brain reaction -> Memops‬
+	Bridge & Automation Rules	‮Bridge & Automation Rules‬
+	Bridge & Rules	‮Bridge & Rules‬
+	Bundled Skills...	‮Bundled Skills‬...
+	CONFIGURED ADAPTERS	‮CONFIGURED ADAPTERS‬
+	Calls	‮Calls‬
+	Calls need a meeting server that everyone in the call can reach. Its address is in Settings on this page. Calling by MeetCraft (yaya.tech).	‮Calls need a meeting server that everyone in the call can reach. Its address is in Settings on this page. Calling by MeetCraft (yaya.tech).‬
+	Calls: MeetCraft by Andre Tregear, yaya.tech (MIT OR Apache-2.0), see ATTRIBUTION.md.	‮Calls: MeetCraft by Andre Tregear, yaya.tech (MIT OR Apache-2.0), see ATTRIBUTION.md.‬
+	Card title (Teams) or E.164 phone (WhatsApp/Signal)	‮Card title (Teams) or E.164 phone (WhatsApp/Signal)‬
+	Catch me up	‮Catch me up‬
+	Channel ID:	‮Channel ID:‬
+	Channel Tree	‮Channel Tree‬
+	Chat Dock  [Ctrl+J]	‮Chat Dock  [Ctrl+J]‬
+	Chat ID:	‮Chat ID:‬
+	Chat Preprompt Inspector	‮Chat Preprompt Inspector‬
+	Chat [Ctrl+J]	‮Chat [Ctrl+J]‬
+	Chats	‮Chats‬
+	Clear	‮Clear‬
+	Clear Last Response	‮Clear Last Response‬
+	Clear Timeout	‮Clear Timeout‬
+	Click 'Load Messages' to fetch messages for the selected channel.	‮Click 'Load Messages' to fetch messages for the selected channel.‬
+	Click to reset zoom to 100%	‮Click to reset zoom to 100%‬
+	Click zoom pill in topbar : Reset zoom to 100%	‮Click zoom pill in topbar : Reset zoom to 100%‬
+	Close	‮Close‬
+	Close [Esc]	‮Close [Esc]‬
+	Cloud provider active: chat sends app context to {provider}	‮Cloud provider active: chat sends app context to {provider}‬
+	Command Palette (Ctrl+K)	‮Command Palette (Ctrl+K)‬
+	Command Palette [Ctrl+K]	‮Command Palette [Ctrl+K]‬
+	Command Palette...  [Ctrl+K]	‮Command Palette...  [Ctrl+K]‬
+	Command:	‮Command:‬
+	Common Pitfalls & Safety...	‮Common Pitfalls & Safety‬...
+	Comms	‮Comms‬
+	CommsCraft Chat [Ctrl+J]	‮CommsCraft Chat [Ctrl+J]‬
+	CommsCraft Help Center (v{version})	‮CommsCraft Help Center (v{version})‬
+	Compose Bluesky post...	‮Compose Bluesky post‬...
+	Compose Mastodon status...	‮Compose Mastodon status‬...
+	Confirm write tool: {tool}	‮Confirm write tool: {tool}‬
+	Connect accounts	‮Connect accounts‬
+	Connect an account	‮Connect an account‬
+	Connected	‮Connected‬
+	Connected, last message {when}	‮Connected, last message {when}‬
+	Connecting...	‮Connecting‬...
+	Contacts ({n})	‮Contacts ({n})‬
+	Copy text	‮Copy text‬
+	Craft-Biz / SMBCraft Bridge	‮Craft-Biz / SMBCraft Bridge‬
+	Create Forum Post	‮Create Forum Post‬
+	Ctrl + , : Settings	‮Ctrl + , : Settings‬
+	Ctrl + B : Show / Hide Sidebar Rail	‮Ctrl + B : Show / Hide Sidebar Rail‬
+	Ctrl + J : Toggle In-App Chat Dock	‮Ctrl + J : Toggle In-App Chat Dock‬
+	Ctrl + K : Toggle Command Palette	‮Ctrl + K : Toggle Command Palette‬
+	Ctrl + MouseWheel : Global UI Zoom (60% - 250%)	‮Ctrl + MouseWheel : Global UI Zoom (60% - 250%)‬
+	Dedupe Key:	‮Dedupe Key:‬
+	Delete	‮Delete‬
+	Deny	‮Deny‬
+	DevCraft Binary: {path}	‮DevCraft Binary: {path}‬
+	DevCraft Morning Digest & Fleet Notify	‮DevCraft Morning Digest & Fleet Notify‬
+	DevCraft Status	‮DevCraft Status‬
+	Direct Pure-Rust stack:	‮Direct Pure-Rust stack:‬
+	Direct native Rust	‮Direct native Rust‬
+	Direct native Rust Slack Web API (chat.postMessage, conversations.history, reactions.add) + webhook fallback.	‮Direct native Rust Slack Web API (chat.postMessage, conversations.history, reactions.add) + webhook fallback.‬
+	Direct native Rust Telegram Bot API (getMe, getUpdates, sendMessage, reactions).	‮Direct native Rust Telegram Bot API (getMe, getUpdates, sendMessage, reactions).‬
+	Direct native Rust Tier-1 adapters: Matrix Client-Server v3, AT Protocol (Bluesky), and Mastodon REST v1.	‮Direct native Rust Tier-1 adapters: Matrix Client-Server v3, AT Protocol (Bluesky), and Mastodon REST v1.‬
+	Discord Studio (Flagship)	‮Discord Studio (Flagship)‬
+	Discord bot	‮Discord bot‬
+	Discord channel ID	‮Discord channel ID‬
+	Distill (Dry Run)	‮Distill (Dry Run)‬
+	Distill to Memops	‮Distill to Memops‬
+	Draft Reply	‮Draft Reply‬
+	Draft:	‮Draft:‬
+	Dry Run	‮Dry Run‬
+	Dry Run Send	‮Dry Run Send‬
+	Durable delivery ledger	‮Durable delivery ledger‬
+	Durable delivery ledger (pending/sent/failed + platform reason) and per-adapter target allowlist.	‮Durable delivery ledger (pending/sent/failed + platform reason) and per-adapter target allowlist.‬
+	Edit	‮Edit‬
+	Email remains separate in emailops / email-mcp.	‮Email remains separate in emailops / email-mcp.‬
+	Enter CommsCraft	‮Enter CommsCraft‬
+	Enter sends, Shift+Enter starts a new line	‮Enter sends, Shift+Enter starts a new line‬
+	Entity ID:	‮Entity ID:‬
+	Error: {err}	‮Error: {err}‬
+	Esc : Close Command Palette	‮Esc : Close Command Palette‬
+	Event Kind:	‮Event Kind:‬
+	Every (min):	‮Every (min):‬
+	Export Snapshot JSON	‮Export Snapshot JSON‬
+	F1 or Ctrl + / : Keyboard Shortcuts	‮F1 or Ctrl + / : Keyboard Shortcuts‬
+	FTS5 Search	‮FTS5 Search‬
+	Failed CI	‮Failed CI‬
+	Fetch channel names from Discord and Slack	‮Fetch channel names from Discord and Slack‬
+	File	‮File‬
+	Filter by author, channel, or text...	‮Filter by author, channel, or text‬...
+	Filter commands or pages:	‮Filter commands or pages:‬
+	Find a conversation	‮Find a conversation‬
+	Fleet Notify & DevCraft	‮Fleet Notify & DevCraft‬
+	Fleet Notify & DevCraft Control Plane	‮Fleet Notify & DevCraft Control Plane‬
+	Forum Title:	‮Forum Title:‬
+	Forum post title	‮Forum post title‬
+	Functions	‮Functions‬
+	Get Started	‮Get Started‬
+	Getting Started...	‮Getting Started‬...
+	Go to: {page}	‮Go to: {page}‬
+	Guild ID:	‮Guild ID:‬
+	Guilds	‮Guilds‬
+	Guilds, channel tree, messages with 1-click Memops/Todo/Bookmark actions, forums/threads, and moderation.	‮Guilds, channel tree, messages with 1-click Memops/Todo/Bookmark actions, forums/threads, and moderation.‬
+	Handles (adapter=handle, ...):	‮Handles (adapter=handle, ...):‬
+	Help	‮Help‬
+	Help & Docs...	‮Help & Docs‬...
+	Hide	‮Hide‬
+	Home Timeline	‮Home Timeline‬
+	Hourly Message Activity (SQLite Telemetry)	‮Hourly Message Activity (SQLite Telemetry)‬
+	INBOX CACHED	‮INBOX CACHED‬
+	Import Apply	‮Import Apply‬
+	Import Dry Run	‮Import Dry Run‬
+	Import Snapshot JSON...	‮Import Snapshot JSON‬...
+	In Telegram, write /newbot to @BotFather	‮In Telegram, write /newbot to @BotFather‬
+	Inbound TTL: {n} days	‮Inbound TTL: {n} days‬
+	Inbox: {inbox} | Outbox: {outbox} | Approvals: {approvals}	‮Inbox: {inbox} | Outbox: {outbox} | Approvals: {approvals}‬
+	Incident or status title	‮Incident or status title‬
+	Ingest (Dry Run)	‮Ingest (Dry Run)‬
+	Inspect Status JSON	‮Inspect Status JSON‬
+	Instruction:	‮Instruction:‬
+	Invoice overdue 14 days	‮Invoice overdue 14 days‬
+	Job Name:	‮Job Name:‬
+	Keyboard Shortcuts	‮Keyboard Shortcuts‬
+	Keyboard Shortcuts...  [F1]	‮Keyboard Shortcuts...  [F1]‬
+	Label:	‮Label:‬
+	Language	‮Language‬
+	Last Response JSON	‮Last Response JSON‬
+	Licenses & Notices	‮Licenses & Notices‬
+	Licenses & Notices...	‮Licenses & Notices‬...
+	List Invoices	‮List Invoices‬
+	List SMB Tasks	‮List SMB Tasks‬
+	Live Listeners	‮Live Listeners‬
+	Load Feed	‮Load Feed‬
+	Load Messages	‮Load Messages‬
+	Load Recent	‮Load Recent‬
+	Loaded Messages (1-Click Pills)	‮Loaded Messages (1-Click Pills)‬
+	Local LLM & Chat Dock Settings	‮Local LLM & Chat Dock Settings‬
+	Local Store & Integrations	‮Local Store & Integrations‬
+	Local-first LLM workflows (Ollama / LM Studio) and SMBCraft / Craft-Biz event routing.	‮Local-first LLM workflows (Ollama / LM Studio) and SMBCraft / Craft-Biz event routing.‬
+	Make a DevCraft todo	‮Make a DevCraft todo‬
+	Mastodon (REST v1)	‮Mastodon (REST v1)‬
+	Matrix & Social	‮Matrix & Social‬
+	Matrix & Social (Bluesky / Mastodon)	‮Matrix & Social (Bluesky / Mastodon)‬
+	Matrix Room	‮Matrix Room‬
+	Max	‮Max‬
+	Memops Distiller (Ollama -> :10705)	‮Memops Distiller (Ollama -> :10705)‬
+	Memops REST URL: {url}	‮Memops REST URL: {url}‬
+	Mentions and direct messages	‮Mentions and direct messages‬
+	Message or forum post body...	‮Message or forum post body‬...
+	Message store not readable	‮Message store not readable‬
+	Message store open	‮Message store open‬
+	Message text to post to Slack	‮Message text to post to Slack‬
+	Message text to send via Telegram	‮Message text to send via Telegram‬
+	Message text...	‮Message text‬...
+	Message {name}	‮Message {name}‬
+	Message:	‮Message:‬
+	Messages	‮Messages‬
+	Migrate Legacy DBs (Dry Run)	‮Migrate Legacy DBs (Dry Run)‬
+	Mobile Command Tester	‮Mobile Command Tester‬
+	Mobile DevCraft chat commands (!todo, !claim, !release, !status, !ci) and reaction/routing rules.	‮Mobile DevCraft chat commands (!todo, !claim, !release, !status, !ci) and reaction/routing rules.‬
+	Mod User ID:	‮Mod User ID:‬
+	Model:	‮Model:‬
+	Morning Digest (Dry Run)	‮Morning Digest (Dry Run)‬
+	Morning fleet ping	‮Morning fleet ping‬
+	My Accounts	‮My Accounts‬
+	Name:	‮Name:‬
+	Needs me	‮Needs me‬
+	New messages show up here while CommsCraft is open.	‮New messages show up here while CommsCraft is open.‬
+	No account connected	‮No account connected‬
+	No custom rules stored yet. Default emoji workflows are active: approve/reject, brain (Memops), pushpin (Todo), bookmark.	‮No custom rules stored yet. Default emoji workflows are active: approve/reject, brain (Memops), pushpin (Todo), bookmark.‬
+	No hourly inbound activity recorded yet.	‮No hourly inbound activity recorded yet.‬
+	No inbound messages cached yet.	‮No inbound messages cached yet.‬
+	No messages yet.	‮No messages yet.‬
+	No outbox entries yet.	‮No outbox entries yet.‬
+	No summary. {error}	‮No summary. {error}‬
+	No unified contacts stored yet.	‮No unified contacts stored yet.‬
+	None yet. Until you add one, ! commands and reactions from chat are ignored. Send the bot a message, then click This is me.	‮None yet. Until you add one, ! commands and reactions from chat are ignored. Send the bot a message, then click This is me.‬
+	Not available on this system yet.	‮Not available on this system yet.‬
+	Not sent. {e}	‮Not sent. {e}‬
+	Not sent: {e}	‮Not sent: {e}‬
+	Not set up: {hint}	‮Not set up: {hint}‬
+	Note Title:	‮Note Title:‬
+	Nothing here yet. Press Sync, or send the bot a message.	‮Nothing here yet. Press Sync, or send the bot a message.‬
+	Nothing is waiting for you	‮Nothing is waiting for you‬
+	Notification body	‮Notification body‬
+	Notify (Dry Run)	‮Notify (Dry Run)‬
+	Notify Routes (repo:* / topic:* / default)	‮Notify Routes (repo:* / topic:* / default)‬
+	Numeric chat_id or @channel	‮Numeric chat_id or @channel‬
+	OUTBOX SENT / FAIL	‮OUTBOX SENT / FAIL‬
+	Off	‮Off‬
+	Ollama LLM: {url} ({model})	‮Ollama LLM: {url} ({model})‬
+	Open calls	‮Open calls‬
+	Open chat	‮Open chat‬
+	Open chats	‮Open chats‬
+	Open run	‮Open run‬
+	Open {name}	‮Open {name}‬
+	Optional note title	‮Optional note title‬
+	Other Crafts	‮Other Crafts‬
+	Outbox & Allowlist	‮Outbox & Allowlist‬
+	Outbox Delivery Ledger	‮Outbox Delivery Ledger‬
+	Outbox, Contacts & Templates	‮Outbox, Contacts & Templates‬
+	Overview	‮Overview‬
+	PENDING APPROVALS	‮PENDING APPROVALS‬
+	Paste message or thread snippet...	‮Paste message or thread snippet‬...
+	Pattern:	‮Pattern:‬
+	Payload:	‮Payload:‬
+	Phone-in-the-loop gate	‮Phone-in-the-loop gate‬
+	Pick a conversation	‮Pick a conversation‬
+	Pitfalls & Safety	‮Pitfalls & Safety‬
+	Planned Extensions	‮Planned Extensions‬
+	Planned Extensions...	‮Planned Extensions‬...
+	Platform tools	‮Platform tools‬
+	Post	‮Post‬
+	Post:	‮Post:‬
+	Preferences...  [Ctrl+,]	‮Preferences...  [Ctrl+,]‬
+	Preview	‮Preview‬
+	Prompt:	‮Prompt:‬
+	Prune Expired	‮Prune Expired‬
+	Prune Expired Inbox	‮Prune Expired Inbox‬
+	Publish	‮Publish‬
+	Pure-Rust ArtCraft unified non-email communications cockpit & MCP server.	‮Pure-Rust ArtCraft unified non-email communications cockpit & MCP server.‬
+	Quick Render & Dispatch	‮Quick Render & Dispatch‬
+	Quick Reply / Send	‮Quick Reply / Send‬
+	Quit	‮Quit‬
+	Raw JSON:	‮Raw JSON:‬
+	Receive Signal	‮Receive Signal‬
+	Refresh	‮Refresh‬
+	Refresh Store & Health	‮Refresh Store & Health‬
+	Reject	‮Reject‬
+	Release Note	‮Release Note‬
+	Release cut or deploy	‮Release cut or deploy‬
+	Reload	‮Reload‬
+	Reload list	‮Reload list‬
+	Remote Approvals Gatekeeper	‮Remote Approvals Gatekeeper‬
+	Remove	‮Remove‬
+	Reply Context:	‮Reply Context:‬
+	Repo:	‮Repo:‬
+	Repository: https://github.com/sandraschi/commscraft	‮Repository: https://github.com/sandraschi/commscraft‬
+	Reset 100%	‮Reset 100%‬
+	Reset Panel Layout	‮Reset Panel Layout‬
+	Reset Zoom (100%)	‮Reset Zoom (100%)‬
+	Resolve:	‮Resolve:‬
+	Restore	‮Restore‬
+	Retry	‮Retry‬
+	Retry All Failed	‮Retry All Failed‬
+	Retry Failed (Dry Run)	‮Retry Failed (Dry Run)‬
+	Retrying in {secs}s: {error}	‮Retrying in {secs}s: {error}‬
+	Reusable Message Templates ({{var}})	‮Reusable Message Templates ({{var}})‬
+	Right-click for actions	‮Right-click for actions‬
+	Roles	‮Roles‬
+	Room ID:	‮Room ID:‬
+	Route (Dry Run)	‮Route (Dry Run)‬
+	Route Craft-Biz Event -> Universal Fleet Notify Bus (topic:biz):	‮Route Craft-Biz Event -> Universal Fleet Notify Bus (topic:biz):‬
+	Route Key:	‮Route Key:‬
+	Run Due (Dry Run)	‮Run Due (Dry Run)‬
+	Run Due Scheduled Jobs (Dry Run)	‮Run Due Scheduled Jobs (Dry Run)‬
+	Run via DevCraft	‮Run via DevCraft‬
+	SMB Summary	‮SMB Summary‬
+	SQLite WAL DB: {path}	‮SQLite WAL DB: {path}‬
+	Safety posture: #![forbid(unsafe_code)] + zero-panic clippy deny gates.	‮Safety posture: #![forbid(unsafe_code)] + zero-panic clippy deny gates.‬
+	Same as the system	‮Same as the system‬
+	Sanitized WAL SQLite	‮Sanitized WAL SQLite‬
+	Sanitized inbound messages across non-email adapters (7-day TTL default).	‮Sanitized inbound messages across non-email adapters (7-day TTL default).‬
+	Save	‮Save‬
+	Save Contact	‮Save Contact‬
+	Save Job	‮Save Job‬
+	Save Rule	‮Save Rule‬
+	Save Template	‮Save Template‬
+	Save to Memops	‮Save to Memops‬
+	Scheduled Comms Jobs	‮Scheduled Comms Jobs‬
+	Scheduled message text	‮Scheduled message text‬
+	Search Directory	‮Search Directory‬
+	Search:	‮Search:‬
+	Secret:	‮Secret:‬
+	Seen on {app}: {name} ({id})	‮Seen on {app}: {name} ({id})‬
+	Send	‮Send‬
+	Send Event	‮Send Event‬
+	Send Message	‮Send Message‬
+	Send Morning Digest	‮Send Morning Digest‬
+	Send Notify	‮Send Notify‬
+	Send message to Matrix room...	‮Send message to Matrix room‬...
+	Severity:	‮Severity:‬
+	Show Sidebar Rail  [Ctrl+B]	‮Show Sidebar Rail  [Ctrl+B]‬
+	Show a desktop notification for new messages while I am in another window	‮Show a desktop notification for new messages while I am in another window‬
+	Show this welcome screen on startup	‮Show this welcome screen on startup‬
+	Showing the local copy only. {e}	‮Showing the local copy only. {e}‬
+	Sidebar Rail  [Ctrl+B]	‮Sidebar Rail  [Ctrl+B]‬
+	Sig:	‮Sig:‬
+	Skills	‮Skills‬
+	Slack Web API & Webhook	‮Slack Web API & Webhook‬
+	Slack app-level token	‮Slack app-level token‬
+	Slack bot	‮Slack bot‬
+	Snapshot Import & Inbound Webhook Relay	‮Snapshot Import & Inbound Webhook Relay‬
+	Snapshot JSON path:	‮Snapshot JSON path:‬
+	Sound, video and screen sharing; others can join in a browser. Needs a meeting server.	‮Sound, video and screen sharing; others can join in a browser. Needs a meeting server.‬
+	Start	‮Start‬
+	Start configured listeners when CommsCraft opens	‮Start configured listeners when CommsCraft opens‬
+	Starts with xapp-, needed to receive messages	‮Starts with xapp-, needed to receive messages‬
+	Starts with xoxb-	‮Starts with xoxb-‬
+	Status:	‮Status:‬
+	Stop	‮Stop‬
+	Stopped: {error}	‮Stopped: {error}‬
+	Stored Contacts ({n})	‮Stored Contacts ({n})‬
+	Summarize unread conversations with your local model	‮Summarize unread conversations with your local model‬
+	Summary:	‮Summary:‬
+	Sync	‮Sync‬
+	Sync Repo Routes	‮Sync Repo Routes‬
+	Tags:	‮Tags:‬
+	Target ID:	‮Target ID:‬
+	Target:	‮Target:‬
+	Telegram Bot API	‮Telegram Bot API‬
+	Telegram bot	‮Telegram bot‬
+	Telegram, Discord or Slack. Paste the bot token once; it is kept in your system's credential store.	‮Telegram, Discord or Slack. Paste the bot token once; it is kept in your system's credential store.‬
+	Template ID:	‮Template ID:‬
+	Templates & Webhooks ({n})	‮Templates & Webhooks ({n})‬
+	The call settings were not saved: {err}	‮The call settings were not saved: {err}‬
+	Theme: {skin}	‮Theme: {skin}‬
+	Then send your bot a message and say which account is yours:	‮Then send your bot a message and say which account is yours:‬
+	Thinking...	‮Thinking‬...
+	This is me	‮This is me‬
+	This model runs in the cloud: summaries send your messages there.	‮This model runs in the cloud: summaries send your messages there.‬
+	Tier-2 Bridges (Teams / WhatsApp / Signal)	‮Tier-2 Bridges (Teams / WhatsApp / Signal)‬
+	Tips & Tricks	‮Tips & Tricks‬
+	Tips & Tricks...	‮Tips & Tricks‬...
+	Title:	‮Title:‬
+	Today / Unified Inbox	‮Today / Unified Inbox‬
+	Toggle Chat Dock [Ctrl+J]	‮Toggle Chat Dock [Ctrl+J]‬
+	Toggle Light / Dark theme	‮Toggle Light / Dark theme‬
+	Tokens are kept in your system's credential store, not in a file or the database.	‮Tokens are kept in your system's credential store, not in a file or the database.‬
+	Tone:	‮Tone:‬
+	Tools	‮Tools‬
+	Topic:	‮Topic:‬
+	Trigger:	‮Trigger:‬
+	Type page or action (e.g. discord, digest, refresh)...	‮Type page or action (e.g. discord, digest, refresh)‬...
+	Universal Fleet Notify Bus, DevCraft morning digest, remote approvals, and Memops distiller.	‮Universal Fleet Notify Bus, DevCraft morning digest, remote approvals, and Memops distiller.‬
+	Upsert Automation Rule	‮Upsert Automation Rule‬
+	Upsert Route	‮Upsert Route‬
+	Usage	‮Usage‬
+	Usage (GUI, CLI & MCP)...	‮Usage (GUI, CLI & MCP)‬...
+	User ID:	‮User ID:‬
+	Vars JSON:	‮Vars JSON:‬
+	View	‮View‬
+	View Prompt	‮View Prompt‬
+	Visibility:	‮Visibility:‬
+	Welcome Screen...	‮Welcome Screen‬...
+	While you were away	‮While you were away‬
+	Window	‮Window‬
+	Write reply...	‮Write reply‬...
+	Your chats, notifications and calls in one place, on your own computer.	‮Your chats, notifications and calls in one place, on your own computer.‬
+	Zero HTTP sidecars | Email: emailops	‮Zero HTTP sidecars | Email: emailops‬
+	Zoom In (Ctrl+Wheel Up)	‮Zoom In (Ctrl+Wheel Up)‬
+	Zoom Out (Ctrl+Wheel Down)	‮Zoom Out (Ctrl+Wheel Down)‬
+	Zoom: {zoom_pct}% (Ctrl + MouseWheel)	‮Zoom: {zoom_pct}% (Ctrl + MouseWheel)‬
+	by {name}	‮by {name}‬
+	commscraft is dual-licensed under MIT OR Apache-2.0.	‮commscraft is dual-licensed under MIT OR Apache-2.0.‬
+	discord.com/developers, Bot, with the Message Content intent switched on	‮discord.com/developers, Bot, with the Message Content intent switched on‬
+	e.g. #fleet-ops	‮e.g. #fleet-ops‬
+	e.g. Confirm delivery for Friday	‮e.g. Confirm delivery for Friday‬
+	e.g. ci, digest, general	‮e.g. ci, digest, general‬
+	e.g. commscraft	‮e.g. commscraft‬
+	e.g. publish_v0.1	‮e.g. publish_v0.1‬
+	name, id, or handle	‮name, id, or handle‬
+	not set	‮not set‬
+	numeric account id	‮numeric account id‬
+	optional thread grouping key	‮optional thread grouping key‬
+	paste the token	‮paste the token‬
+	repo:commscraft or topic:ci	‮repo:commscraft or topic:ci‬
+	saved	‮saved‬
+	set by the environment or .env	‮set by the environment or .env‬
+	{app} is not set up, so you can only read here.	‮{app} is not set up, so you can only read here.‬
+	{hour}: {n} messages	‮{hour}: {n} messages‬
+	{label} removed.	‮{label} removed.‬
+	{label} saved.	‮{label} saved.‬
+	{model} (cloud)	‮{model} (cloud)‬
+	{model} is not installed, so AI features do not work. Pick another.	‮{model} is not installed, so AI features do not work. Pick another.‬
+	{page} (on)	‮{page} (on)‬
+	{text} Restart CommsCraft to use it: {e}	‮{text} Restart CommsCraft to use it: {e}‬
