@@ -108,7 +108,9 @@ fn is_name_or_sample(text: &str) -> bool {
         "channel_id, chat_id, or *",
     ];
     let one_word = !text.contains(' ');
-    let from_core = text.starts_with("Set ") && text.ends_with(".env")
+    // "http error": what the core says when no local model server is running.
+    let from_core = text.starts_with("http error: ")
+        || text.starts_with("Set ") && text.ends_with(".env")
         || text.starts_with("No token yet")
         || text.starts_with("DevCraft was not found")
         || text.starts_with("Bot API (");

@@ -4,7 +4,7 @@ use crate::skins::Palette;
 use crate::state::AppState;
 
 #[derive(Default)]
-pub struct Calls;
+pub struct Calls {}
 
 impl Calls {
     pub fn active(&self) -> bool {
