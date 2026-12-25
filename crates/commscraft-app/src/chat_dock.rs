@@ -185,18 +185,18 @@ impl ChatDock {
             )
             .show(ui, |ui| {
                 ui.horizontal(|ui| {
-                    ui.label(egui::RichText::new("CommsCraft Chat [Ctrl+J]").strong());
+                    ui.label(egui::RichText::new(tla!("CommsCraft Chat [Ctrl+J]")).strong());
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         if ui.small_button("X").clicked() {
                             self.open = false;
                         }
                         if ui
-                            .small_button(if self.maximized { "Restore" } else { "Max" })
+                            .small_button(if self.maximized { tla!("Restore") } else { tla!("Max") })
                             .clicked()
                         {
                             self.maximized = !self.maximized;
                         }
-                        if ui.small_button("Clear").clicked() {
+                        if ui.small_button(tla!("Clear")).clicked() {
                             self.messages.clear();
                             self.pending_confirm = None;
                             self.last_error = None;
@@ -213,8 +213,8 @@ impl ChatDock {
                         .size(12.0)
                         .color(pal.muted),
                     );
-                    ui.checkbox(&mut self.tools_enabled, "Tools");
-                    if ui.small_button("View Prompt").clicked() {
+                    ui.checkbox(&mut self.tools_enabled, tla!("Tools"));
+                    if ui.small_button(tla!("View Prompt")).clicked() {
                         self.last_preprompt = Some(build_chat_preprompt(
                             live_status_json,
                             selection_json,
@@ -228,9 +228,7 @@ impl ChatDock {
                 if !self.settings.provider.is_local(&self.settings.base_url) {
                     card_frame(ui, pal, Some(pal.warn), |ui| {
                         ui.label(
-                            egui::RichText::new(format!(
-                                "Cloud provider active: chat sends app context to {}",
-                                self.settings.base_url
+                            egui::RichText::new(tlf!("Cloud provider active: chat sends app context to {provider}", "provider" => self.settings.base_url
                             ))
                             .size(12.0)
                             .color(pal.warn),
@@ -286,7 +284,7 @@ impl ChatDock {
                             ui.add_space(4.0);
                         }
                         if self.busy {
-                            ui.label(egui::RichText::new("Thinking...").color(pal.accent));
+                            ui.label(egui::RichText::new(tla!("Thinking...")).color(pal.accent));
                         }
                     });
 
@@ -295,7 +293,7 @@ impl ChatDock {
                     ui.add_space(4.0);
                     card_frame(ui, pal, Some(pal.warn), |ui| {
                         ui.label(
-                            egui::RichText::new(format!("Confirm write tool: {}", tc.name))
+                            egui::RichText::new(tlf!("Confirm write tool: {tool}", "tool" => tc.name))
                                 .strong()
                                 .color(pal.warn),
                         );
@@ -303,7 +301,7 @@ impl ChatDock {
                             serde_json::to_string_pretty(&tc.arguments).unwrap_or_default(),
                         );
                         ui.horizontal(|ui| {
-                            if ui.button("Allow once").clicked() {
+                            if ui.button(tla!("Allow once")).clicked() {
                                 let res = execute_chat_tool(engine, runtime, &tc);
                                 let msg = ChatMessage {
                                     role: "tool".to_string(),
@@ -318,7 +316,7 @@ impl ChatDock {
                                 self.messages.push(msg);
                                 self.pending_confirm = None;
                             }
-                            if ui.button("Deny").clicked() {
+                            if ui.button(tla!("Deny")).clicked() {
                                 self.messages.push(ChatMessage {
                                     role: "assistant".to_string(),
                                     content: format!("Denied tool '{}'. Nothing changed.", tc.name),
@@ -331,20 +329,20 @@ impl ChatDock {
                 }
 
                 if let Some(err) = &self.last_error {
-                    ui.label(egui::RichText::new(format!("Error: {err}")).color(pal.err));
+                    ui.label(egui::RichText::new(tlf!("Error: {err}", "err" => err)).color(pal.err));
                 }
 
                 ui.separator();
                 ui.horizontal(|ui| {
-                    let lbl = ui.label("Prompt:");
+                    let lbl = ui.label(tla!("Prompt:"));
                     let resp = ui
                         .add(
                             egui::TextEdit::singleline(&mut self.draft)
-                                .hint_text("Ask local LLM or run a tool..."),
+                                .hint_text(tla!("Ask local LLM or run a tool...")),
                         )
                         .labelled_by(lbl.id);
                     let enter = resp.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
-                    if (ui.button("Send").clicked() || enter) && !self.busy {
+                    if (ui.button(tla!("Send")).clicked() || enter) && !self.busy {
                         self.send_user_message(engine, runtime, live_status_json, selection_json);
                     }
                 });
@@ -352,7 +350,7 @@ impl ChatDock {
 
         if self.show_prompt_modal {
             let mut open = true;
-            egui::Window::new("Chat Preprompt Inspector")
+            egui::Window::new(tla!("Chat Preprompt Inspector"))
                 .open(&mut open)
                 .default_size(egui::vec2(560.0, 420.0))
                 .show(ui.ctx(), |ui| {

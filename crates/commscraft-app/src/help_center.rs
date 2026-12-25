@@ -83,78 +83,77 @@ pub fn show_help_dialog(
     let mut open = true;
     match kind {
         HelpDialog::HelpCenter => {
-            egui::Window::new(format!("CommsCraft Help Center (v{APP_VERSION})"))
-                .open(&mut open)
-                .collapsible(false)
-                .resizable(true)
-                .default_size(egui::vec2(720.0, 520.0))
-                .show(ui.ctx(), |ui| {
-                    ui.horizontal_wrapped(|ui| {
-                        for tab in HelpTab::ALL {
-                            ui.selectable_value(active_tab, tab, tab.label());
-                        }
-                    });
-                    ui.separator();
-                    egui::ScrollArea::vertical()
-                        .id_salt("help_center_scroll")
-                        .show(ui, |ui| {
-                            card_frame(ui, pal, Some(pal.accent), |ui| {
-                                let content = match *active_tab {
-                                    HelpTab::GetStarted => {
-                                        extract_help_section("## 1. Get Started")
-                                    }
-                                    HelpTab::Functions => extract_help_section("## 2. Functions"),
-                                    HelpTab::Usage => extract_help_section("## 3. Usage"),
-                                    HelpTab::Tips => extract_help_section("## 4. Tips"),
-                                    HelpTab::Pitfalls => {
-                                        extract_help_section("## 5. Common Pitfalls")
-                                    }
-                                    HelpTab::Planned => {
-                                        extract_help_section("## 6. Planned Extensions")
-                                    }
-                                    HelpTab::OtherCrafts => {
-                                        extract_help_section("## 7. Other Crafts")
-                                    }
-                                    HelpTab::Skills => skills::get_skill("commscraft")
-                                        .map(|s| s.body.to_string())
-                                        .unwrap_or_else(|| "No bundled skill found.".to_string()),
-                                    HelpTab::FullDoc => HELP_MD_BODY.to_string(),
-                                };
-                                ui.monospace(content);
-                            });
-                        });
+            egui::Window::new(
+                tlf!("CommsCraft Help Center (v{version})", "version" => APP_VERSION),
+            )
+            .open(&mut open)
+            .collapsible(false)
+            .resizable(true)
+            .default_size(egui::vec2(720.0, 520.0))
+            .show(ui.ctx(), |ui| {
+                ui.horizontal_wrapped(|ui| {
+                    for tab in HelpTab::ALL {
+                        ui.selectable_value(active_tab, tab, crate::i18n::text(tab.label()));
+                    }
                 });
+                ui.separator();
+                egui::ScrollArea::vertical()
+                    .id_salt("help_center_scroll")
+                    .show(ui, |ui| {
+                        card_frame(ui, pal, Some(pal.accent), |ui| {
+                            let content = match *active_tab {
+                                HelpTab::GetStarted => extract_help_section("## 1. Get Started"),
+                                HelpTab::Functions => extract_help_section("## 2. Functions"),
+                                HelpTab::Usage => extract_help_section("## 3. Usage"),
+                                HelpTab::Tips => extract_help_section("## 4. Tips"),
+                                HelpTab::Pitfalls => extract_help_section("## 5. Common Pitfalls"),
+                                HelpTab::Planned => {
+                                    extract_help_section("## 6. Planned Extensions")
+                                }
+                                HelpTab::OtherCrafts => extract_help_section("## 7. Other Crafts"),
+                                HelpTab::Skills => skills::get_skill("commscraft")
+                                    .map(|s| s.body.to_string())
+                                    .unwrap_or_else(|| "No bundled skill found.".to_string()),
+                                HelpTab::FullDoc => HELP_MD_BODY.to_string(),
+                            };
+                            ui.monospace(content);
+                        });
+                    });
+            });
         }
         HelpDialog::Shortcuts => {
-            egui::Window::new("Keyboard Shortcuts")
+            egui::Window::new(tla!("Keyboard Shortcuts"))
                 .open(&mut open)
                 .collapsible(false)
                 .resizable(true)
                 .default_size(egui::vec2(460.0, 260.0))
                 .show(ui.ctx(), |ui| {
                     card_frame(ui, pal, Some(pal.accent), |ui| {
-                        ui.label("Ctrl + K : Toggle Command Palette");
-                        ui.label("Ctrl + J : Toggle In-App Chat Dock");
-                        ui.label("Ctrl + B : Show / Hide Sidebar Rail");
-                        ui.label("F1 or Ctrl + / : Keyboard Shortcuts");
-                        ui.label("Esc : Close Command Palette");
-                        ui.label("Ctrl + MouseWheel : Global UI Zoom (60% - 250%)");
-                        ui.label("Click zoom pill in topbar : Reset zoom to 100%");
+                        ui.label(tla!("Ctrl + K : Toggle Command Palette"));
+                        ui.label(tla!("Ctrl + J : Toggle In-App Chat Dock"));
+                        ui.label(tla!("Ctrl + B : Show / Hide Sidebar Rail"));
+                        ui.label(tla!("F1 or Ctrl + / : Keyboard Shortcuts"));
+                        ui.label(tla!("Ctrl + , : Settings"));
+                        ui.label(tla!("Esc : Close Command Palette"));
+                        ui.label(tla!("Ctrl + MouseWheel : Global UI Zoom (60% - 250%)"));
+                        ui.label(tla!("Click zoom pill in topbar : Reset zoom to 100%"));
                     });
                 });
         }
         HelpDialog::Licenses => {
-            egui::Window::new("Licenses & Notices")
+            egui::Window::new(tla!("Licenses & Notices"))
                 .open(&mut open)
                 .collapsible(false)
                 .resizable(true)
                 .default_size(egui::vec2(520.0, 280.0))
                 .show(ui.ctx(), |ui| {
                     card_frame(ui, pal, Some(pal.ok), |ui| {
-                        ui.label("commscraft is dual-licensed under MIT OR Apache-2.0.");
-                        ui.label("Safety posture: #![forbid(unsafe_code)] + zero-panic clippy deny gates.");
+                        ui.label(tla!("commscraft is dual-licensed under MIT OR Apache-2.0."));
+                        ui.label(tla!("Safety posture: #![forbid(unsafe_code)] + zero-panic clippy deny gates."));
                         ui.separator();
-                        ui.label("Direct Pure-Rust stack:");
+                        ui.label(tla!("Calls: MeetCraft by Andre Tregear, yaya.tech (MIT OR Apache-2.0), see ATTRIBUTION.md."));
+                        ui.separator();
+                        ui.label(tla!("Direct Pure-Rust stack:"));
                         ui.label("- egui / eframe 0.37 (MIT OR Apache-2.0)");
                         ui.label("- tokio, reqwest (rustls), tokio-tungstenite (MIT)");
                         ui.label("- rusqlite 0.43 with bundled SQLite + FTS5 (MIT / Public Domain)");
@@ -163,7 +162,7 @@ pub fn show_help_dialog(
                 });
         }
         HelpDialog::About => {
-            egui::Window::new("About CommsCraft")
+            egui::Window::new(tla!("About CommsCraft"))
                 .open(&mut open)
                 .collapsible(false)
                 .resizable(false)
@@ -171,10 +170,10 @@ pub fn show_help_dialog(
                 .show(ui.ctx(), |ui| {
                     card_frame(ui, pal, Some(pal.accent), |ui| {
                         ui.heading(format!("CommsCraft v{APP_VERSION}"));
-                        ui.label("Pure-Rust ArtCraft unified non-email communications cockpit & MCP server.");
-                        ui.label("100% Safe Rust (#![forbid(unsafe_code)]), zero localhost HTTP sidecars.");
-                        ui.label("Repository: https://github.com/sandraschi/commscraft");
-                        ui.label("Email remains separate in emailops / email-mcp.");
+                        ui.label(tla!("Pure-Rust ArtCraft unified non-email communications cockpit & MCP server."));
+                        ui.label(tla!("100% Safe Rust (#![forbid(unsafe_code)]), zero localhost HTTP sidecars."));
+                        ui.label(tla!("Repository: https://github.com/sandraschi/commscraft"));
+                        ui.label(tla!("Email remains separate in emailops / email-mcp."));
                     });
                 });
         }

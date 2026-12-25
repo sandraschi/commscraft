@@ -61,7 +61,7 @@ fn in_process_parity_matches_l1_dispatch() {
 
 #[test]
 fn light_and_dark_skins_have_high_contrast() {
-    for skin in skins::SkinKind::ALL {
+    for skin in skins::SkinKind::all() {
         let p = palette_for(skin);
         let bg_luma = (u32::from(p.bg.r()) + u32::from(p.bg.g()) + u32::from(p.bg.b())) / 3;
         let txt_luma = (u32::from(p.text.r()) + u32::from(p.text.g()) + u32::from(p.text.b())) / 3;
@@ -97,7 +97,7 @@ fn headless_render_all_nine_pages_dark_and_light() {
     let mut state = AppState::new(Arc::new(engine), Arc::new(rt));
     let ctx = egui::Context::default();
 
-    for skin in skins::SkinKind::ALL {
+    for skin in skins::SkinKind::all() {
         state.skin = skin;
         apply_skin(&ctx, skin);
         let pal = palette_for(skin);

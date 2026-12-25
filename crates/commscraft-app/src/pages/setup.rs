@@ -33,14 +33,16 @@ impl AppState {
 
     fn change_token(&mut self, key: &'static str, label: &str, value: Option<String>) {
         let done = match &value {
-            Some(v) => secrets::store(key, v).map(|()| format!("{label} saved.")),
-            None => secrets::remove(key).map(|_| format!("{label} removed.")),
+            Some(v) => secrets::store(key, v).map(|()| tlf!("{label} saved.", "label" => label)),
+            None => secrets::remove(key).map(|_| tlf!("{label} removed.", "label" => label)),
         };
         self.setup.sources = None;
         self.setup.note = Some(match done {
             Ok(text) => match self.reload_engine() {
                 Ok(()) => Ok(text),
-                Err(e) => Err(format!("{text} Restart CommsCraft to use it: {e}")),
+                Err(e) => {
+                    Err(tlf!("{text} Restart CommsCraft to use it: {e}", "text" => text, "e" => e))
+                }
             },
             Err(e) => Err(e.to_string()),
         });
@@ -53,7 +55,7 @@ impl AppState {
             .set_setting(commscraft_core::llm::MODEL_SETTING, model);
         let done = saved.and_then(|()| self.reload_engine());
         self.setup.note = Some(match done {
-            Ok(()) => Ok(format!("AI features now use {model}.")),
+            Ok(()) => Ok(tlf!("AI features now use {model}.", "model" => model)),
             Err(e) => Err(e.to_string()),
         });
     }
@@ -70,11 +72,11 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
     }
 
     card_frame(ui, pal, Some(pal.accent), |ui| {
-        ui.label(RichText::new("Connect accounts").strong());
+        ui.label(RichText::new(tla!("Connect accounts")).strong());
         ui.label(
-            RichText::new(
-                "Tokens are kept in your system's credential store, not in a file or the database.",
-            )
+            RichText::new(tla!(
+                "Tokens are kept in your system's credential store, not in a file or the database."
+            ))
             .color(pal.muted),
         );
         for t in &TOKENS {
@@ -90,8 +92,10 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
             None => {}
         }
         ui.horizontal(|ui| {
-            ui.label("Then send your bot a message and say which account is yours:");
-            if ui.button("My Accounts").clicked() {
+            ui.label(tla!(
+                "Then send your bot a message and say which account is yours:"
+            ));
+            if ui.button(tla!("My Accounts")).clicked() {
                 state.page = Page::Bridge;
             }
         });
@@ -108,14 +112,14 @@ fn token_row(ui: &mut egui::Ui, state: &mut AppState, pal: Palette, t: &secrets:
         .unwrap_or(TokenSource::Missing);
     ui.add_space(4.0);
     ui.horizontal(|ui| {
-        ui.label(RichText::new(t.label).strong());
+        ui.label(RichText::new(crate::i18n::text(t.label)).strong());
         let (text, color) = match source {
-            TokenSource::Environment => ("set by the environment or .env", pal.ok),
-            TokenSource::Stored => ("saved", pal.ok),
-            TokenSource::Missing => ("not set", pal.muted),
+            TokenSource::Environment => (tla!("set by the environment or .env"), pal.ok),
+            TokenSource::Stored => (tla!("saved"), pal.ok),
+            TokenSource::Missing => (tla!("not set"), pal.muted),
         };
         ui.label(RichText::new(text).color(color));
-        if source == TokenSource::Stored && ui.small_button("Remove").clicked() {
+        if source == TokenSource::Stored && ui.small_button(tla!("Remove")).clicked() {
             state.change_token(t.key, t.label, None);
         }
     });
@@ -127,16 +131,20 @@ fn token_row(ui: &mut egui::Ui, state: &mut AppState, pal: Palette, t: &secrets:
         ui.add(
             egui::TextEdit::singleline(input)
                 .password(true)
-                .hint_text("paste the token")
+                .hint_text(tla!("paste the token"))
                 .desired_width(320.0),
         );
         let ready = !input.trim().is_empty();
-        let save = ui.add_enabled(ready, egui::Button::new("Save"));
+        let save = ui.add_enabled(ready, egui::Button::new(tla!("Save")));
         if save.clicked() {
             let value = std::mem::take(input);
             state.change_token(t.key, t.label, Some(value));
         }
-        ui.label(RichText::new(t.help).size(12.5).color(pal.muted));
+        ui.label(
+            RichText::new(crate::i18n::text(t.help))
+                .size(12.5)
+                .color(pal.muted),
+        );
     });
 }
 
@@ -144,7 +152,7 @@ fn model_card(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
     let current = state.engine.config.ollama_model.clone();
     let mut picked = None;
     ui.horizontal(|ui| {
-        ui.label(RichText::new("AI model").strong());
+        ui.label(RichText::new(tla!("AI model")).strong());
         egui::ComboBox::from_id_salt("ai_model")
             .selected_text(&current)
             .width(320.0)
@@ -152,7 +160,7 @@ fn model_card(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
                 for m in &state.setup.models {
                     let cloud = commscraft_core::llm::is_cloud_model(m);
                     let text = if cloud {
-                        format!("{m} (cloud)")
+                        tlf!("{model} (cloud)", "model" => m)
                     } else {
                         m.clone()
                     };
@@ -161,7 +169,7 @@ fn model_card(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
                     }
                 }
             });
-        if ui.button("Reload list").clicked() {
+        if ui.button(tla!("Reload list")).clicked() {
             state.spawn_ops("ai_models", "ai_models", json!({}));
         }
     });
@@ -170,11 +178,11 @@ fn model_card(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
     } else if !state.setup.models.is_empty()
         && !commscraft_core::llm::is_installed(&current, &state.setup.models)
     {
-        let text = format!("{current} is not installed, so AI features do not work. Pick another.");
+        let text = tlf!("{model} is not installed, so AI features do not work. Pick another.", "model" => current);
         ui.label(RichText::new(text).color(pal.err));
     }
     if commscraft_core::llm::is_cloud_model(&current) {
-        let text = "This model runs in the cloud: summaries send your messages there.";
+        let text = tla!("This model runs in the cloud: summaries send your messages there.");
         ui.label(RichText::new(text).color(pal.warn));
     }
     if let Some(m) = picked {

@@ -6,11 +6,11 @@ use crate::skins::{card_frame, Palette};
 use crate::state::AppState;
 
 pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
-    ui.heading("Today / Unified Inbox");
+    ui.heading(tla!("Today / Unified Inbox"));
     ui.label(
-        egui::RichText::new(
-            "Sanitized inbound messages across non-email adapters (7-day TTL default).",
-        )
+        egui::RichText::new(tla!(
+            "Sanitized inbound messages across non-email adapters (7-day TTL default)."
+        ))
         .color(pal.muted),
     );
     ui.add_space(8.0);
@@ -24,37 +24,37 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
         .filter(|a| a.status == "pending")
         .count();
 
-    ui.horizontal_wrapped(|ui| {
+    ui.columns(4, |cols| {
         kpi_card(
-            ui,
+            &mut cols[0],
             pal,
-            "CONFIGURED ADAPTERS",
+            &tla!("CONFIGURED ADAPTERS"),
             &format!("{configured_count}/{}", state.adapters.len()),
-            "Direct native Rust",
+            &tla!("Direct native Rust"),
             pal.accent,
         );
         kpi_card(
-            ui,
+            &mut cols[1],
             pal,
-            "INBOX CACHED",
+            &tla!("INBOX CACHED"),
             &state.inbound.len().to_string(),
-            "Sanitized WAL SQLite",
+            &tla!("Sanitized WAL SQLite"),
             pal.ok,
         );
         kpi_card(
-            ui,
+            &mut cols[2],
             pal,
-            "OUTBOX SENT / FAIL",
+            &tla!("OUTBOX SENT / FAIL"),
             &format!("{sent_count} / {fail_count}"),
-            "Durable delivery ledger",
+            &tla!("Durable delivery ledger"),
             if fail_count > 0 { pal.err } else { pal.ok },
         );
         kpi_card(
-            ui,
+            &mut cols[3],
             pal,
-            "PENDING APPROVALS",
+            &tla!("PENDING APPROVALS"),
             &pending_approvals.to_string(),
-            "Phone-in-the-loop gate",
+            &tla!("Phone-in-the-loop gate"),
             if pending_approvals > 0 {
                 pal.warn
             } else {
@@ -66,15 +66,15 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
 
     card_frame(ui, pal, Some(pal.accent), |ui| {
         ui.horizontal(|ui| {
-            let lbl = ui.label("Search:");
+            let lbl = ui.label(tla!("Search:"));
             ui.add(
                 egui::TextEdit::singleline(&mut state.inbox_search)
-                    .hint_text("Filter by author, channel, or text..."),
+                    .hint_text(tla!("Filter by author, channel, or text...")),
             )
             .labelled_by(lbl.id);
 
             if ui
-                .selectable_label(state.inbox_filter_adapter.is_none(), "All")
+                .selectable_label(state.inbox_filter_adapter.is_none(), tla!("All"))
                 .clicked()
             {
                 state.inbox_filter_adapter = None;
@@ -93,14 +93,14 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
                     state.refresh_local();
                 }
             }
-            if ui.button("FTS5 Search").clicked() && !state.inbox_search.trim().is_empty() {
+            if ui.button(tla!("FTS5 Search")).clicked() && !state.inbox_search.trim().is_empty() {
                 state.spawn_ops(
                     "fts5_search",
                     "search",
                     json!({ "query": state.inbox_search, "limit": 30 }),
                 );
             }
-            if ui.button("Prune Expired").clicked() {
+            if ui.button(tla!("Prune Expired")).clicked() {
                 state.spawn_ops("inbox_prune", "inbox_prune", json!({}));
             }
         });
@@ -109,7 +109,7 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
     ui.add_space(8.0);
 
     card_frame(ui, pal, Some(pal.ok), |ui| {
-        ui.label(egui::RichText::new("Quick Reply / Send").strong());
+        ui.label(egui::RichText::new(tla!("Quick Reply / Send")).strong());
         ui.horizontal(|ui| {
             for kind in [
                 AdapterKind::Discord,
@@ -120,7 +120,7 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
             }
         });
         ui.horizontal(|ui| {
-            let t_lbl = ui.label("Target ID:");
+            let t_lbl = ui.label(tla!("Target ID:"));
             ui.add(
                 egui::TextEdit::singleline(&mut state.quick_reply_target)
                     .hint_text("channel_id or chat_id"),
@@ -128,13 +128,13 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
             .labelled_by(t_lbl.id);
         });
         ui.horizontal(|ui| {
-            let m_lbl = ui.label("Message:");
+            let m_lbl = ui.label(tla!("Message:"));
             ui.add(
                 egui::TextEdit::singleline(&mut state.quick_reply_text)
-                    .hint_text("Write reply..."),
+                    .hint_text(tla!("Write reply...")),
             )
             .labelled_by(m_lbl.id);
-            if ui.button("Send").clicked() {
+            if ui.button(tla!("Send")).clicked() {
                 let adapter = state.quick_reply_adapter.as_str().to_string();
                 let target = state.quick_reply_target.clone();
                 let text = state.quick_reply_text.clone();
@@ -144,7 +144,7 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
                     json!({ "adapter": adapter, "target_id": target, "text": text }),
                 );
             }
-            if ui.button("Dry Run").clicked() {
+            if ui.button(tla!("Dry Run")).clicked() {
                 let adapter = state.quick_reply_adapter.as_str().to_string();
                 let target = state.quick_reply_target.clone();
                 let text = state.quick_reply_text.clone();
@@ -166,7 +166,7 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
         .id_salt("today_inbox_scroll")
         .show(ui, |ui| {
             if state.inbound.is_empty() {
-                ui.label("No inbound messages cached yet.");
+                ui.label(tla!("No inbound messages cached yet."));
                 return;
             }
             for item in state.inbound.clone() {
@@ -181,7 +181,7 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
                     ui.horizontal(|ui| {
                         adapter_pill(ui, item.adapter);
                         ui.label(format!("#{}", item.channel_id));
-                        ui.label(format!("by {}", item.author_name));
+                        ui.label(tlf!("by {name}", "name" => item.author_name));
                         ui.label(egui::RichText::new(&item.received_at).color(pal.muted));
                     });
                     ui.label(&item.text);
@@ -194,7 +194,7 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
 /// Zero-dependency GPU canvas bar chart for hourly inbound message telemetry.
 fn show_hourly_chart(ui: &mut egui::Ui, buckets: &[(String, i64)], pal: Palette) {
     card_frame(ui, pal, Some(pal.accent), |ui| {
-        ui.label(egui::RichText::new("Hourly Message Activity (SQLite Telemetry)").strong());
+        ui.label(egui::RichText::new(tla!("Hourly Message Activity (SQLite Telemetry)")).strong());
         let desired = egui::vec2(ui.available_width().max(240.0), 86.0);
         let (rect, resp) = ui.allocate_exact_size(desired, egui::Sense::hover());
         let painter = ui.painter_at(rect);
@@ -210,7 +210,7 @@ fn show_hourly_chart(ui: &mut egui::Ui, buckets: &[(String, i64)], pal: Palette)
             painter.text(
                 rect.center(),
                 egui::Align2::CENTER_CENTER,
-                "No hourly inbound activity recorded yet.",
+                tla!("No hourly inbound activity recorded yet."),
                 egui::FontId::proportional(13.5),
                 pal.muted,
             );
@@ -233,7 +233,7 @@ fn show_hourly_chart(ui: &mut egui::Ui, buckets: &[(String, i64)], pal: Palette)
             painter.rect_filled(bar, egui::CornerRadius::same(3), pal.accent);
             if let Some(pos) = resp.hover_pos() {
                 if bar.expand(4.0).contains(pos) {
-                    hover_tip = Some(format!("{label}: {val} msgs"));
+                    hover_tip = Some(tlf!("{hour}: {n} messages", "hour" => label, "n" => val));
                 }
             }
         }

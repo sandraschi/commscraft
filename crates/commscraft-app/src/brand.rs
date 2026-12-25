@@ -140,15 +140,17 @@ pub fn kpi_card(
     accent: Color32,
 ) {
     card_frame(ui, pal, Some(accent), |ui| {
-        ui.set_min_width(148.0);
-        ui.label(egui::RichText::new(label).size(12.0).color(pal.muted));
-        ui.label(
-            egui::RichText::new(value)
-                .size(24.0)
-                .strong()
-                .color(pal.text),
-        );
-        ui.label(egui::RichText::new(sub).size(11.5).color(pal.muted));
+        ui.set_min_size(egui::vec2(ui.available_width(), 72.0));
+        ui.with_layout(egui::Layout::top_down(egui::Align::LEFT), |ui| {
+            ui.label(egui::RichText::new(label).size(12.0).color(pal.muted));
+            ui.label(
+                egui::RichText::new(value)
+                    .size(24.0)
+                    .strong()
+                    .color(pal.text),
+            );
+            ui.label(egui::RichText::new(sub).size(11.5).color(pal.muted));
+        });
     });
 }
 

@@ -14,7 +14,7 @@ use crate::pages;
 use crate::skins::{apply_skin, palette_for, SkinKind};
 use crate::state::{AppState, AsyncReply, Page};
 
-type TestResult = Result<(), Box<dyn std::error::Error>>;
+pub type TestResult = Result<(), Box<dyn std::error::Error>>;
 
 /// Telegram mock on a plain thread; accepts every call.
 fn telegram_mock(status: u16) -> std::io::Result<String> {
@@ -37,7 +37,7 @@ fn telegram_mock(status: u16) -> std::io::Result<String> {
     Ok(format!("http://{addr}"))
 }
 
-fn state(status: u16) -> Result<AppState, Box<dyn std::error::Error>> {
+pub fn state(status: u16) -> Result<AppState, Box<dyn std::error::Error>> {
     let mut cfg = CommsConfig::for_test(PathBuf::from(":memory:"));
     cfg.telegram_token = Some("1:tok".to_string());
     cfg.telegram_api_base = telegram_mock(status)?;
@@ -59,18 +59,22 @@ fn state(status: u16) -> Result<AppState, Box<dyn std::error::Error>> {
     Ok(AppState::new(Arc::new(engine), Arc::new(rt)))
 }
 
-fn harness(state: AppState, skin: SkinKind) -> Harness<'static, AppState> {
+pub fn harness(state: AppState, skin: SkinKind) -> Harness<'static, AppState> {
+    let mut fonts = false;
     Harness::builder()
         .with_size(egui::vec2(1100.0, 720.0))
         .build_ui_state(
             move |ui, s: &mut AppState| {
+                // The window gets this from eframe; the harness has no system fonts of its own.
+                if !std::mem::replace(&mut fonts, true) {
+                    ui.ctx().add_font_provider(Arc::new(
+                        egui_system_font_provider::SystemFontProvider::new(),
+                    ));
+                }
                 apply_skin(ui.ctx(), skin);
                 s.poll_replies(true);
-                match s.page {
-                    Page::Needs => pages::needs::show(ui, s, palette_for(skin)),
-                    Page::Settings => pages::settings::show(ui, s, palette_for(skin)),
-                    _ => pages::chats_view::show(ui, s, palette_for(skin)),
-                }
+                pages::show(ui, s, palette_for(skin));
+                crate::welcome::show(ui.ctx(), s, palette_for(skin));
             },
             state,
         )
@@ -94,7 +98,7 @@ fn open_a_chat_read_it_and_reply_with_enter() -> TestResult {
     h.run_steps(3);
     assert_eq!(h.state().chats.unread(), 1);
 
-    h.get_by_label("Open Joe Mocky").click();
+    h.get_by_label(&row_of("Joe Mocky")).click();
     assert!(settle(&mut h, |s| s.chats.lines.len() == 1));
     assert_eq!(h.state().chats.unread(), 0, "opening a chat marks it read");
 
@@ -118,7 +122,7 @@ fn open_a_chat_read_it_and_reply_with_enter() -> TestResult {
 fn a_failed_send_keeps_the_text_and_explains() -> TestResult {
     let mut h = harness(state(500)?, SkinKind::CrispLight);
     h.run_steps(3);
-    h.get_by_label("Open Hannes Mockinger").click();
+    h.get_by_label(&row_of("Hannes Mockinger")).click();
     h.run_steps(3);
     h.get_by_role(egui::Role::MultilineTextInput).focus();
     h.run_steps(2);
@@ -237,10 +241,6 @@ fn screenshots() -> TestResult {
             store.store_inbound(AdapterKind::Discord, chan, author, name, text, 7)?;
         }
         let mut h = harness(s, skin);
-        // The window gets this from eframe; the harness has no system fonts of its own.
-        h.ctx.add_font_provider(Arc::new(
-            egui_system_font_provider::SystemFontProvider::new(),
-        ));
         h.run_steps(2);
         h.state_mut().open_chat(AdapterKind::Discord, "11");
         assert!(settle(&mut h, |s| s.chats.lines.len() == 5));
@@ -287,6 +287,31 @@ fn screenshots() -> TestResult {
         let target = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../target");
         h.render()?
             .save(target.join(name.replace("chats", "settings")))?;
+
+        // Settings are left out: they show which tokens this machine has.
+        for (page, file) in [(Page::Calls, "calls"), (Page::Today, "welcome")] {
+            let s = h.state_mut();
+            s.page = page;
+            s.welcome.open = file == "welcome";
+            h.run_steps(3);
+            h.render()?.save(dir.join(name.replace("chats", file)))?;
+        }
+        for (code, _) in &crate::i18n::OFFERED[1..] {
+            crate::i18n::set(code);
+            h.state_mut().welcome.open = true;
+            h.run_steps(3);
+            let file = name.replace("chats", &format!("welcome-{code}"));
+            h.render()?.save(target.join(file))?;
+            h.state_mut().welcome.open = false;
+            h.run_steps(3);
+            let file = name.replace("chats", &format!("today-{code}"));
+            h.render()?.save(target.join(file))?;
+        }
+        crate::i18n::set("en");
     }
     Ok(())
+}
+
+fn row_of(name: &str) -> String {
+    format!("Open {name}")
 }
