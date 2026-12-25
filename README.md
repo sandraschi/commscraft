@@ -44,8 +44,9 @@ Pure-Rust ArtCraft unified communications cockpit and MCP server covering **all 
 | Microsoft Teams Bridge (Adaptive Card Incoming Webhook / Workflow URL) | Partial | Outbound send implemented; history pull returns explicit `not_implemented` |
 | WhatsApp Cloud API Bridge (`POST /{phone_number_id}/messages`) | Partial | Outbound send implemented; history pull returns explicit `not_implemented` |
 | L2 MCP `2024-11-05` stdio server + `--json` CLI + bundled `skill://commscraft` MCP resource & `commscraft_skill_read` tool + `skills` CLI | Implemented | `commscraft_ops` + `commscraft_discord` + `commscraft_skill_read` + `resources/list`/`read` (`-32002`) |
-| L3 `egui`/`eframe` Desktop Cockpit (12 pages, Chats messenger page, Needs me page, Chat Dock `Ctrl+J`, Broadcast Prism SVG + GPU brand mark, 64x64 native icon, 4 studio skins, vector rail icons, Today KPI strip, per-adapter pills, 10-item Craft Menu Bar + `switch_on_hover` + Tabbed Help Center + `HELP.md` + `Ctrl+B` sidebar + `F1` shortcuts, GPU telemetry chart, `ui.json` prefs, `Ctrl+K`, `Ctrl+Wheel`, `--smoke`, `#![forbid(unsafe_code)]`) | Implemented | Zero localhost HTTP ports |
+| L3 `egui`/`eframe` Desktop Cockpit (13 pages, Chats messenger page, Needs me page, Chat Dock `Ctrl+J`, Broadcast Prism SVG + GPU brand mark, 64x64 native icon, 4 studio skins, vector rail icons, Today KPI strip, per-adapter pills, 10-item Craft Menu Bar + `switch_on_hover` + Tabbed Help Center + `HELP.md` + `Ctrl+B` sidebar + `F1` shortcuts, GPU telemetry chart, `ui.json` prefs, `Ctrl+K`, `Ctrl+Wheel`, `--smoke`, `#![forbid(unsafe_code)]`) | Implemented | Zero localhost HTTP ports |
 | Release Packaging (`scripts/release.ps1`, `installer/installer.nsi`, plain exes + NSIS setup + `SHA256SUMS.txt`) | Implemented | Current-user NSIS, no admin UAC |
+| Calls page (sound, cameras of others, chat, hands, waiting room, screen and window sharing, browser guests) | Partial | [MeetCraft](https://github.com/libr3andr3/meetcraft) by yaya.tech, see [ATTRIBUTION.md](ATTRIBUTION.md). Needs a meeting server, a separate program. No echo cancellation: use headphones. On Windows no own camera and no remote control yet. Not on macOS. Not yet tried between two computers |
 
 ![Chats page with mock data](docs/screenshots/chats-dark.png)
 
@@ -71,6 +72,16 @@ cargo run -p commscraft-mcp -- tool commscraft_ops --operation status --json
 just smoke
 just run
 ```
+
+## Calls
+
+The **Calls** page starts and joins meetings on a meeting server, which one person in the group runs. It is a separate program from [our MeetCraft fork](https://github.com/sandraschi/meetcraft):
+
+```powershell
+cargo run --release -p meetcraft-server -- --bind 192.168.1.20:7400
+```
+
+Put that address in **Settings** on the Calls page, choose **New meeting**, and send the invitation. People without CommsCraft join in a browser. The app itself opens no port; the server does (7400, 7401 UDP, 7443). On the plain port the passcode travels unencrypted, so keep to a network you trust, or follow the fork's README for the internet.
 
 ## Configuration notes
 

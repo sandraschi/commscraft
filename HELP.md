@@ -36,7 +36,8 @@ Follow this 5-step first-run tour to verify your setup safely:
 - **Chats** is the start page: pick a conversation on the left, read it in the middle, reply below (`Enter` sends, `Shift+Enter` starts a new line). **Sync** fetches the channel list. Telegram offers no such list, so its chats appear once someone writes to the bot. Matrix, Bluesky, Mastodon, Signal, Teams and WhatsApp are not in Chats yet.
 - **Needs me** lists what waits for you: approvals, mentions and direct messages, failed CI runs. A mention disappears once you read its chat. **Catch me up** summarizes unread conversations with your local model.
 - **Approve from your phone**: add your account under **Bridge & Rules > My Accounts**. On Telegram, write to the bot once first; it may not start a conversation. Then tap a button, or send `!pending`, `!approve <code>` or `!reject <code>`. CommsCraft must be running to receive your answer.
-- Navigate all 12 pages via the left sidebar rail (toggleable with `Ctrl+B`), `View` menu, or `Ctrl+K` Command Palette.
+- **Calls** starts and joins meetings. It needs a meeting server; its address goes into **Settings** on that page. Use headphones, there is no echo cancellation. A call goes on while you look at other pages.
+- Navigate all 13 pages via the left sidebar rail (toggleable with `Ctrl+B`), `View` menu, or `Ctrl+K` Command Palette.
 - Press `Ctrl+J` (or `Window > Chat Dock`) for the local-first AI assistant with confirm cards.
 - Press `F1` or `Ctrl+/` for Keyboard Shortcuts; use `Ctrl + MouseWheel` to zoom (`60% - 250%`).
 

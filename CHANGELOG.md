@@ -2,6 +2,11 @@
 
 All notable changes to `commscraft` are documented in this file.
 
+## [Unreleased]
+
+### Added
+- **Calls page**: MeetCraft's meetings (by yaya.tech, see `ATTRIBUTION.md`) inside CommsCraft, built from a fixed commit of our fork. Nothing runs until the page is opened; a call goes on while other pages are shown. Settings are kept in `calls.json` beside `ui.json`. Not available on macOS yet.
+
 ## [0.12.0] - 2026-12-23
 
 ### Added

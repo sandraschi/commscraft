@@ -41,6 +41,11 @@ Pure-Rust ArtCraft unified communications cockpit and MCP server covering all re
 - `pages/chats.rs` holds state and actions, `pages/chats_view.rs` only draws. UI behaviour is tested through real widgets in `chats_tests.rs` (egui_kittest).
 - After a visual change, render the screenshots and look at them: `cargo test -p commscraft-app screenshots -- --ignored` (from a Windows service session set `WGPU_BACKEND=vulkan`). Mock data only.
 
+## Calls page
+
+- `pages/calls.rs` only hosts MeetCraft's crates (`meetcraft-*`, a fixed commit of our fork). Change the meeting code in the fork, then move `rev`. Keep the credits in `ATTRIBUTION.md`.
+- Tests use no microphone, no speakers and no saved settings.
+
 ## Verification
 
 - Mock-server tests prove the code matches our reading of each API, not the API. Do not describe an adapter as verified until `COMMSCRAFT_LIVE=1 cargo test -p commscraft-core --test live_smoke_tests -- --nocapture` has passed for it with real credentials (read-only identity checks, skipped by default).
