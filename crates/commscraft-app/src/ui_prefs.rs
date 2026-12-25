@@ -14,6 +14,9 @@ pub struct UiPrefs {
     pub autostart_listeners: bool,
     #[serde(default = "on")]
     pub desktop_notifications: bool,
+    /// Language code; empty means the language of the system.
+    #[serde(default)]
+    pub language: String,
 }
 
 fn on() -> bool {
@@ -27,27 +30,18 @@ impl Default for UiPrefs {
             zoom_factor: 1.0,
             autostart_listeners: true,
             desktop_notifications: true,
+            language: String::new(),
         }
     }
 }
 
 impl UiPrefs {
     pub fn skin_kind(&self) -> SkinKind {
-        match self.skin.as_str() {
-            "crisp_light" => SkinKind::CrispLight,
-            "midnight_indigo" => SkinKind::MidnightIndigo,
-            "warm_sand" => SkinKind::WarmSand,
-            _ => SkinKind::SlateDark,
-        }
+        SkinKind::from_code(&self.skin)
     }
 
     pub fn set_skin_kind(&mut self, skin: SkinKind) {
-        self.skin = match skin {
-            SkinKind::SlateDark => "slate_dark".to_string(),
-            SkinKind::CrispLight => "crisp_light".to_string(),
-            SkinKind::MidnightIndigo => "midnight_indigo".to_string(),
-            SkinKind::WarmSand => "warm_sand".to_string(),
-        };
+        self.skin = skin.code();
     }
 
     pub fn load() -> Self {

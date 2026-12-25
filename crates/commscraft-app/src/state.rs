@@ -18,6 +18,7 @@ use crate::pages::needs::NeedsUi;
 use crate::pages::setup::SetupUi;
 use crate::skins::SkinKind;
 use crate::ui_prefs::UiPrefs;
+use crate::welcome::Welcome;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum HelpDialog {
@@ -60,6 +61,11 @@ impl Page {
         Self::Social,
         Self::Settings,
     ];
+
+    /// The name in the language in use; `label` is the English one, for ids and results.
+    pub fn title(self) -> String {
+        crate::i18n::text(self.label())
+    }
 
     pub fn label(self) -> &'static str {
         match self {
@@ -118,6 +124,7 @@ pub struct AppState {
     pub owners: Vec<OwnerRecord>,
     pub live: LiveHub,
     pub calls: Calls,
+    pub welcome: Welcome,
     pub owner_adapter: AdapterKind,
     pub owner_id: String,
     pub sched_name: String,
@@ -245,6 +252,7 @@ impl AppState {
             owners: Vec::new(),
             live: LiveHub::default(),
             calls: Calls::default(),
+            welcome: Welcome::default(),
             owner_adapter: AdapterKind::Discord,
             owner_id: String::new(),
             sched_name: String::new(),
@@ -348,6 +356,12 @@ impl AppState {
     pub fn save_prefs(&mut self, zoom: f32) {
         self.prefs.set_skin_kind(self.skin);
         self.prefs.zoom_factor = zoom.clamp(0.6, 2.5);
+        self.prefs.save();
+    }
+
+    pub fn choose_language(&mut self, code: &str) {
+        crate::i18n::set(code);
+        self.prefs.language = code.to_string();
         self.prefs.save();
     }
 

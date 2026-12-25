@@ -18,6 +18,9 @@ tokio.workspace = true
 chrono.workspace = true
 eframe.workspace = true
 egui.workspace = true
+# The suite's shared skins (CRAFT_SHARED_CRATES) and its translation engine.
+craft-biz-ui = { git = "https://github.com/sandraschi/craft-biz", tag = "v0.3.11", default-features = false }
+craft-i18n = { git = "https://github.com/storytold/craft-libs", rev = "249a41bd9306a1b34330ac94e596a1a8b881378a" }
 notify-rust.workspace = true
 
 # The meeting code of MeetCraft by yaya.tech, from our fork (see ATTRIBUTION.md). Not on macOS yet.

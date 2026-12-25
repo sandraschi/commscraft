@@ -1,3 +1,4 @@
+use craft_biz_ui::skins::SkinId;
 use egui::{Color32, CornerRadius, FontFamily, FontId, Stroke, StrokeKind, TextStyle, Visuals};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -6,15 +7,42 @@ pub enum SkinKind {
     CrispLight,
     MidnightIndigo,
     WarmSand,
+    /// One of the suite's shared skins.
+    Suite(SkinId),
 }
 
 impl SkinKind {
-    pub const ALL: [Self; 4] = [
+    pub const OWN: [Self; 4] = [
         Self::SlateDark,
         Self::CrispLight,
         Self::MidnightIndigo,
         Self::WarmSand,
     ];
+
+    /// CommsCraft's own skins, then the suite's.
+    pub fn all() -> impl Iterator<Item = Self> {
+        Self::OWN
+            .into_iter()
+            .chain(SkinId::ALL.iter().copied().map(Self::Suite))
+    }
+
+    /// The name in `ui.json`.
+    pub fn code(self) -> String {
+        match self {
+            Self::SlateDark => "slate_dark".to_string(),
+            Self::CrispLight => "crisp_light".to_string(),
+            Self::MidnightIndigo => "midnight_indigo".to_string(),
+            Self::WarmSand => "warm_sand".to_string(),
+            Self::Suite(id) => format!("suite:{id:?}"),
+        }
+    }
+
+    /// An unknown name gives the default skin.
+    pub fn from_code(code: &str) -> Self {
+        Self::all()
+            .find(|s| s.code() == code)
+            .unwrap_or(Self::SlateDark)
+    }
 
     pub fn label(self) -> &'static str {
         match self {
@@ -22,11 +50,16 @@ impl SkinKind {
             Self::CrispLight => "Crisp Paper",
             Self::MidnightIndigo => "Midnight Indigo",
             Self::WarmSand => "Warm Sand",
+            Self::Suite(id) => id.label(),
         }
     }
 
     pub fn is_dark(self) -> bool {
-        matches!(self, Self::SlateDark | Self::MidnightIndigo)
+        match self {
+            Self::SlateDark | Self::MidnightIndigo => true,
+            Self::CrispLight | Self::WarmSand => false,
+            Self::Suite(id) => !id.is_light(),
+        }
     }
 }
 
@@ -99,6 +132,28 @@ pub fn palette_for(skin: SkinKind) -> Palette {
             warn: Color32::from_rgb(180, 83, 9),
             err: Color32::from_rgb(185, 28, 28),
         },
+        SkinKind::Suite(id) => {
+            let p = id.palette(id.recommended_decor());
+            let [r, g, b, _] = p.accent_a.to_array();
+            Palette {
+                bg: p.canvas,
+                rail: p.chassis,
+                card: p.card_fill,
+                border: p.card_border,
+                text: p.text_primary,
+                muted: p.text_secondary,
+                accent: p.accent_a,
+                accent_soft: Color32::from_rgba_unmultiplied(
+                    r,
+                    g,
+                    b,
+                    if p.is_light { 28 } else { 40 },
+                ),
+                ok: p.accent_ok,
+                warn: p.accent_warn,
+                err: craft_biz_ui::theme::tone_solid(craft_biz_ui::Tone::Danger, !p.is_light),
+            }
+        }
     }
 }
 
@@ -208,7 +263,9 @@ pub fn theme_toggle_button(ui: &mut egui::Ui, skin: &mut SkinKind) -> bool {
             painter.circle_filled(center + egui::vec2(3.0, -2.2), 5.5, visuals.bg_fill);
         }
     }
-    let clicked = resp.on_hover_text("Toggle Light / Dark theme").clicked();
+    let clicked = resp
+        .on_hover_text(tla!("Toggle Light / Dark theme"))
+        .clicked();
     if clicked {
         *skin = if skin.is_dark() {
             SkinKind::CrispLight

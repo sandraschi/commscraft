@@ -7,6 +7,9 @@
     clippy::todo
 )]
 
+#[macro_use]
+mod i18n;
+
 mod brand;
 mod chat_dock;
 mod desktop;
@@ -18,6 +21,7 @@ mod palette;
 mod skins;
 mod state;
 mod ui_prefs;
+mod welcome;
 
 use std::process::ExitCode;
 use std::sync::Arc;
@@ -41,6 +45,8 @@ impl CommsCraftApp {
     ) -> Self {
         let mut state = AppState::new(engine, runtime);
         state.go_live(ctx);
+        i18n::set(&state.prefs.language);
+        state.welcome.at_startup();
         Self {
             state,
             initialized: false,
@@ -80,6 +86,9 @@ impl eframe::App for CommsCraftApp {
         }) {
             self.state.help_dialog = Some(state::HelpDialog::Shortcuts);
         }
+        if ctx.input(|i| i.modifiers.command && i.key_pressed(egui::Key::Comma)) {
+            self.state.page = Page::Settings;
+        }
         if self.state.palette_open && ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
             self.state.palette_open = false;
         }
@@ -97,18 +106,18 @@ impl eframe::App for CommsCraftApp {
                         .size(15.5),
                 );
                 ui.label(egui::RichText::new("/").color(pal.muted));
-                ui.label(egui::RichText::new(self.state.page.label()).color(pal.accent));
+                ui.label(egui::RichText::new(self.state.page.title()).color(pal.accent));
                 ui.separator();
-                if ui.button("Command Palette [Ctrl+K]").clicked() {
+                if ui.button(tla!("Command Palette [Ctrl+K]")).clicked() {
                     self.state.palette_open = true;
                 }
                 if ui
-                    .selectable_label(self.state.chat.open, "Chat [Ctrl+J]")
+                    .selectable_label(self.state.chat.open, tla!("Chat [Ctrl+J]"))
                     .clicked()
                 {
                     self.state.chat.open = !self.state.chat.open;
                 }
-                if ui.button("Refresh").clicked() {
+                if ui.button(tla!("Refresh")).clicked() {
                     self.state.refresh_local();
                 }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -118,7 +127,7 @@ impl eframe::App for CommsCraftApp {
                     let zoom_pct = (ctx.zoom_factor() * 100.0).round() as i32;
                     if ui
                         .button(format!("{zoom_pct}%"))
-                        .on_hover_text("Click to reset zoom to 100%")
+                        .on_hover_text(tla!("Click to reset zoom to 100%"))
                         .clicked()
                     {
                         ctx.set_zoom_factor(1.0);
@@ -138,12 +147,7 @@ impl eframe::App for CommsCraftApp {
                 ui.label(&self.state.status_line);
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     ui.label(
-                        egui::RichText::new(format!(
-                            "Inbox: {} | Outbox: {} | Approvals: {}",
-                            self.state.inbound.len(),
-                            self.state.outbox.len(),
-                            self.state.approvals.len()
-                        ))
+                        egui::RichText::new(tlf!("Inbox: {inbox} | Outbox: {outbox} | Approvals: {approvals}", "inbox" => self.state.inbound.len(), "outbox" => self.state.outbox.len(), "approvals" => self.state.approvals.len()))
                         .color(pal.muted),
                     );
                 });
@@ -162,9 +166,9 @@ impl eframe::App for CommsCraftApp {
                 )
                 .show(ui, |ui| {
                     let groups: [(&str, &[Page]); 3] = [
-                        ("MESSAGES", &[Page::Chats, Page::Calls, Page::Needs]),
+                        ("Messages", &[Page::Chats, Page::Calls, Page::Needs]),
                         (
-                            "ADMIN",
+                            "Admin",
                             &[
                                 Page::Today,
                                 Page::Outbox,
@@ -175,7 +179,7 @@ impl eframe::App for CommsCraftApp {
                             ],
                         ),
                         (
-                            "PLATFORM TOOLS",
+                            "Platform tools",
                             &[Page::Discord, Page::Telegram, Page::Slack, Page::Social],
                         ),
                     ];
@@ -184,7 +188,7 @@ impl eframe::App for CommsCraftApp {
                             ui.add_space(8.0);
                         }
                         ui.label(
-                            egui::RichText::new(*heading)
+                            egui::RichText::new(i18n::text(heading).to_uppercase())
                                 .size(11.0)
                                 .strong()
                                 .color(pal.muted),
@@ -213,11 +217,11 @@ impl eframe::App for CommsCraftApp {
                                         };
                                         let label =
                                             if page == Page::Calls && self.state.calls.active() {
-                                                format!("{} (on)", page.label())
+                                                tlf!("{page} (on)", "page" => page.title())
                                             } else if waiting > 0 {
-                                                format!("{} ({waiting})", page.label())
+                                                format!("{} ({waiting})", page.title())
                                             } else {
-                                                page.label().to_string()
+                                                page.title()
                                             };
                                         let txt = egui::RichText::new(label).color(if active {
                                             pal.text
@@ -253,15 +257,12 @@ impl eframe::App for CommsCraftApp {
                     ui.separator();
                     let configured = self.state.adapters.iter().filter(|a| a.configured).count();
                     ui.label(
-                        egui::RichText::new(format!(
-                            "Adapters: {configured}/{} active",
-                            self.state.adapters.len()
-                        ))
+                        egui::RichText::new(tlf!("Adapters: {configured}/{all} active", "configured" => configured, "all" => self.state.adapters.len()))
                         .size(12.0)
                         .color(pal.muted),
                     );
                     ui.label(
-                        egui::RichText::new("Zero HTTP sidecars | Email: emailops")
+                        egui::RichText::new(tla!("Zero HTTP sidecars | Email: emailops"))
                             .size(11.5)
                             .color(pal.muted),
                     );
@@ -293,26 +294,12 @@ impl eframe::App for CommsCraftApp {
         );
 
         egui::CentralPanel::default().show(ui, |ui| {
-            match self.state.page {
-                Page::Chats => pages::chats_view::show(ui, &mut self.state, pal),
-                Page::Calls => pages::calls::show(ui, &mut self.state, pal),
-                Page::Needs => pages::needs::show(ui, &mut self.state, pal),
-                Page::Today => pages::today::show(ui, &mut self.state, pal),
-                Page::Outbox => pages::outbox::show(ui, &mut self.state, pal),
-                Page::Fleet => pages::fleet::show(ui, &mut self.state, pal),
-                Page::Bridge => pages::bridge::show(ui, &mut self.state, pal),
-                Page::AiBiz => pages::ai_biz::show(ui, &mut self.state, pal),
-                Page::Discord => pages::discord::show(ui, &mut self.state, pal),
-                Page::Telegram => pages::channels::show_telegram(ui, &mut self.state, pal),
-                Page::Slack => pages::channels::show_slack(ui, &mut self.state, pal),
-                Page::Social => pages::social::show(ui, &mut self.state, pal),
-                Page::Settings => pages::settings::show(ui, &mut self.state, pal),
-            }
+            pages::show(ui, &mut self.state, pal);
 
             let is_admin = !matches!(self.state.page, Page::Chats | Page::Calls | Page::Needs);
             if is_admin && !self.state.last_json.is_empty() {
                 ui.separator();
-                ui.collapsing("Last Response JSON", |ui| {
+                ui.collapsing(tla!("Last Response JSON"), |ui| {
                     egui::ScrollArea::vertical()
                         .id_salt("last_json_scroll")
                         .max_height(140.0)
@@ -323,6 +310,7 @@ impl eframe::App for CommsCraftApp {
             }
 
             palette::show_command_palette(ui, &mut self.state, pal);
+            welcome::show(ui.ctx(), &mut self.state, pal);
             help_center::show_help_dialog(
                 ui,
                 &mut self.state.help_dialog,
@@ -403,3 +391,5 @@ fn main() -> ExitCode {
 mod chats_tests;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod welcome_tests;
