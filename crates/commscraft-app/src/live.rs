@@ -140,23 +140,26 @@ impl Drop for LiveHub {
 /// One-line, human-readable state plus whether it is good, bad or neutral.
 pub fn describe(status: &ListenerStatus) -> (String, Tone) {
     match &status.state {
-        ListenerState::Off => ("Off".to_string(), Tone::Neutral),
-        ListenerState::NotConfigured { hint } => (format!("Not set up: {hint}"), Tone::Neutral),
-        ListenerState::Connecting => ("Connecting...".to_string(), Tone::Warn),
+        ListenerState::Off => (tla!("Off"), Tone::Neutral),
+        ListenerState::NotConfigured { hint } => {
+            (tlf!("Not set up: {hint}", "hint" => hint), Tone::Neutral)
+        }
+        ListenerState::Connecting => (tla!("Connecting..."), Tone::Warn),
         ListenerState::Connected => (
             match status.last_event_at {
-                Some(t) => format!(
-                    "Connected, last message {}",
-                    t.with_timezone(&chrono::Local).format("%H:%M")
-                ),
-                None => "Connected".to_string(),
+                Some(t) => {
+                    tlf!("Connected, last message {when}", "when" => t.with_timezone(&chrono::Local).format("%H:%M")
+                    )
+                }
+                None => tla!("Connected"),
             },
             Tone::Good,
         ),
-        ListenerState::Retrying { in_secs, error } => {
-            (format!("Retrying in {in_secs}s: {error}"), Tone::Warn)
-        }
-        ListenerState::Failed { error } => (format!("Stopped: {error}"), Tone::Bad),
+        ListenerState::Retrying { in_secs, error } => (
+            tlf!("Retrying in {secs}s: {error}", "secs" => in_secs, "error" => error),
+            Tone::Warn,
+        ),
+        ListenerState::Failed { error } => (tlf!("Stopped: {error}", "error" => error), Tone::Bad),
     }
 }
 

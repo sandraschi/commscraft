@@ -4,23 +4,23 @@ use crate::skins::{card_frame, Palette};
 use crate::state::AppState;
 
 pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
-    ui.heading("Matrix & Social (Bluesky / Mastodon)");
-    ui.label("Direct native Rust Tier-1 adapters: Matrix Client-Server v3, AT Protocol (Bluesky), and Mastodon REST v1.");
+    ui.heading(tla!("Matrix & Social (Bluesky / Mastodon)"));
+    ui.label(tla!("Direct native Rust Tier-1 adapters: Matrix Client-Server v3, AT Protocol (Bluesky), and Mastodon REST v1."));
     ui.add_space(8.0);
 
     egui::ScrollArea::vertical()
         .id_salt("social_scroll")
         .show(ui, |ui| {
             card_frame(ui, pal, Some(pal.accent), |ui| {
-                ui.label(egui::RichText::new("Matrix Room").strong());
+                ui.label(egui::RichText::new(tla!("Matrix Room")).strong());
                 ui.horizontal(|ui| {
-                    let r_lbl = ui.label("Room ID:");
+                    let r_lbl = ui.label(tla!("Room ID:"));
                     ui.add(
                         egui::TextEdit::singleline(&mut state.matrix_room_id)
                             .hint_text("!roomid:matrix.org"),
                     )
                     .labelled_by(r_lbl.id);
-                    if ui.button("Load Recent").clicked() {
+                    if ui.button(tla!("Load Recent")).clicked() {
                         state.spawn_ops(
                             "matrix_recent",
                             "fetch_recent",
@@ -33,13 +33,13 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
                     }
                 });
                 ui.horizontal(|ui| {
-                    let m_lbl = ui.label("Message:");
+                    let m_lbl = ui.label(tla!("Message:"));
                     ui.add(
                         egui::TextEdit::singleline(&mut state.matrix_text)
-                            .hint_text("Send message to Matrix room..."),
+                            .hint_text(tla!("Send message to Matrix room...")),
                     )
                     .labelled_by(m_lbl.id);
-                    if ui.button("Send").clicked() {
+                    if ui.button(tla!("Send")).clicked() {
                         state.spawn_ops(
                             "matrix_send",
                             "send",
@@ -50,7 +50,7 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
                             }),
                         );
                     }
-                    if ui.button("Dry Run").clicked() {
+                    if ui.button(tla!("Dry Run")).clicked() {
                         state.spawn_ops(
                             "matrix_dry_run",
                             "send",
@@ -68,15 +68,15 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
             ui.add_space(8.0);
 
             card_frame(ui, pal, Some(pal.ok), |ui| {
-                ui.label(egui::RichText::new("Bluesky (AT Protocol)").strong());
+                ui.label(egui::RichText::new(tla!("Bluesky (AT Protocol)")).strong());
                 ui.horizontal(|ui| {
-                    let a_lbl = ui.label("Actor Handle:");
+                    let a_lbl = ui.label(tla!("Actor Handle:"));
                     ui.add(
                         egui::TextEdit::singleline(&mut state.bsky_actor)
                             .hint_text("me or handle.bsky.social"),
                     )
                     .labelled_by(a_lbl.id);
-                    if ui.button("Load Feed").clicked() {
+                    if ui.button(tla!("Load Feed")).clicked() {
                         state.spawn_ops(
                             "bsky_feed",
                             "fetch_recent",
@@ -89,13 +89,13 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
                     }
                 });
                 ui.horizontal(|ui| {
-                    let p_lbl = ui.label("Post:");
+                    let p_lbl = ui.label(tla!("Post:"));
                     ui.add(
                         egui::TextEdit::singleline(&mut state.bsky_text)
-                            .hint_text("Compose Bluesky post..."),
+                            .hint_text(tla!("Compose Bluesky post...")),
                     )
                     .labelled_by(p_lbl.id);
-                    if ui.button("Publish").clicked() {
+                    if ui.button(tla!("Publish")).clicked() {
                         state.spawn_ops(
                             "bsky_post",
                             "send",
@@ -106,7 +106,7 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
                             }),
                         );
                     }
-                    if ui.button("Dry Run").clicked() {
+                    if ui.button(tla!("Dry Run")).clicked() {
                         state.spawn_ops(
                             "bsky_dry_run",
                             "send",
@@ -124,15 +124,15 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
             ui.add_space(8.0);
 
             card_frame(ui, pal, Some(pal.warn), |ui| {
-                ui.label(egui::RichText::new("Mastodon (REST v1)").strong());
+                ui.label(egui::RichText::new(tla!("Mastodon (REST v1)")).strong());
                 ui.horizontal(|ui| {
-                    let v_lbl = ui.label("Visibility:");
+                    let v_lbl = ui.label(tla!("Visibility:"));
                     ui.add(
                         egui::TextEdit::singleline(&mut state.masto_visibility)
                             .hint_text("public | unlisted | private"),
                     )
                     .labelled_by(v_lbl.id);
-                    if ui.button("Home Timeline").clicked() {
+                    if ui.button(tla!("Home Timeline")).clicked() {
                         state.spawn_ops(
                             "masto_timeline",
                             "fetch_recent",
@@ -145,13 +145,13 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
                     }
                 });
                 ui.horizontal(|ui| {
-                    let s_lbl = ui.label("Status:");
+                    let s_lbl = ui.label(tla!("Status:"));
                     ui.add(
                         egui::TextEdit::singleline(&mut state.masto_text)
-                            .hint_text("Compose Mastodon status..."),
+                            .hint_text(tla!("Compose Mastodon status...")),
                     )
                     .labelled_by(s_lbl.id);
-                    if ui.button("Post").clicked() {
+                    if ui.button(tla!("Post")).clicked() {
                         state.spawn_ops(
                             "masto_post",
                             "send",
@@ -163,7 +163,7 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
                             }),
                         );
                     }
-                    if ui.button("Dry Run").clicked() {
+                    if ui.button(tla!("Dry Run")).clicked() {
                         state.spawn_ops(
                             "masto_dry_run",
                             "send",
@@ -183,7 +183,8 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
 
             card_frame(ui, pal, Some(pal.accent), |ui| {
                 ui.label(
-                    egui::RichText::new("Tier-2 Bridges (Teams / WhatsApp / Signal)").strong(),
+                    egui::RichText::new(tla!("Tier-2 Bridges (Teams / WhatsApp / Signal)"))
+                        .strong(),
                 );
                 ui.horizontal(|ui| {
                     for kind in [
@@ -194,7 +195,7 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
                         ui.selectable_value(&mut state.bridge_adapter, kind, kind.as_str());
                     }
                     if state.bridge_adapter == commscraft_core::AdapterKind::Signal
-                        && ui.button("Receive Signal").clicked()
+                        && ui.button(tla!("Receive Signal")).clicked()
                     {
                         state.spawn_ops(
                             "signal_receive",
@@ -204,21 +205,21 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
                     }
                 });
                 ui.horizontal(|ui| {
-                    let t_lbl = ui.label("Target:");
+                    let t_lbl = ui.label(tla!("Target:"));
                     ui.add(
                         egui::TextEdit::singleline(&mut state.bridge_target)
-                            .hint_text("Card title (Teams) or E.164 phone (WhatsApp/Signal)"),
+                            .hint_text(tla!("Card title (Teams) or E.164 phone (WhatsApp/Signal)")),
                     )
                     .labelled_by(t_lbl.id);
                 });
                 ui.horizontal(|ui| {
-                    let b_lbl = ui.label("Message:");
+                    let b_lbl = ui.label(tla!("Message:"));
                     ui.add(
                         egui::TextEdit::singleline(&mut state.bridge_text)
-                            .hint_text("Message text..."),
+                            .hint_text(tla!("Message text...")),
                     )
                     .labelled_by(b_lbl.id);
-                    if ui.button("Send").clicked() {
+                    if ui.button(tla!("Send")).clicked() {
                         state.spawn_ops(
                             "bridge_send",
                             "send",
@@ -229,7 +230,7 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
                             }),
                         );
                     }
-                    if ui.button("Dry Run").clicked() {
+                    if ui.button(tla!("Dry Run")).clicked() {
                         state.spawn_ops(
                             "bridge_dry_run",
                             "send",

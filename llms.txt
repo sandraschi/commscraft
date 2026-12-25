@@ -1,0 +1,26 @@
+# CommsCraft
+
+> Desktop app, CLI and stdio MCP server for chats, notifications, approvals and calls. Not for email. Pure Rust, no listening port.
+
+## Read first
+
+- [AGENTS.md](AGENTS.md): rules for changing this repository
+- [README.md](README.md): what it is and its status
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): the three tiers
+- [docs/TOOLS.md](docs/TOOLS.md): MCP tools and operations
+- [docs/FEATURES.md](docs/FEATURES.md): status of every feature
+- [docs/i18n.md](docs/i18n.md): how texts are translated
+
+## Source
+
+- `crates/commscraft-core/src/lib.rs`: domain, store, adapters
+- `crates/commscraft-mcp/src/mcp.rs`: MCP server and tool schemas
+- `crates/commscraft-app/src/main.rs`: window; pages in `src/pages/`
+- `crates/commscraft-app/i18n/`: text catalogs
+
+## Checks
+
+- `cargo test --workspace`
+- `cargo clippy --workspace --all-targets --all-features -- -D warnings`
+- `cargo fmt --all --check`
+- `cargo xtask layers`

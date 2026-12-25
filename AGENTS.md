@@ -41,6 +41,14 @@ Pure-Rust ArtCraft unified communications cockpit and MCP server covering all re
 - `pages/chats.rs` holds state and actions, `pages/chats_view.rs` only draws. UI behaviour is tested through real widgets in `chats_tests.rs` (egui_kittest).
 - After a visual change, render the screenshots and look at them: `cargo test -p commscraft-app screenshots -- --ignored` (from a Windows service session set `WGPU_BACKEND=vulkan`). Mock data only.
 
+## Texts, skins, welcome screen
+
+- Every text a person reads goes through `tla!` or `tlf!` and has a row in `i18n/en.tsv` and in every language. Results, errors from services, ids and operation names stay English. Details: `docs/i18n.md`.
+- After changing `en.tsv`, update `en-XA.tsv` and `ar-XB.tsv` too; tests tell what is missing.
+- Mark new translations as machine made in `docs/i18n.md` until a person has read them.
+- Colours come from `Palette` only. New skins belong into `craft-biz-ui`.
+- The pills of the welcome screen report real state. Do not add one that cannot fail.
+
 ## Calls page
 
 - `pages/calls.rs` only hosts MeetCraft's crates (`meetcraft-*`, a fixed commit of our fork). Change the meeting code in the fork, then move `rev`. Keep the credits in `ATTRIBUTION.md`.

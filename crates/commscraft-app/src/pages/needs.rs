@@ -79,7 +79,7 @@ impl AppState {
                 self.needs.catch_up = Some(if ok {
                     Ok(p["summary"].as_str().unwrap_or_default().to_string())
                 } else {
-                    Err(format!("No summary. {error}"))
+                    Err(tlf!("No summary. {error}", "error" => error))
                 });
             }
             "needs_decide" => {
@@ -109,19 +109,19 @@ impl AppState {
 
 pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
     ui.horizontal(|ui| {
-        ui.heading("Needs me");
+        ui.heading(tla!("Needs me"));
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             if ui
-                .add_enabled(!state.needs.loading, egui::Button::new("Refresh"))
+                .add_enabled(!state.needs.loading, egui::Button::new(tla!("Refresh")))
                 .clicked()
             {
                 state.refresh_local();
                 state.refresh_ci(true);
             }
-            let catch_up = egui::Button::new("Catch me up");
+            let catch_up = egui::Button::new(tla!("Catch me up"));
             if ui
                 .add_enabled(!state.needs.catching_up, catch_up)
-                .on_hover_text("Summarize unread conversations with your local model")
+                .on_hover_text(tla!("Summarize unread conversations with your local model"))
                 .clicked()
             {
                 state.needs.catching_up = true;
@@ -150,7 +150,7 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
             }
             section(
                 ui,
-                "Approvals",
+                &tla!("Approvals"),
                 NeedsKind::Approval,
                 &needs.local,
                 pal,
@@ -158,19 +158,26 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
             );
             section(
                 ui,
-                "Mentions and direct messages",
+                &tla!("Mentions and direct messages"),
                 NeedsKind::Mention,
                 &needs.local,
                 pal,
                 &mut action,
             );
-            section(ui, "Failed CI", NeedsKind::Ci, &needs.ci, pal, &mut action);
+            section(
+                ui,
+                &tla!("Failed CI"),
+                NeedsKind::Ci,
+                &needs.ci,
+                pal,
+                &mut action,
+            );
             if let Some(note) = &needs.ci_note {
                 ui.label(RichText::new(note).size(12.5).color(pal.muted));
             }
             if needs.count() == 0 && !needs.loading {
                 ui.add_space(24.0);
-                ui.vertical_centered(|ui| ui.heading("Nothing is waiting for you"));
+                ui.vertical_centered(|ui| ui.heading(tla!("Nothing is waiting for you")));
             }
         });
     if close_summary {
@@ -185,9 +192,9 @@ fn summary_card(ui: &mut egui::Ui, result: &Result<String, String>, pal: Palette
     let mut close = false;
     card(ui, pal, |ui| {
         ui.horizontal(|ui| {
-            ui.label(RichText::new("While you were away").strong());
+            ui.label(RichText::new(tla!("While you were away")).strong());
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                close = ui.button("Close").clicked();
+                close = ui.button(tla!("Close")).clicked();
             });
         });
         match result {
@@ -234,25 +241,31 @@ fn section(
 fn buttons(ui: &mut egui::Ui, item: &NeedsItem, pal: Palette, action: &mut Option<Action>) {
     match item.kind {
         NeedsKind::Approval => {
-            if ui.button(RichText::new("Reject").color(pal.err)).clicked() {
+            if ui
+                .button(RichText::new(tla!("Reject")).color(pal.err))
+                .clicked()
+            {
                 *action = Some(Action::Decide(item.key.clone(), false));
             }
-            if ui.button(RichText::new("Approve").color(pal.ok)).clicked() {
+            if ui
+                .button(RichText::new(tla!("Approve")).color(pal.ok))
+                .clicked()
+            {
                 *action = Some(Action::Decide(item.key.clone(), true));
             }
         }
         NeedsKind::Mention => {
-            if ui.button("Open chat").clicked() {
+            if ui.button(tla!("Open chat")).clicked() {
                 if let Some(kind) = item.adapter {
                     *action = Some(Action::OpenChat(kind, item.channel_id.clone()));
                 }
             }
         }
         NeedsKind::Ci => {
-            if ui.button("Hide").clicked() {
+            if ui.button(tla!("Hide")).clicked() {
                 *action = Some(Action::Hide(item.key.clone()));
             }
-            ui.hyperlink_to("Open run", &item.key);
+            ui.hyperlink_to(tla!("Open run"), &item.key);
         }
     }
 }

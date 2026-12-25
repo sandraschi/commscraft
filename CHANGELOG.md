@@ -6,6 +6,18 @@ All notable changes to `commscraft` are documented in this file.
 
 ### Added
 - **Calls page**: MeetCraft's meetings (by yaya.tech, see `ATTRIBUTION.md`) inside CommsCraft, built from a fixed commit of our fork. Nothing runs until the page is opened; a call goes on while other pages are shown. Settings are kept in `calls.json` beside `ui.json`. Not available on macOS yet.
+- **Welcome screen** (`welcome.rs`): three starter cards, three pills from real state, "show on startup". Also under **Help** and in the command palette.
+- **Seven languages** on `craft-i18n`: English, German, French, Spanish, Japanese, Korean, Chinese; all but English are machine translations that nobody reviewed yet. The choice is in the settings, default is the language of the system. See `docs/i18n.md`.
+- **11 shared skins** from `craft-biz-ui` next to the four own ones; a test checks the contrast of all 15.
+- `Ctrl+,` opens the settings.
+- `docs/` with features, calls, configuration, tools, architecture, testing, troubleshooting, languages, PRD and roadmap; `llms.txt`, `CHANGELOG_LATEST.md`, `craft-gates.toml`.
+
+### Changed
+- README shortened; its details moved to `docs/`.
+
+### Fixed
+- The tiles on Today ran out of the window when their texts were long.
+- Choosing a skin or resetting the zoom on the settings page is saved at once.
 
 ## [0.12.0] - 2026-12-23
 

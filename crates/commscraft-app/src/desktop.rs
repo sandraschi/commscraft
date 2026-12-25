@@ -80,7 +80,7 @@ pub async fn run_approval_watch(engine: Arc<CommsEngine>, flags: Arc<Flags>, on_
             if new.len() > 1 {
                 body = format!("{body}\n+{} more", new.len() - 1);
             }
-            show("Approval needed".to_string(), body).await;
+            show(tla!("Approval needed"), body).await;
         }
         known = now;
     }

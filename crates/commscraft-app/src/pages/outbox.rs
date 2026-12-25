@@ -6,18 +6,22 @@ use crate::skins::{card_frame, Palette};
 use crate::state::AppState;
 
 pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
-    ui.heading("Outbox, Contacts & Templates");
+    ui.heading(tla!("Outbox, Contacts & Templates"));
     ui.horizontal(|ui| {
-        ui.selectable_value(&mut state.dir.tab, OutboxTab::Ledger, "Outbox & Allowlist");
+        ui.selectable_value(
+            &mut state.dir.tab,
+            OutboxTab::Ledger,
+            tla!("Outbox & Allowlist"),
+        );
         ui.selectable_value(
             &mut state.dir.tab,
             OutboxTab::Contacts,
-            format!("Contacts ({})", state.contacts.len()),
+            tlf!("Contacts ({n})", "n" => state.contacts.len()),
         );
         ui.selectable_value(
             &mut state.dir.tab,
             OutboxTab::Templates,
-            format!("Templates & Webhooks ({})", state.templates.len()),
+            tlf!("Templates & Webhooks ({n})", "n" => state.templates.len()),
         );
     });
     ui.add_space(6.0);
@@ -34,11 +38,11 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
         OutboxTab::Ledger => {}
     }
 
-    ui.label("Durable delivery ledger (pending/sent/failed + platform reason) and per-adapter target allowlist.");
+    ui.label(tla!("Durable delivery ledger (pending/sent/failed + platform reason) and per-adapter target allowlist."));
     ui.add_space(6.0);
 
     card_frame(ui, pal, Some(pal.accent), |ui| {
-        ui.label(egui::RichText::new("Add / Update Allowlist Rule").strong());
+        ui.label(egui::RichText::new(tla!("Add / Update Allowlist Rule")).strong());
         ui.horizontal(|ui| {
             for kind in [
                 AdapterKind::Discord,
@@ -49,19 +53,19 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
             }
         });
         ui.horizontal(|ui| {
-            let t_lbl = ui.label("Target ID:");
+            let t_lbl = ui.label(tla!("Target ID:"));
             ui.add(
                 egui::TextEdit::singleline(&mut state.allow_target)
                     .hint_text("channel_id, chat_id, or *"),
             )
             .labelled_by(t_lbl.id);
-            let l_lbl = ui.label("Label:");
+            let l_lbl = ui.label(tla!("Label:"));
             ui.add(
                 egui::TextEdit::singleline(&mut state.allow_label)
-                    .hint_text("e.g. #fleet-ops"),
+                    .hint_text(tla!("e.g. #fleet-ops")),
             )
             .labelled_by(l_lbl.id);
-            if ui.button("Save Rule").clicked() {
+            if ui.button(tla!("Save Rule")).clicked() {
                 let adapter = state.allow_adapter.as_str().to_string();
                 let target = state.allow_target.clone();
                 let label = state.allow_label.clone();
@@ -75,7 +79,9 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
 
         ui.separator();
         if state.allowlist.is_empty() {
-            ui.label("Allowlist is empty (all configured adapter targets currently permitted).");
+            ui.label(tla!(
+                "Allowlist is empty (all configured adapter targets currently permitted)."
+            ));
         } else {
             for rule in state.allowlist.clone() {
                 ui.horizontal(|ui| {
@@ -86,7 +92,7 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
                         rule.label,
                         if rule.enabled { "enabled" } else { "disabled" }
                     ));
-                    if ui.button("Remove").clicked() {
+                    if ui.button(tla!("Remove")).clicked() {
                         state.spawn_ops(
                             "allowlist_remove",
                             "allowlist_remove",
@@ -103,15 +109,15 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
 
     ui.add_space(8.0);
     ui.horizontal(|ui| {
-        ui.label(egui::RichText::new("Outbox Delivery Ledger").strong());
-        if ui.button("Retry Failed (Dry Run)").clicked() {
+        ui.label(egui::RichText::new(tla!("Outbox Delivery Ledger")).strong());
+        if ui.button(tla!("Retry Failed (Dry Run)")).clicked() {
             state.spawn_ops(
                 "outbox_retry_dry",
                 "outbox_retry",
                 json!({ "limit": 10, "dry_run": true }),
             );
         }
-        if ui.button("Retry All Failed").clicked() {
+        if ui.button(tla!("Retry All Failed")).clicked() {
             state.spawn_ops(
                 "outbox_retry",
                 "outbox_retry",
@@ -123,7 +129,7 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
         .id_salt("outbox_scroll")
         .show(ui, |ui| {
             if state.outbox.is_empty() {
-                ui.label("No outbox entries yet.");
+                ui.label(tla!("No outbox entries yet."));
                 return;
             }
             for entry in state.outbox.clone() {
@@ -145,7 +151,7 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
                         );
                         ui.label(format!("-> {}", entry.target_id));
                         ui.label(egui::RichText::new(&entry.created_at).color(pal.muted));
-                        if entry.status == "failed" && ui.small_button("Retry").clicked() {
+                        if entry.status == "failed" && ui.small_button(tla!("Retry")).clicked() {
                             state.spawn_ops(
                                 "outbox_retry_one",
                                 "outbox_retry",
@@ -155,7 +161,9 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
                     });
                     ui.label(&entry.text);
                     if let Some(err) = &entry.error {
-                        ui.label(egui::RichText::new(format!("Error: {err}")).color(pal.err));
+                        ui.label(
+                            egui::RichText::new(tlf!("Error: {err}", "err" => err)).color(pal.err),
+                        );
                     }
                 });
                 ui.add_space(4.0);
