@@ -8,7 +8,7 @@ Pure-Rust ArtCraft unified communications cockpit and MCP server covering all re
 
 Follow this 5-step first-run tour to verify your setup safely:
 
-1. **Launch CommsCraft**: Double-click `start.bat` (or run `.\start.ps1 -Release` or `commscraft.exe`). Zero localhost HTTP ports are opened; the desktop UI calls `commscraft-core` directly in-process.
+1. **Launch CommsCraft**: Double-click `start.bat` (or run `.\start.ps1 -Release` or `commscraft.exe`). Zero localhost HTTP ports are opened; the desktop UI calls `commscraft-core` directly in-process. The welcome screen says what is ready and what is missing; its three cards open the settings, the chats and the calls. Untick the box to start without it.
 2. **Connect an Account**: Open **Adapters & Settings** (or press `Ctrl+K` -> type `settings`), paste the bot token and click **Save**. It goes to your system's credential store. Then send your bot a message and click **This is me** under **My Accounts**, so it obeys you and nobody else. Tokens in the process environment or `.env` win over saved ones. Pick an installed **AI model** on the same page.
 3. **Run a Safe Dry-Run Send**: On **Today / Inbox**, pick an adapter and target ID, enter a message, and click **Dry Run**. Verify the allowlist check and outbox preview without sending anything externally.
 4. **Configure Notify Routes & Allowlist**: On **Outbox & Allowlist**, add permitted target IDs (or `*`). On **Fleet Notify & DevCraft**, map `repo:<name>`, `topic:<topic>`, or `default` routes (or click **Sync Repo Routes** to auto-map local repos to Discord channels).
@@ -39,6 +39,9 @@ Follow this 5-step first-run tour to verify your setup safely:
 - **Calls** starts and joins meetings. It needs a meeting server; its address goes into **Settings** on that page. Use headphones, there is no echo cancellation. A call goes on while you look at other pages.
 - Navigate all 13 pages via the left sidebar rail (toggleable with `Ctrl+B`), `View` menu, or `Ctrl+K` Command Palette.
 - Press `Ctrl+J` (or `Window > Chat Dock`) for the local-first AI assistant with confirm cards.
+- **Appearance and language**: under **Adapters & Settings** choose one of 15 skins and one of seven languages (English, German, French, Spanish, Japanese, Korean, Chinese). The translations are machine made and not reviewed yet. This guide and the meeting view are English only.
+- **Help > Welcome Screen...** shows the welcome screen again.
+- Press `Ctrl+,` for the settings.
 - Press `F1` or `Ctrl+/` for Keyboard Shortcuts; use `Ctrl + MouseWheel` to zoom (`60% - 250%`).
 
 ### CLI (`commscraft-mcp.exe --json`)
@@ -72,10 +75,6 @@ commscraft-mcp skills export --to ~/.claude/skills
   were found (process env, `.env`, read-only fallbacks).
 - **Script it with JSON**: every CLI command takes `--json`, for example
   `commscraft-mcp status --json`.
-- **Check adapters before sending**: open **Adapters & Settings** first; it shows which tokens
-  were found (process env, `.env`, read-only fallbacks).
-- **Script it with JSON**: every CLI command takes `--json`, for example
-  `commscraft-mcp status --json`.
 
 ---
 
@@ -86,7 +85,7 @@ commscraft-mcp skills export --to ~/.claude/skills
 - **Tell CommsCraft who you are**: `!` commands, approval reactions and emoji workflows from chat are ignored until your account is listed under **Bridge & Rules > My Accounts**. Send the bot a message, then click **This is me** (or set `COMMSCRAFT_OWNER_IDS=discord:<id>,telegram:<id>`).
 - **Listeners and schedules run while the app is open**: closing the window stops them. Discord needs the Message Content intent enabled for the bot in its developer portal.
 - **Write confirmation in Chat Dock**: Read-only tools execute automatically, but any external send, moderation action, approval resolution, or config change requires clicking **Allow once** (there is no "always allow" for writes).
-- **Secret hygiene**: Tokens live only in `.env` or process environment variables. `%LOCALAPPDATA%\commscraft\ui.json` stores only skin and zoom factor, and chat transcripts never log API keys.
+- **Secret hygiene**: Tokens live in your system's credential store, or in `.env` or the process environment if you put them there. `%LOCALAPPDATA%\commscraft\ui.json` stores only appearance, language and notification choices, and chat transcripts never log API keys.
 - **Outbound-only bridges**: Microsoft Teams webhooks and WhatsApp Cloud API are outbound-only (`Partial`); calling `fetch_recent` on them returns an explicit `not_implemented` error instead of fake empty results.
 
 ---
@@ -95,6 +94,9 @@ commscraft-mcp skills export --to ~/.claude/skills
 
 - Reading and answering Microsoft Teams chats (work or school accounts).
 - Matrix end-to-end encryption (vodozemac); unencrypted Matrix `/sync`, Chats history, and media upload (`matrix_upload_send`) are live in v0.12.0.
+- Calls: echo cancellation, your own camera on Windows, macOS, and the meeting view in the languages of the app.
+- Translations read by native speakers.
+- Live checks of every adapter besides Discord.
 - Optional inbound webhook receiver mode for Teams / WhatsApp Cloud API callbacks.
 - Independent peer verification pass before promoting from `0.x` pre-release to `1.0.0`.
 
@@ -107,4 +109,5 @@ commscraft-mcp skills export --to ~/.claude/skills
 | **DevCraft** (`devcraft-mcp.exe`) | Fleet developer cockpit; CommsCraft pulls `devcraft_status`, pushes morning digests, auto-maps repo channels, and dispatches mobile `!todo`/`!claim`/`!release`/`!status`/`!ci` commands. |
 | **SMBCraft / Craft-Biz** (`smbcraft-mcp.exe`) | Business back-office; CommsCraft pulls `smb_summary`, `smb_list_invoices`, `smb_list_tasks`, drafts polite invoice reminders, and routes `biz_notify_event` alerts to `topic:biz`. |
 | **EmailOps** (`email-mcp`) | Dedicated email server & inbox; intentionally kept separate from CommsCraft's real-time and social comms scope. |
+| **MeetCraft** (yaya.tech) | The meetings on the Calls page, and the meeting server they need. |
 | **Memops** (`advanced-memory-mcp`, `:10705`) | Knowledge base REST API; CommsCraft distills channel/thread discussions via local Ollama into structured notes. |
