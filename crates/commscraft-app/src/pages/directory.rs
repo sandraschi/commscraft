@@ -71,7 +71,7 @@ impl Default for DirectoryUiState {
 
 pub fn show_contacts(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
     card_frame(ui, pal, Some(pal.accent), |ui| {
-        ui.label(egui::RichText::new("Add / Update Unified Contact").strong());
+        ui.label(egui::RichText::new(tla!("Add / Update Unified Contact")).strong());
         ui.horizontal(|ui| {
             let l1 = ui.label("ID:");
             ui.add(
@@ -80,14 +80,14 @@ pub fn show_contacts(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
                     .hint_text("sandra"),
             )
             .labelled_by(l1.id);
-            let l2 = ui.label("Name:");
+            let l2 = ui.label(tla!("Name:"));
             ui.add(
                 egui::TextEdit::singleline(&mut state.dir.contact_name)
                     .desired_width(160.0)
                     .hint_text("Sandra Schipal"),
             )
             .labelled_by(l2.id);
-            let l3 = ui.label("Tags:");
+            let l3 = ui.label(tla!("Tags:"));
             ui.add(
                 egui::TextEdit::singleline(&mut state.dir.contact_tags)
                     .desired_width(140.0)
@@ -96,14 +96,14 @@ pub fn show_contacts(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
             .labelled_by(l3.id);
         });
         ui.horizontal(|ui| {
-            let l4 = ui.label("Handles (adapter=handle, ...):");
+            let l4 = ui.label(tla!("Handles (adapter=handle, ...):"));
             ui.add(
                 egui::TextEdit::singleline(&mut state.dir.contact_handles_csv)
                     .desired_width(280.0)
                     .hint_text("discord=sandraschi, slack=U12345"),
             )
             .labelled_by(l4.id);
-            if ui.button("Save Contact").clicked() {
+            if ui.button(tla!("Save Contact")).clicked() {
                 let handles = parse_handles_csv(&state.dir.contact_handles_csv);
                 let tags: Vec<String> = state
                     .dir
@@ -129,14 +129,14 @@ pub fn show_contacts(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
         });
         ui.separator();
         ui.horizontal(|ui| {
-            let lq = ui.label("Resolve:");
+            let lq = ui.label(tla!("Resolve:"));
             ui.add(
                 egui::TextEdit::singleline(&mut state.dir.contact_query)
                     .desired_width(220.0)
-                    .hint_text("name, id, or handle"),
+                    .hint_text(tla!("name, id, or handle")),
             )
             .labelled_by(lq.id);
-            if ui.button("Search Directory").clicked() {
+            if ui.button(tla!("Search Directory")).clicked() {
                 let q = state.dir.contact_query.clone();
                 state.spawn_ops("contact_resolve", "contact_resolve", json!({ "query": q }));
             }
@@ -144,12 +144,14 @@ pub fn show_contacts(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
     });
 
     ui.add_space(8.0);
-    ui.label(egui::RichText::new(format!("Stored Contacts ({})", state.contacts.len())).strong());
+    ui.label(
+        egui::RichText::new(tlf!("Stored Contacts ({n})", "n" => state.contacts.len())).strong(),
+    );
     egui::ScrollArea::vertical()
         .id_salt("contacts_scroll")
         .show(ui, |ui| {
             if state.contacts.is_empty() {
-                ui.label("No unified contacts stored yet.");
+                ui.label(tla!("No unified contacts stored yet."));
                 return;
             }
             for c in state.contacts.clone() {
@@ -164,7 +166,7 @@ pub fn show_contacts(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
                                     .color(pal.accent),
                             );
                         }
-                        if ui.small_button("Delete").clicked() {
+                        if ui.small_button(tla!("Delete")).clicked() {
                             state.spawn_ops(
                                 "contact_delete",
                                 "contact_delete",
@@ -188,7 +190,7 @@ pub fn show_contacts(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
 
 pub fn show_templates_and_tools(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
     card_frame(ui, pal, Some(pal.accent), |ui| {
-        ui.label(egui::RichText::new("Reusable Message Templates ({{var}})").strong());
+        ui.label(egui::RichText::new(tla!("Reusable Message Templates ({{var}})")).strong());
         ui.horizontal(|ui| {
             let l1 = ui.label("ID:");
             ui.add(
@@ -197,11 +199,11 @@ pub fn show_templates_and_tools(ui: &mut egui::Ui, state: &mut AppState, pal: Pa
                     .hint_text("release_note"),
             )
             .labelled_by(l1.id);
-            let l2 = ui.label("Name:");
+            let l2 = ui.label(tla!("Name:"));
             ui.add(
                 egui::TextEdit::singleline(&mut state.dir.tpl_name)
                     .desired_width(150.0)
-                    .hint_text("Release Note"),
+                    .hint_text(tla!("Release Note")),
             )
             .labelled_by(l2.id);
             for kind in [
@@ -213,14 +215,14 @@ pub fn show_templates_and_tools(ui: &mut egui::Ui, state: &mut AppState, pal: Pa
             }
         });
         ui.horizontal(|ui| {
-            let lb = ui.label("Body:");
+            let lb = ui.label(tla!("Body:"));
             ui.add(
                 egui::TextEdit::singleline(&mut state.dir.tpl_body)
                     .desired_width(360.0)
                     .hint_text("Release {{repo}} {{version}}"),
             )
             .labelled_by(lb.id);
-            if ui.button("Save Template").clicked() {
+            if ui.button(tla!("Save Template")).clicked() {
                 state.spawn_ops(
                     "template_upsert",
                     "template_upsert",
@@ -236,16 +238,16 @@ pub fn show_templates_and_tools(ui: &mut egui::Ui, state: &mut AppState, pal: Pa
         });
 
         ui.separator();
-        ui.label(egui::RichText::new("Quick Render & Dispatch").strong());
+        ui.label(egui::RichText::new(tla!("Quick Render & Dispatch")).strong());
         ui.horizontal(|ui| {
-            let ls = ui.label("Template ID:");
+            let ls = ui.label(tla!("Template ID:"));
             ui.add(
                 egui::TextEdit::singleline(&mut state.dir.tpl_send_id)
                     .desired_width(120.0)
                     .hint_text("release_note"),
             )
             .labelled_by(ls.id);
-            let lt = ui.label("Target:");
+            let lt = ui.label(tla!("Target:"));
             ui.add(
                 egui::TextEdit::singleline(&mut state.dir.tpl_send_target)
                     .desired_width(140.0)
@@ -254,7 +256,7 @@ pub fn show_templates_and_tools(ui: &mut egui::Ui, state: &mut AppState, pal: Pa
             .labelled_by(lt.id);
         });
         ui.horizontal(|ui| {
-            let lv = ui.label("Vars JSON:");
+            let lv = ui.label(tla!("Vars JSON:"));
             ui.add(
                 egui::TextEdit::singleline(&mut state.dir.tpl_send_vars)
                     .desired_width(320.0)
@@ -263,14 +265,14 @@ pub fn show_templates_and_tools(ui: &mut egui::Ui, state: &mut AppState, pal: Pa
             .labelled_by(lv.id);
             let vars_val: Value =
                 serde_json::from_str(&state.dir.tpl_send_vars).unwrap_or_else(|_| json!({}));
-            if ui.button("Preview").clicked() {
+            if ui.button(tla!("Preview")).clicked() {
                 state.spawn_ops(
                     "template_render",
                     "template_render",
                     json!({ "id": state.dir.tpl_send_id, "vars": vars_val }),
                 );
             }
-            if ui.button("Dry Run Send").clicked() {
+            if ui.button(tla!("Dry Run Send")).clicked() {
                 state.spawn_ops(
                     "template_send_dry",
                     "template_send",
@@ -282,7 +284,7 @@ pub fn show_templates_and_tools(ui: &mut egui::Ui, state: &mut AppState, pal: Pa
                     }),
                 );
             }
-            if ui.button("Send").clicked() {
+            if ui.button(tla!("Send")).clicked() {
                 state.spawn_ops(
                     "template_send",
                     "template_send",
@@ -312,7 +314,7 @@ pub fn show_templates_and_tools(ui: &mut egui::Ui, state: &mut AppState, pal: Pa
             if ui.small_button("Use").clicked() {
                 state.dir.tpl_send_id = tpl.id.clone();
             }
-            if ui.small_button("Delete").clicked() {
+            if ui.small_button(tla!("Delete")).clicked() {
                 state.spawn_ops(
                     "template_delete",
                     "template_delete",
@@ -324,23 +326,23 @@ pub fn show_templates_and_tools(ui: &mut egui::Ui, state: &mut AppState, pal: Pa
 
     ui.add_space(8.0);
     card_frame(ui, pal, None, |ui| {
-        ui.label(egui::RichText::new("Snapshot Import & Inbound Webhook Relay").strong());
+        ui.label(egui::RichText::new(tla!("Snapshot Import & Inbound Webhook Relay")).strong());
         ui.horizontal(|ui| {
-            let lp = ui.label("Snapshot JSON path:");
+            let lp = ui.label(tla!("Snapshot JSON path:"));
             ui.add(
                 egui::TextEdit::singleline(&mut state.dir.snapshot_in_path)
                     .desired_width(280.0)
                     .hint_text("path/to/snapshot.json"),
             )
             .labelled_by(lp.id);
-            if ui.button("Import Dry Run").clicked() {
+            if ui.button(tla!("Import Dry Run")).clicked() {
                 state.spawn_ops(
                     "import_snapshot_dry",
                     "import_snapshot",
                     json!({ "in_path": state.dir.snapshot_in_path, "dry_run": true }),
                 );
             }
-            if ui.button("Import Apply").clicked() {
+            if ui.button(tla!("Import Apply")).clicked() {
                 state.spawn_ops(
                     "import_snapshot",
                     "import_snapshot",
@@ -353,14 +355,14 @@ pub fn show_templates_and_tools(ui: &mut egui::Ui, state: &mut AppState, pal: Pa
             for src in ["teams", "whatsapp", "generic"] {
                 ui.selectable_value(&mut state.dir.webhook_source, src.to_string(), src);
             }
-            let ls = ui.label("Sig:");
+            let ls = ui.label(tla!("Sig:"));
             ui.add(
                 egui::TextEdit::singleline(&mut state.dir.webhook_signature)
                     .desired_width(150.0)
                     .hint_text("sha256=... or HMAC ..."),
             )
             .labelled_by(ls.id);
-            let lsec = ui.label("Secret:");
+            let lsec = ui.label(tla!("Secret:"));
             ui.add(
                 egui::TextEdit::singleline(&mut state.dir.webhook_secret)
                     .password(true)
@@ -369,12 +371,12 @@ pub fn show_templates_and_tools(ui: &mut egui::Ui, state: &mut AppState, pal: Pa
             .labelled_by(lsec.id);
         });
         ui.horizontal(|ui| {
-            let lr = ui.label("Raw JSON:");
+            let lr = ui.label(tla!("Raw JSON:"));
             ui.add(
                 egui::TextEdit::singleline(&mut state.dir.webhook_raw_body).desired_width(340.0),
             )
             .labelled_by(lr.id);
-            if ui.button("Ingest (Dry Run)").clicked() {
+            if ui.button(tla!("Ingest (Dry Run)")).clicked() {
                 let mut args = json!({
                     "source": state.dir.webhook_source,
                     "raw_body": state.dir.webhook_raw_body,

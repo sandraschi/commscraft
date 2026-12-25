@@ -165,7 +165,7 @@ impl AppState {
                     self.chats.problem = error.or_else(|| {
                         reply.payload["offline"]
                             .as_str()
-                            .map(|e| format!("Showing the local copy only. {e}"))
+                            .map(|e| tlf!("Showing the local copy only. {e}", "e" => e))
                     });
                     if let Ok(lines) = serde_json::from_value(reply.payload["lines"].clone()) {
                         self.chats.lines = lines;
@@ -181,7 +181,7 @@ impl AppState {
                     }
                 }
                 if is_open {
-                    self.chats.problem = error.map(|e| format!("Not sent. {e}"));
+                    self.chats.problem = error.map(|e| tlf!("Not sent. {e}", "e" => e));
                     if ok {
                         self.load_history();
                     }

@@ -7,8 +7,8 @@ use crate::skins::{card_frame, Palette};
 use crate::state::AppState;
 
 pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
-    ui.heading("Bridge & Automation Rules");
-    ui.label("Mobile DevCraft chat commands (!todo, !claim, !release, !status, !ci) and reaction/routing rules.");
+    ui.heading(tla!("Bridge & Automation Rules"));
+    ui.label(tla!("Mobile DevCraft chat commands (!todo, !claim, !release, !status, !ci) and reaction/routing rules."));
     ui.add_space(8.0);
 
     card_frame(ui, pal, Some(pal.accent), |ui| {
@@ -16,15 +16,15 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
         ui.separator();
         show_owners(ui, state, pal);
         ui.separator();
-        ui.label(egui::RichText::new("Mobile Command Tester").strong());
+        ui.label(egui::RichText::new(tla!("Mobile Command Tester")).strong());
         ui.horizontal(|ui| {
-            let lbl = ui.label("Command:");
+            let lbl = ui.label(tla!("Command:"));
             ui.add(
                 egui::TextEdit::singleline(&mut state.mobile_cmd)
                     .hint_text("!status | !ci | !todo fix tests | !claim commscraft"),
             )
             .labelled_by(lbl.id);
-            if ui.button("Run via DevCraft").clicked() {
+            if ui.button(tla!("Run via DevCraft")).clicked() {
                 state.spawn_ops(
                     "devcraft_command",
                     "devcraft_command",
@@ -37,15 +37,15 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
     ui.add_space(8.0);
 
     card_frame(ui, pal, Some(pal.ok), |ui| {
-        ui.label(egui::RichText::new("Upsert Automation Rule").strong());
+        ui.label(egui::RichText::new(tla!("Upsert Automation Rule")).strong());
         ui.horizontal(|ui| {
-            let n_lbl = ui.label("Name:");
+            let n_lbl = ui.label(tla!("Name:"));
             ui.add(
                 egui::TextEdit::singleline(&mut state.rule_name)
-                    .hint_text("Brain reaction -> Memops"),
+                    .hint_text(tla!("Brain reaction -> Memops")),
             )
             .labelled_by(n_lbl.id);
-            let t_lbl = ui.label("Trigger:");
+            let t_lbl = ui.label(tla!("Trigger:"));
             ui.add(
                 egui::TextEdit::singleline(&mut state.rule_trigger)
                     .hint_text("reaction | keyword | prefix | exact"),
@@ -53,19 +53,19 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
             .labelled_by(t_lbl.id);
         });
         ui.horizontal(|ui| {
-            let p_lbl = ui.label("Pattern:");
+            let p_lbl = ui.label(tla!("Pattern:"));
             ui.add(
                 egui::TextEdit::singleline(&mut state.rule_pattern)
                     .hint_text("brain | pushpin | bookmark"),
             )
             .labelled_by(p_lbl.id);
-            let a_lbl = ui.label("Action:");
+            let a_lbl = ui.label(tla!("Action:"));
             ui.add(
                 egui::TextEdit::singleline(&mut state.rule_action)
                     .hint_text("notify | memops_distill | devcraft_todo | bookmark"),
             )
             .labelled_by(a_lbl.id);
-            if ui.button("Save Rule").clicked() {
+            if ui.button(tla!("Save Rule")).clicked() {
                 state.spawn_ops(
                     "rules_upsert",
                     "rules_upsert",
@@ -82,7 +82,7 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
         });
         ui.separator();
         if state.rules.is_empty() {
-            ui.label("No custom rules stored yet. Default emoji workflows are active: approve/reject, brain (Memops), pushpin (Todo), bookmark.");
+            ui.label(tla!("No custom rules stored yet. Default emoji workflows are active: approve/reject, brain (Memops), pushpin (Todo), bookmark."));
         } else {
             for r in &state.rules {
                 ui.label(format!(
@@ -101,31 +101,32 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
     ui.add_space(8.0);
 
     card_frame(ui, pal, Some(pal.warn), |ui| {
-        ui.label(egui::RichText::new("Scheduled Comms Jobs").strong());
+        ui.label(egui::RichText::new(tla!("Scheduled Comms Jobs")).strong());
         ui.horizontal(|ui| {
-            let n_lbl = ui.label("Job Name:");
+            let n_lbl = ui.label(tla!("Job Name:"));
             ui.add(
-                egui::TextEdit::singleline(&mut state.sched_name).hint_text("Morning fleet ping"),
+                egui::TextEdit::singleline(&mut state.sched_name)
+                    .hint_text(tla!("Morning fleet ping")),
             )
             .labelled_by(n_lbl.id);
-            let i_lbl = ui.label("Every (min):");
+            let i_lbl = ui.label(tla!("Every (min):"));
             ui.add(egui::TextEdit::singleline(&mut state.sched_interval).hint_text("60"))
                 .labelled_by(i_lbl.id);
         });
         ui.horizontal(|ui| {
-            let t_lbl = ui.label("Target ID:");
+            let t_lbl = ui.label(tla!("Target ID:"));
             ui.add(
                 egui::TextEdit::singleline(&mut state.sched_target)
                     .hint_text("channel_id or chat_id"),
             )
             .labelled_by(t_lbl.id);
-            let p_lbl = ui.label("Payload:");
+            let p_lbl = ui.label(tla!("Payload:"));
             ui.add(
                 egui::TextEdit::singleline(&mut state.sched_payload)
-                    .hint_text("Scheduled message text"),
+                    .hint_text(tla!("Scheduled message text")),
             )
             .labelled_by(p_lbl.id);
-            if ui.button("Save Job").clicked() {
+            if ui.button(tla!("Save Job")).clicked() {
                 let mins = state.sched_interval.trim().parse::<i64>().unwrap_or(60);
                 state.spawn_ops(
                     "schedule_upsert",
@@ -140,7 +141,7 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
                     }),
                 );
             }
-            if ui.button("Run Due (Dry Run)").clicked() {
+            if ui.button(tla!("Run Due (Dry Run)")).clicked() {
                 state.spawn_ops(
                     "schedule_run_due",
                     "schedule_run_due",
@@ -158,7 +159,7 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
                     job.interval_minutes,
                     job.next_run_at
                 ));
-                if ui.small_button("Delete").clicked() {
+                if ui.small_button(tla!("Delete")).clicked() {
                     state.spawn_ops(
                         "schedule_delete",
                         "schedule_delete",
@@ -171,11 +172,14 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
 }
 
 fn show_listeners(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
-    ui.label(egui::RichText::new("Live Listeners").strong());
+    ui.label(egui::RichText::new(tla!("Live Listeners")).strong());
     for kind in LIVE_KINDS {
         ui.horizontal(|ui| {
             let active = state.live.is_active(kind);
-            if ui.button(if active { "Stop" } else { "Start" }).clicked() {
+            if ui
+                .button(if active { tla!("Stop") } else { tla!("Start") })
+                .clicked()
+            {
                 if active {
                     state.live.stop(kind);
                 } else {
@@ -196,7 +200,7 @@ fn show_listeners(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
     if ui
         .checkbox(
             &mut state.prefs.autostart_listeners,
-            "Start configured listeners when CommsCraft opens",
+            tla!("Start configured listeners when CommsCraft opens"),
         )
         .changed()
     {
@@ -205,7 +209,7 @@ fn show_listeners(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
     if ui
         .checkbox(
             &mut state.prefs.desktop_notifications,
-            "Show a desktop notification for new messages while I am in another window",
+            tla!("Show a desktop notification for new messages while I am in another window"),
         )
         .changed()
     {
@@ -216,11 +220,11 @@ fn show_listeners(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
 /// Which chat accounts are "me". Commands, approvals and reaction workflows from anyone else
 /// are refused, so this list is what makes the phone remote work at all.
 fn show_owners(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
-    ui.label(egui::RichText::new("My Accounts").strong());
+    ui.label(egui::RichText::new(tla!("My Accounts")).strong());
     if state.owners.is_empty() && state.engine.config.owner_ids.is_empty() {
         ui.label(
             egui::RichText::new(
-                "None yet. Until you add one, ! commands and reactions from chat are ignored. Send the bot a message, then click This is me.",
+                tla!("None yet. Until you add one, ! commands and reactions from chat are ignored. Send the bot a message, then click This is me."),
             )
             .color(pal.warn),
         );
@@ -239,7 +243,7 @@ fn show_owners(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
                 owner.label,
                 owner.user_id
             ));
-            if ui.small_button("Remove").clicked() {
+            if ui.small_button(tla!("Remove")).clicked() {
                 state.spawn_ops(
                     "owner_remove",
                     "owner_remove",
@@ -265,8 +269,8 @@ fn show_owners(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
     }
     for (kind, id, name) in candidates.into_iter().take(5) {
         ui.horizontal(|ui| {
-            ui.label(format!("Seen on {}: {name} ({id})", kind.as_str()));
-            if ui.small_button("This is me").clicked() {
+            ui.label(tlf!("Seen on {app}: {name} ({id})", "app" => kind.as_str(), "name" => name, "id" => id));
+            if ui.small_button(tla!("This is me")).clicked() {
                 state.spawn_ops(
                     "owner_set",
                     "owner_set",
@@ -284,10 +288,12 @@ fn show_owners(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
                     ui.selectable_value(&mut state.owner_adapter, kind, kind.as_str());
                 }
             });
-        let lbl = ui.label("User ID:");
-        ui.add(egui::TextEdit::singleline(&mut state.owner_id).hint_text("numeric account id"))
-            .labelled_by(lbl.id);
-        if ui.button("Add").clicked() && !state.owner_id.trim().is_empty() {
+        let lbl = ui.label(tla!("User ID:"));
+        ui.add(
+            egui::TextEdit::singleline(&mut state.owner_id).hint_text(tla!("numeric account id")),
+        )
+        .labelled_by(lbl.id);
+        if ui.button(tla!("Add")).clicked() && !state.owner_id.trim().is_empty() {
             let id = std::mem::take(&mut state.owner_id);
             state.spawn_ops(
                 "owner_set",

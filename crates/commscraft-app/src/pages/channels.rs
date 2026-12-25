@@ -4,27 +4,29 @@ use crate::skins::{card_frame, Palette};
 use crate::state::AppState;
 
 pub fn show_telegram(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
-    ui.heading("Telegram Bot API");
-    ui.label("Direct native Rust Telegram Bot API (getMe, getUpdates, sendMessage, reactions).");
+    ui.heading(tla!("Telegram Bot API"));
+    ui.label(tla!(
+        "Direct native Rust Telegram Bot API (getMe, getUpdates, sendMessage, reactions)."
+    ));
     ui.add_space(8.0);
 
     card_frame(ui, pal, Some(pal.accent), |ui| {
         ui.horizontal(|ui| {
-            let c_lbl = ui.label("Chat ID:");
+            let c_lbl = ui.label(tla!("Chat ID:"));
             ui.add(
                 egui::TextEdit::singleline(&mut state.tg_chat_id)
-                    .hint_text("Numeric chat_id or @channel"),
+                    .hint_text(tla!("Numeric chat_id or @channel")),
             )
             .labelled_by(c_lbl.id);
         });
         ui.horizontal(|ui| {
-            let t_lbl = ui.label("Message:");
+            let t_lbl = ui.label(tla!("Message:"));
             ui.add(
                 egui::TextEdit::singleline(&mut state.tg_text)
-                    .hint_text("Message text to send via Telegram"),
+                    .hint_text(tla!("Message text to send via Telegram")),
             )
             .labelled_by(t_lbl.id);
-            if ui.button("Send").clicked() {
+            if ui.button(tla!("Send")).clicked() {
                 state.spawn_ops(
                     "telegram_send",
                     "send",
@@ -35,7 +37,7 @@ pub fn show_telegram(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
                     }),
                 );
             }
-            if ui.button("Dry Run").clicked() {
+            if ui.button(tla!("Dry Run")).clicked() {
                 state.spawn_ops(
                     "telegram_dry_run",
                     "send",
@@ -52,13 +54,13 @@ pub fn show_telegram(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
 }
 
 pub fn show_slack(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
-    ui.heading("Slack Web API & Webhook");
-    ui.label("Direct native Rust Slack Web API (chat.postMessage, conversations.history, reactions.add) + webhook fallback.");
+    ui.heading(tla!("Slack Web API & Webhook"));
+    ui.label(tla!("Direct native Rust Slack Web API (chat.postMessage, conversations.history, reactions.add) + webhook fallback."));
     ui.add_space(8.0);
 
     card_frame(ui, pal, Some(pal.accent), |ui| {
         ui.horizontal(|ui| {
-            let c_lbl = ui.label("Channel ID:");
+            let c_lbl = ui.label(tla!("Channel ID:"));
             ui.add(
                 egui::TextEdit::singleline(&mut state.slack_channel_id)
                     .hint_text("e.g. C0123456789"),
@@ -66,13 +68,13 @@ pub fn show_slack(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
             .labelled_by(c_lbl.id);
         });
         ui.horizontal(|ui| {
-            let t_lbl = ui.label("Message:");
+            let t_lbl = ui.label(tla!("Message:"));
             ui.add(
                 egui::TextEdit::singleline(&mut state.slack_text)
-                    .hint_text("Message text to post to Slack"),
+                    .hint_text(tla!("Message text to post to Slack")),
             )
             .labelled_by(t_lbl.id);
-            if ui.button("Send").clicked() {
+            if ui.button(tla!("Send")).clicked() {
                 state.spawn_ops(
                     "slack_send",
                     "send",
@@ -83,7 +85,7 @@ pub fn show_slack(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
                     }),
                 );
             }
-            if ui.button("Dry Run").clicked() {
+            if ui.button(tla!("Dry Run")).clicked() {
                 state.spawn_ops(
                     "slack_dry_run",
                     "send",

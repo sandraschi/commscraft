@@ -132,7 +132,7 @@ impl Live {
             if let Err(err) = written {
                 self.session.notice(
                     NoticeKind::Error,
-                    format!("The call settings were not saved: {err}"),
+                    tlf!("The call settings were not saved: {err}", "err" => err),
                 );
             }
         }
@@ -204,9 +204,7 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
     let live = state.calls.open(&ctx);
     if live.session.stage == Stage::Idle {
         ui.label(
-            egui::RichText::new(
-                "Calls need a meeting server that everyone in the call can reach. Its address is in Settings on this page. Calling by MeetCraft (yaya.tech).",
-            )
+            egui::RichText::new(tla!("Calls need a meeting server that everyone in the call can reach. Its address is in Settings on this page. Calling by MeetCraft (yaya.tech)."))
             .size(12.0)
             .color(pal.muted),
         );

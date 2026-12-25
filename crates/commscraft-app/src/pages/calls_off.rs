@@ -15,6 +15,6 @@ impl Calls {
 }
 
 pub fn show(ui: &mut egui::Ui, _state: &mut AppState, pal: Palette) {
-    ui.heading("Calls");
-    ui.label(egui::RichText::new("Not available on this system yet.").color(pal.muted));
+    ui.heading(tla!("Calls"));
+    ui.label(egui::RichText::new(tla!("Not available on this system yet.")).color(pal.muted));
 }

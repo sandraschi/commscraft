@@ -44,13 +44,17 @@ fn show_list(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
         let width = ui.available_width() - 74.0;
         ui.add(
             egui::TextEdit::singleline(&mut state.chats.filter)
-                .hint_text("Find a conversation")
+                .hint_text(tla!("Find a conversation"))
                 .desired_width(width),
         );
-        let label = if state.chats.syncing { "..." } else { "Sync" };
+        let label = if state.chats.syncing {
+            "...".to_string()
+        } else {
+            tla!("Sync")
+        };
         if ui
             .add_enabled(!state.chats.syncing, egui::Button::new(label))
-            .on_hover_text("Fetch channel names from Discord and Slack")
+            .on_hover_text(tla!("Fetch channel names from Discord and Slack"))
             .clicked()
         {
             state.sync_chats();
@@ -100,8 +104,10 @@ fn show_list(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
             }
             if state.chats.list.is_empty() {
                 ui.label(
-                    RichText::new("Nothing here yet. Press Sync, or send the bot a message.")
-                        .color(pal.muted),
+                    RichText::new(tla!(
+                        "Nothing here yet. Press Sync, or send the bot a message."
+                    ))
+                    .color(pal.muted),
                 );
             }
         });
@@ -163,7 +169,11 @@ fn chat_row(ui: &mut egui::Ui, chat: &ChatSummary, open: bool, pal: Palette) -> 
     }
     let name = display_name(chat);
     click.widget_info(|| {
-        egui::WidgetInfo::labeled(egui::Role::Button, true, format!("Open {name}"))
+        egui::WidgetInfo::labeled(
+            egui::Role::Button,
+            true,
+            tlf!("Open {name}", "name" => name),
+        )
     });
     click.clicked()
 }
@@ -223,9 +233,10 @@ fn display_name(chat: &ChatSummary) -> String {
 fn show_welcome(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
     ui.add_space(24.0);
     ui.vertical_centered(|ui| {
-        ui.heading("Pick a conversation");
+        ui.heading(tla!("Pick a conversation"));
         ui.label(
-            RichText::new("New messages show up here while CommsCraft is open.").color(pal.muted),
+            RichText::new(tla!("New messages show up here while CommsCraft is open."))
+                .color(pal.muted),
         );
         ui.add_space(12.0);
         for kind in commscraft_core::listeners::LIVE_KINDS {
@@ -268,7 +279,7 @@ fn show_header(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
                 ui.label(RichText::new(name).size(18.0).strong());
                 ui.label(RichText::new(group).color(pal.muted));
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    if ui.button("Reload").clicked() {
+                    if ui.button(tla!("Reload")).clicked() {
                         state.load_history();
                     }
                     ui.label(
@@ -316,7 +327,7 @@ fn show_messages(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
                 prev = Some((line, at));
             }
             if state.chats.lines.is_empty() && !state.chats.loading {
-                ui.label(RichText::new("No messages yet.").color(pal.muted));
+                ui.label(RichText::new(tla!("No messages yet.")).color(pal.muted));
             }
             ui.add_space(6.0);
         });
@@ -395,7 +406,7 @@ fn message_row(
                     body_text(ui, &line.text);
                     if let Some(e) = &line.error {
                         ui.label(
-                            RichText::new(format!("Not sent: {e}"))
+                            RichText::new(tlf!("Not sent: {e}", "e" => e))
                                 .size(12.5)
                                 .color(pal.err),
                         );
@@ -405,17 +416,17 @@ fn message_row(
         });
     resp.response
         .interact(Sense::click())
-        .on_hover_text_at_pointer("Right-click for actions")
+        .on_hover_text_at_pointer(tla!("Right-click for actions"))
         .context_menu(|ui| {
-            if ui.button("Copy text").clicked() {
+            if ui.button(tla!("Copy text")).clicked() {
                 ui.ctx().copy_text(line.text.clone());
                 ui.close();
             }
             ui.separator();
             for (label, alias) in [
-                ("Save to Memops", "brain"),
-                ("Make a DevCraft todo", "pushpin"),
-                ("Bookmark", "bookmark"),
+                (tla!("Save to Memops"), "brain"),
+                (tla!("Make a DevCraft todo"), "pushpin"),
+                (tla!("Bookmark"), "bookmark"),
             ] {
                 if ui.button(label).clicked() {
                     action = Some(alias);
@@ -492,9 +503,7 @@ fn show_composer(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
         .any(|a| a.adapter == key.0 && a.configured);
     if !configured {
         ui.label(
-            RichText::new(format!(
-                "{} is not set up, so you can only read here.",
-                key.0.display_name()
+            RichText::new(tlf!("{app} is not set up, so you can only read here.", "app" => key.0.display_name()
             ))
             .color(pal.muted),
         );
@@ -504,7 +513,7 @@ fn show_composer(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
     let hint = state
         .chats
         .open_summary()
-        .map(|c| format!("Message {}", display_name(c)))
+        .map(|c| tlf!("Message {name}", "name" => display_name(c)))
         .unwrap_or_default();
     let mut send = false;
     ui.horizontal(|ui| {
@@ -527,7 +536,7 @@ fn show_composer(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
         });
     });
     ui.label(
-        RichText::new("Enter sends, Shift+Enter starts a new line")
+        RichText::new(tla!("Enter sends, Shift+Enter starts a new line"))
             .size(11.5)
             .color(pal.muted),
     );
