@@ -59,6 +59,7 @@ impl eframe::App for CommsCraftApp {
         handle_zoom(&ctx);
         let focused = ctx.input(|i| i.focused);
         self.state.poll_replies(focused);
+        self.state.calls.pump(&ctx);
         let engine_arc = Arc::clone(&self.state.engine);
         let rt_arc = Arc::clone(&self.state.runtime);
         self.state.chat.poll(&engine_arc, &rt_arc);
@@ -161,7 +162,7 @@ impl eframe::App for CommsCraftApp {
                 )
                 .show(ui, |ui| {
                     let groups: [(&str, &[Page]); 3] = [
-                        ("MESSAGES", &[Page::Chats, Page::Needs]),
+                        ("MESSAGES", &[Page::Chats, Page::Calls, Page::Needs]),
                         (
                             "ADMIN",
                             &[
@@ -210,11 +211,14 @@ impl eframe::App for CommsCraftApp {
                                             Page::Needs => self.state.needs.count() as i64,
                                             _ => 0,
                                         };
-                                        let label = if waiting > 0 {
-                                            format!("{} ({waiting})", page.label())
-                                        } else {
-                                            page.label().to_string()
-                                        };
+                                        let label =
+                                            if page == Page::Calls && self.state.calls.active() {
+                                                format!("{} (on)", page.label())
+                                            } else if waiting > 0 {
+                                                format!("{} ({waiting})", page.label())
+                                            } else {
+                                                page.label().to_string()
+                                            };
                                         let txt = egui::RichText::new(label).color(if active {
                                             pal.text
                                         } else {
@@ -291,6 +295,7 @@ impl eframe::App for CommsCraftApp {
         egui::CentralPanel::default().show(ui, |ui| {
             match self.state.page {
                 Page::Chats => pages::chats_view::show(ui, &mut self.state, pal),
+                Page::Calls => pages::calls::show(ui, &mut self.state, pal),
                 Page::Needs => pages::needs::show(ui, &mut self.state, pal),
                 Page::Today => pages::today::show(ui, &mut self.state, pal),
                 Page::Outbox => pages::outbox::show(ui, &mut self.state, pal),
@@ -304,7 +309,7 @@ impl eframe::App for CommsCraftApp {
                 Page::Settings => pages::settings::show(ui, &mut self.state, pal),
             }
 
-            let is_admin = !matches!(self.state.page, Page::Chats | Page::Needs);
+            let is_admin = !matches!(self.state.page, Page::Chats | Page::Calls | Page::Needs);
             if is_admin && !self.state.last_json.is_empty() {
                 ui.separator();
                 ui.collapsing("Last Response JSON", |ui| {

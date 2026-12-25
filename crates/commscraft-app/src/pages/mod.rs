@@ -1,5 +1,7 @@
 pub mod ai_biz;
 pub mod bridge;
+#[cfg_attr(target_os = "macos", path = "calls_off.rs")]
+pub mod calls;
 pub mod channels;
 pub mod chats;
 pub mod chats_view;

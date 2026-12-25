@@ -20,6 +20,13 @@ eframe.workspace = true
 egui.workspace = true
 notify-rust.workspace = true
 
+# The meeting code of MeetCraft by yaya.tech, from our fork (see ATTRIBUTION.md). Not on macOS yet.
+[target.'cfg(not(target_os = "macos"))'.dependencies]
+meetcraft-engine = { git = "https://github.com/sandraschi/meetcraft", rev = "4d9eaa4ac475a578891e6c97cd4eead9a2c61f13" }
+meetcraft-media = { git = "https://github.com/sandraschi/meetcraft", rev = "4d9eaa4ac475a578891e6c97cd4eead9a2c61f13", features = ["devices"] }
+meetcraft-net = { git = "https://github.com/sandraschi/meetcraft", rev = "4d9eaa4ac475a578891e6c97cd4eead9a2c61f13" }
+meetcraft-ui-egui = { git = "https://github.com/sandraschi/meetcraft", rev = "4d9eaa4ac475a578891e6c97cd4eead9a2c61f13" }
+
 [dev-dependencies]
 egui_kittest = { version = "0.37", features = ["wgpu"] }
 egui_system_font_provider = "0.37"

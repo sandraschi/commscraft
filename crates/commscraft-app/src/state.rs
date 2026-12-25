@@ -11,6 +11,7 @@ use serde_json::{json, Value};
 use crate::chat_dock::ChatDock;
 use crate::help_center::HelpTab;
 use crate::live::LiveHub;
+use crate::pages::calls::Calls;
 use crate::pages::chats::ChatsUi;
 use crate::pages::directory::DirectoryUiState;
 use crate::pages::needs::NeedsUi;
@@ -29,6 +30,7 @@ pub enum HelpDialog {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Page {
     Chats,
+    Calls,
     Needs,
     Today,
     Outbox,
@@ -43,8 +45,9 @@ pub enum Page {
 }
 
 impl Page {
-    pub const ALL: [Self; 12] = [
+    pub const ALL: [Self; 13] = [
         Self::Chats,
+        Self::Calls,
         Self::Needs,
         Self::Today,
         Self::Outbox,
@@ -61,6 +64,7 @@ impl Page {
     pub fn label(self) -> &'static str {
         match self {
             Self::Chats => "Chats",
+            Self::Calls => "Calls",
             Self::Needs => "Needs me",
             Self::Today => "Overview",
             Self::Outbox => "Outbox & Allowlist",
@@ -113,6 +117,7 @@ pub struct AppState {
     pub hourly_telemetry: Vec<(String, i64)>,
     pub owners: Vec<OwnerRecord>,
     pub live: LiveHub,
+    pub calls: Calls,
     pub owner_adapter: AdapterKind,
     pub owner_id: String,
     pub sched_name: String,
@@ -239,6 +244,7 @@ impl AppState {
             hourly_telemetry: Vec::new(),
             owners: Vec::new(),
             live: LiveHub::default(),
+            calls: Calls::default(),
             owner_adapter: AdapterKind::Discord,
             owner_id: String::new(),
             sched_name: String::new(),

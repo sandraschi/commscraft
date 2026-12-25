@@ -175,6 +175,35 @@ pub fn draw_page_icon(ui: &mut egui::Ui, page: Page, color: Color32) {
                 s,
             );
         }
+        Page::Calls => {
+            // A camera.
+            let body = egui::Rect::from_min_max(
+                Pos2::new(r.left(), r.top() + 2.5),
+                Pos2::new(r.right() - 4.5, r.bottom() - 2.5),
+            );
+            p.rect_stroke(body, CornerRadius::same(2), s, StrokeKind::Inside);
+            p.line_segment(
+                [
+                    Pos2::new(body.right(), c.y),
+                    Pos2::new(r.right(), body.top()),
+                ],
+                s,
+            );
+            p.line_segment(
+                [
+                    Pos2::new(body.right(), c.y),
+                    Pos2::new(r.right(), body.bottom()),
+                ],
+                s,
+            );
+            p.line_segment(
+                [
+                    Pos2::new(r.right(), body.top()),
+                    Pos2::new(r.right(), body.bottom()),
+                ],
+                s,
+            );
+        }
         Page::Needs => {
             // A flag.
             p.line_segment([r.left_top(), r.left_bottom()], s);
