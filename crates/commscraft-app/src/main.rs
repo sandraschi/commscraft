@@ -27,9 +27,10 @@ use std::process::ExitCode;
 use std::sync::Arc;
 
 use commscraft_core::{CommsConfig, CommsEngine, APP_VERSION};
+use craft_biz_ui::i18n::locale_selector;
 use serde_json::json;
 
-use crate::skins::{apply_skin, handle_zoom, palette_for, theme_toggle_button};
+use crate::skins::{handle_zoom, palette_from_skin};
 use crate::state::{AppState, Page};
 
 struct CommsCraftApp {
@@ -43,9 +44,15 @@ impl CommsCraftApp {
         runtime: Arc<tokio::runtime::Runtime>,
         ctx: egui::Context,
     ) -> Self {
+        craft_biz_ui::theme::install_fonts(&ctx);
         let mut state = AppState::new(engine, runtime);
         state.go_live(ctx);
-        i18n::set(&state.prefs.language);
+        let initial_lang = if state.prefs.language.is_empty() {
+            state.locale.locale.code().to_string()
+        } else {
+            state.prefs.language.clone()
+        };
+        i18n::set_active(&initial_lang);
         state.welcome.at_startup();
         Self {
             state,
@@ -57,8 +64,9 @@ impl CommsCraftApp {
 impl eframe::App for CommsCraftApp {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
+        i18n::set_active(self.state.locale.locale.code());
+        self.state.skin.apply_to_ctx(&ctx);
         if !self.initialized {
-            apply_skin(&ctx, self.state.skin);
             ctx.set_zoom_factor(self.state.prefs.zoom_factor);
             self.initialized = true;
         }
@@ -69,6 +77,9 @@ impl eframe::App for CommsCraftApp {
         let engine_arc = Arc::clone(&self.state.engine);
         let rt_arc = Arc::clone(&self.state.runtime);
         self.state.chat.poll(&engine_arc, &rt_arc);
+        if self.state.skin.backdrop.animated() {
+            ctx.request_repaint();
+        }
 
         // Ctrl+K toggles command palette; Ctrl+J toggles Chat Dock; Ctrl+B toggles sidebar; F1 / Ctrl+/ opens shortcuts.
         if ctx.input(|i| (i.modifiers.ctrl || i.modifiers.command) && i.key_pressed(egui::Key::K)) {
@@ -93,13 +104,15 @@ impl eframe::App for CommsCraftApp {
             self.state.palette_open = false;
         }
 
-        let pal = palette_for(self.state.skin);
+        let skin_pal = self.state.skin.palette();
+        let pal = palette_from_skin(&skin_pal);
+        let time_sec = ctx.input(|i| i.time) as f32;
 
         egui::Panel::top("commscraft_topbar").show(ui, |ui| {
             menu::show_menu_bar(ui, &mut self.state);
             ui.separator();
             ui.horizontal(|ui| {
-                brand::draw_brand_mark(ui, 22.0);
+                brand::draw_brand_mark(ui, 22.0, pal);
                 ui.label(
                     egui::RichText::new(format!("CommsCraft v{APP_VERSION}"))
                         .strong()
@@ -121,9 +134,11 @@ impl eframe::App for CommsCraftApp {
                     self.state.refresh_local();
                 }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if theme_toggle_button(ui, &mut self.state.skin) {
-                        self.state.save_prefs(ctx.zoom_factor());
+                    if locale_selector(ui, "commscraft_top_locale", &mut self.state.locale.locale) {
+                        let code = self.state.locale.locale.code();
+                        self.state.choose_language(code);
                     }
+                    skins::skin_toolbar_controls(ui, &mut self.state.skin);
                     let zoom_pct = (ctx.zoom_factor() * 100.0).round() as i32;
                     if ui
                         .button(format!("{zoom_pct}%"))
@@ -133,11 +148,6 @@ impl eframe::App for CommsCraftApp {
                         ctx.set_zoom_factor(1.0);
                         self.state.save_prefs(1.0);
                     }
-                    ui.label(
-                        egui::RichText::new(self.state.skin.label())
-                            .size(12.5)
-                            .color(pal.muted),
-                    );
                 });
             });
         });
@@ -293,31 +303,46 @@ impl eframe::App for CommsCraftApp {
             &selection_summary,
         );
 
-        egui::CentralPanel::default().show(ui, |ui| {
-            pages::show(ui, &mut self.state, pal);
+        egui::CentralPanel::default()
+            .frame(egui::Frame::NONE)
+            .show(ui, |ui| {
+                skins::paint_backdrop(
+                    ui,
+                    &skin_pal,
+                    self.state.skin.backdrop,
+                    time_sec,
+                    0.35,
+                    self.state.skin.backdrop_intensity,
+                );
+                egui::Frame::NONE
+                    .inner_margin(egui::Margin::same(12))
+                    .show(ui, |ui| {
+                        pages::show(ui, &mut self.state, pal);
 
-            let is_admin = !matches!(self.state.page, Page::Chats | Page::Calls | Page::Needs);
-            if is_admin && !self.state.last_json.is_empty() {
-                ui.separator();
-                ui.collapsing(tla!("Last Response JSON"), |ui| {
-                    egui::ScrollArea::vertical()
-                        .id_salt("last_json_scroll")
-                        .max_height(140.0)
-                        .show(ui, |ui| {
-                            ui.monospace(&self.state.last_json);
-                        });
-                });
-            }
+                        let is_admin =
+                            !matches!(self.state.page, Page::Chats | Page::Calls | Page::Needs);
+                        if is_admin && !self.state.last_json.is_empty() {
+                            ui.separator();
+                            ui.collapsing(tla!("Last Response JSON"), |ui| {
+                                egui::ScrollArea::vertical()
+                                    .id_salt("last_json_scroll")
+                                    .max_height(140.0)
+                                    .show(ui, |ui| {
+                                        ui.monospace(&self.state.last_json);
+                                    });
+                            });
+                        }
 
-            palette::show_command_palette(ui, &mut self.state, pal);
-            welcome::show(ui.ctx(), &mut self.state, pal);
-            help_center::show_help_dialog(
-                ui,
-                &mut self.state.help_dialog,
-                &mut self.state.help_tab,
-                pal,
-            );
-        });
+                        palette::show_command_palette(ui, &mut self.state, pal);
+                        welcome::show(ui.ctx(), &mut self.state, pal);
+                        help_center::show_help_dialog(
+                            ui,
+                            &mut self.state.help_dialog,
+                            &mut self.state.help_tab,
+                            pal,
+                        );
+                    });
+            });
     }
 }
 

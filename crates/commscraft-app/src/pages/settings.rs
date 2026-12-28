@@ -1,5 +1,7 @@
+use craft_biz_ui::i18n::locale_selector;
+
 use crate::brand::adapter_pill;
-use crate::skins::{apply_skin, card_frame, status_dot, Palette, SkinKind};
+use crate::skins::{self, card_frame, palette_from_skin, Palette};
 use crate::state::AppState;
 
 pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
@@ -11,38 +13,24 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
         .show(ui, |ui| {
             super::setup::show(ui, state, pal);
             ui.add_space(8.0);
-            show_rest(ui, state, pal);
+            show_rest(ui, state);
         });
 }
 
-fn show_rest(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
+fn show_rest(ui: &mut egui::Ui, state: &mut AppState) {
+    skins::skin_settings_card(ui, &mut state.skin);
+    let skin_pal = state.skin.palette();
+    let pal = palette_from_skin(&skin_pal);
+
+    ui.add_space(8.0);
+
     card_frame(ui, pal, Some(pal.accent), |ui| {
-        ui.label(egui::RichText::new(tla!("Appearance & Zoom")).strong());
-        ui.horizontal_wrapped(|ui| {
-            for skin in SkinKind::all() {
-                if ui
-                    .selectable_label(state.skin == skin, skin.label())
-                    .clicked()
-                {
-                    state.skin = skin;
-                    apply_skin(ui.ctx(), skin);
-                    state.save_prefs(ui.ctx().zoom_factor());
-                }
-            }
-        });
+        ui.label(egui::RichText::new(tla!("Language")).strong());
         ui.horizontal(|ui| {
             ui.label(tla!("Language"));
-            let now = state.prefs.language.clone();
-            if ui
-                .selectable_label(now.is_empty(), tla!("Same as the system"))
-                .clicked()
-            {
-                state.choose_language("");
-            }
-            for (code, name) in crate::i18n::OFFERED {
-                if ui.selectable_label(now == code, name).clicked() {
-                    state.choose_language(code);
-                }
+            if locale_selector(ui, "commscraft_settings_locale", &mut state.locale.locale) {
+                let code = state.locale.locale.code();
+                state.choose_language(code);
             }
         });
         ui.horizontal(|ui| {
@@ -69,7 +57,7 @@ fn show_rest(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
                 } else {
                     pal.muted
                 };
-                status_dot(ui, dot_color);
+                skins::status_led(ui, dot_color);
                 adapter_pill(ui, h.adapter);
                 ui.label(format!("[{} | {}]", h.tier, h.status));
                 ui.label(egui::RichText::new(&h.detail).color(pal.muted));

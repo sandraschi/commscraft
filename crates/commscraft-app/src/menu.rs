@@ -2,7 +2,7 @@ use serde_json::json;
 
 use crate::help_center::HelpTab;
 use crate::pages::directory::OutboxTab;
-use crate::skins::{apply_skin, SkinKind};
+use crate::skins::SkinId;
 use crate::state::{AppState, HelpDialog, Page};
 
 /// SOTA `switch_on_hover` per CRAFT_MENU_BAR_STANDARD section 3.1:
@@ -87,16 +87,16 @@ pub fn show_menu_bar(ui: &mut egui::Ui, state: &mut AppState) {
                 ui.close();
             }
             ui.separator();
-            for skin in SkinKind::all() {
+            for skin in SkinId::ALL {
                 if ui
                     .selectable_label(
-                        state.skin == skin,
+                        state.skin.skin == skin,
                         tlf!("Theme: {skin}", "skin" => skin.label()),
                     )
                     .clicked()
                 {
-                    state.skin = skin;
-                    apply_skin(&ctx, skin);
+                    state.skin.select(skin);
+                    state.skin.apply_to_ctx(&ctx);
                     state.save_prefs(ctx.zoom_factor());
                     ui.close();
                 }

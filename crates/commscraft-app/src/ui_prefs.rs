@@ -2,8 +2,6 @@ use std::path::PathBuf;
 
 use serde::{Deserialize, Serialize};
 
-use crate::skins::SkinKind;
-
 /// Non-secret desktop UI preferences persisted to `ui.json` in the per-user app data dir (`%LOCALAPPDATA%\commscraft` on Windows).
 /// Never stores tokens, passwords, or API keys.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -26,7 +24,7 @@ fn on() -> bool {
 impl Default for UiPrefs {
     fn default() -> Self {
         Self {
-            skin: "slate_dark".to_string(),
+            skin: "default".to_string(),
             zoom_factor: 1.0,
             autostart_listeners: true,
             desktop_notifications: true,
@@ -36,14 +34,6 @@ impl Default for UiPrefs {
 }
 
 impl UiPrefs {
-    pub fn skin_kind(&self) -> SkinKind {
-        SkinKind::from_code(&self.skin)
-    }
-
-    pub fn set_skin_kind(&mut self, skin: SkinKind) {
-        self.skin = skin.code();
-    }
-
     pub fn load() -> Self {
         let Some(path) = prefs_path() else {
             return Self::default();

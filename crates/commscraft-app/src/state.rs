@@ -16,9 +16,10 @@ use crate::pages::chats::ChatsUi;
 use crate::pages::directory::DirectoryUiState;
 use crate::pages::needs::NeedsUi;
 use crate::pages::setup::SetupUi;
-use crate::skins::SkinKind;
+use crate::skins::SkinState;
 use crate::ui_prefs::UiPrefs;
 use crate::welcome::Welcome;
+use craft_biz_ui::i18n::{AppLocale, LocaleState};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum HelpDialog {
@@ -98,7 +99,8 @@ pub struct AppState {
     pub rx: mpsc::Receiver<AsyncReply>,
 
     pub page: Page,
-    pub skin: SkinKind,
+    pub skin: SkinState,
+    pub locale: LocaleState,
     pub prefs: UiPrefs,
     pub show_sidebar: bool,
     pub help_dialog: Option<HelpDialog>,
@@ -211,7 +213,16 @@ impl AppState {
     pub fn new(engine: Arc<CommsEngine>, runtime: Arc<tokio::runtime::Runtime>) -> Self {
         let (tx, rx) = mpsc::channel();
         let prefs = UiPrefs::load();
-        let skin = prefs.skin_kind();
+        let skin = if cfg!(test) {
+            SkinState::default()
+        } else {
+            SkinState::load("commscraft")
+        };
+        let locale = if cfg!(test) {
+            LocaleState::default()
+        } else {
+            LocaleState::load("commscraft")
+        };
         let chat = ChatDock::new(
             engine.config.ollama_base_url.clone(),
             engine.config.ollama_model.clone(),
@@ -229,6 +240,7 @@ impl AppState {
             rx,
             page: Page::Chats,
             skin,
+            locale,
             prefs,
             show_sidebar: true,
             help_dialog: None,
@@ -354,13 +366,18 @@ impl AppState {
     }
 
     pub fn save_prefs(&mut self, zoom: f32) {
-        self.prefs.set_skin_kind(self.skin);
+        self.skin.save();
+        self.prefs.skin = format!("{:?}", self.skin.skin);
         self.prefs.zoom_factor = zoom.clamp(0.6, 2.5);
         self.prefs.save();
     }
 
     pub fn choose_language(&mut self, code: &str) {
-        crate::i18n::set(code);
+        crate::i18n::set_active(code);
+        if !code.is_empty() {
+            self.locale.select(AppLocale::from_code(code));
+            self.locale.save();
+        }
         self.prefs.language = code.to_string();
         self.prefs.save();
     }

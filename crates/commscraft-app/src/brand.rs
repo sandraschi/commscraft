@@ -20,7 +20,7 @@ pub fn adapter_color(kind: AdapterKind) -> Color32 {
 }
 
 /// Paint the CommsCraft Broadcast Prism brand mark directly on GPU (razor-sharp at any zoom).
-pub fn draw_brand_mark(ui: &mut egui::Ui, size: f32) {
+pub fn draw_brand_mark(ui: &mut egui::Ui, size: f32, pal: Palette) {
     let (rect, _) = ui.allocate_exact_size(Vec2::splat(size), egui::Sense::hover());
     if !ui.is_rect_visible(rect) {
         return;
@@ -28,25 +28,27 @@ pub fn draw_brand_mark(ui: &mut egui::Ui, size: f32) {
     let p = ui.painter();
     let c = rect.center();
     let r = size * 0.5;
+    let [ar, ag, ab, _] = pal.accent.to_array();
+    let [br, bg, bb, _] = pal.raw.accent_b.to_array();
 
-    // Rounded dark indigo badge
+    // Rounded skin-aware badge
     p.rect(
         rect,
         CornerRadius::same((size * 0.22).round() as u8),
-        Color32::from_rgb(19, 24, 52),
-        Stroke::new(1.4, Color32::from_rgb(99, 102, 241)),
+        pal.card,
+        Stroke::new(1.4, pal.accent),
         StrokeKind::Inside,
     );
     // Concentric broadcast rings
     p.circle_stroke(
         c,
         r * 0.68,
-        Stroke::new(1.2, Color32::from_rgba_unmultiplied(34, 211, 238, 110)),
+        Stroke::new(1.2, Color32::from_rgba_unmultiplied(br, bg, bb, 130)),
     );
     p.circle_stroke(
         c,
         r * 0.44,
-        Stroke::new(1.2, Color32::from_rgba_unmultiplied(129, 140, 248, 170)),
+        Stroke::new(1.2, Color32::from_rgba_unmultiplied(ar, ag, ab, 175)),
     );
     // Diamond signal prism
     let d = r * 0.52;
@@ -58,10 +60,10 @@ pub fn draw_brand_mark(ui: &mut egui::Ui, size: f32) {
     ];
     p.add(egui::Shape::convex_polygon(
         diamond,
-        Color32::from_rgb(34, 211, 238),
-        Stroke::new(1.0, Color32::from_rgb(99, 102, 241)),
+        pal.raw.accent_b,
+        Stroke::new(1.0, pal.accent),
     ));
-    p.circle_filled(c, (r * 0.17).max(1.8), Color32::from_rgb(248, 250, 252));
+    p.circle_filled(c, (r * 0.17).max(1.8), pal.text);
 }
 
 /// Generate a crisp 64x64 RGBA native window/taskbar icon in pure Rust.
