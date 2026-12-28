@@ -11,7 +11,7 @@ use egui_kittest::Harness;
 use serde_json::json;
 
 use crate::pages;
-use crate::skins::{apply_skin, palette_for, SkinKind};
+use crate::skins::{palette_from_skin, SkinId};
 use crate::state::{AppState, AsyncReply, Page};
 
 pub type TestResult = Result<(), Box<dyn std::error::Error>>;
@@ -37,6 +37,9 @@ fn telegram_mock(status: u16) -> std::io::Result<String> {
     Ok(format!("http://{addr}"))
 }
 
+const MOCK_JOE: &str = "Joe Mocky";
+const MOCK_HANNES: &str = "Hannes Mockinger";
+
 pub fn state(status: u16) -> Result<AppState, Box<dyn std::error::Error>> {
     let mut cfg = CommsConfig::for_test(PathBuf::from(":memory:"));
     cfg.telegram_token = Some("1:tok".to_string());
@@ -59,7 +62,8 @@ pub fn state(status: u16) -> Result<AppState, Box<dyn std::error::Error>> {
     Ok(AppState::new(Arc::new(engine), Arc::new(rt)))
 }
 
-pub fn harness(state: AppState, skin: SkinKind) -> Harness<'static, AppState> {
+pub fn harness(mut state: AppState, skin: SkinId) -> Harness<'static, AppState> {
+    state.skin.select(skin);
     let mut fonts = false;
     Harness::builder()
         .with_size(egui::vec2(1100.0, 720.0))
@@ -71,10 +75,11 @@ pub fn harness(state: AppState, skin: SkinKind) -> Harness<'static, AppState> {
                         egui_system_font_provider::SystemFontProvider::new(),
                     ));
                 }
-                apply_skin(ui.ctx(), skin);
+                s.skin.apply_to_ctx(ui.ctx());
+                let pal = palette_from_skin(&s.skin.palette());
                 s.poll_replies(true);
-                pages::show(ui, s, palette_for(skin));
-                crate::welcome::show(ui.ctx(), s, palette_for(skin));
+                pages::show(ui, s, pal);
+                crate::welcome::show(ui.ctx(), s, pal);
             },
             state,
         )
@@ -94,11 +99,11 @@ fn settle(h: &mut Harness<'_, AppState>, done: impl Fn(&AppState) -> bool) -> bo
 
 #[test]
 fn open_a_chat_read_it_and_reply_with_enter() -> TestResult {
-    let mut h = harness(state(200)?, SkinKind::SlateDark);
+    let mut h = harness(state(200)?, SkinId::BattleConsole);
     h.run_steps(3);
     assert_eq!(h.state().chats.unread(), 1);
 
-    h.get_by_label(&row_of("Joe Mocky")).click();
+    h.get_by_label(&row_of(MOCK_JOE)).click();
     assert!(settle(&mut h, |s| s.chats.lines.len() == 1));
     assert_eq!(h.state().chats.unread(), 0, "opening a chat marks it read");
 
@@ -120,9 +125,9 @@ fn open_a_chat_read_it_and_reply_with_enter() -> TestResult {
 
 #[test]
 fn a_failed_send_keeps_the_text_and_explains() -> TestResult {
-    let mut h = harness(state(500)?, SkinKind::CrispLight);
+    let mut h = harness(state(500)?, SkinId::DaylightStudio);
     h.run_steps(3);
-    h.get_by_label(&row_of("Hannes Mockinger")).click();
+    h.get_by_label(&row_of(MOCK_HANNES)).click();
     h.run_steps(3);
     h.get_by_role(egui::Role::MultilineTextInput).focus();
     h.run_steps(2);
@@ -189,7 +194,7 @@ fn needs_me_approves_and_opens_the_mentioned_chat() -> TestResult {
     s.page = Page::Needs;
     add_waiting_items(&s)?;
     s.refresh_local();
-    let mut h = harness(s, SkinKind::SlateDark);
+    let mut h = harness(s, SkinId::BattleConsole);
     h.run_steps(3);
     assert_eq!(h.state().needs.count(), 2);
 
@@ -216,8 +221,8 @@ fn screenshots() -> TestResult {
     let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../docs/screenshots");
     std::fs::create_dir_all(&dir)?;
     for (skin, name) in [
-        (SkinKind::SlateDark, "chats-dark.png"),
-        (SkinKind::CrispLight, "chats-light.png"),
+        (SkinId::BattleConsole, "chats-dark.png"),
+        (SkinId::DaylightStudio, "chats-light.png"),
     ] {
         let s = state(200)?;
         let store = &s.engine.store;

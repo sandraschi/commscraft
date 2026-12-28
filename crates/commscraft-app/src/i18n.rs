@@ -27,9 +27,7 @@ static EMBEDDED: &craft_i18n::Embedded = &[
     ("zh", "", include_str!("../i18n/zh.tsv")),
     // Made-up languages: accented and longer, and right to left. They show texts that are not
     // translated and layouts that do not stretch.
-    #[cfg(test)]
     ("en-xa", "", include_str!("../i18n/en-XA.tsv")),
-    #[cfg(test)]
     ("ar-xb", "", include_str!("../i18n/ar-XB.tsv")),
 ];
 
@@ -97,8 +95,19 @@ pub fn set(code: &str) {
     activate(at);
 }
 
+/// Frame-scoped alias for `set`, matching fleet i18n conventions.
+pub fn set_active(code: &str) {
+    set(code);
+}
+
 pub fn text(key: &str) -> String {
     ENGINE.t(lang(), key).to_string()
+}
+
+/// Short alias for `text`, matching fleet i18n conventions.
+#[allow(dead_code)]
+pub fn t(key: &str) -> String {
+    text(key)
 }
 
 /// `one` and `other` are the English forms; both say `{n}`.
@@ -196,5 +205,168 @@ mod tests {
         assert!(seen > 100, "only {seen} texts were found in the source");
         assert!(missing.is_empty(), "{missing:#?}");
         Ok(())
+    }
+
+    fn extract_placeholders(s: &str) -> Vec<String> {
+        let mut out = Vec::new();
+        let bytes = s.as_bytes();
+        let mut i = 0;
+        while i < bytes.len() {
+            if bytes[i] == b'{' {
+                if let Some(end) = s[i + 1..].find('}') {
+                    let inner = &s[i + 1..i + 1 + end];
+                    if !inner.is_empty()
+                        && inner
+                            .bytes()
+                            .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
+                    {
+                        out.push(inner.to_string());
+                    }
+                    i += end + 2;
+                    continue;
+                }
+            }
+            i += 1;
+        }
+        out.sort();
+        out
+    }
+
+    #[test]
+    fn all_nine_catalogs_meet_quality_bar() {
+        use std::collections::{BTreeSet, HashMap};
+
+        let raw_en = include_str!("../i18n/en.tsv");
+        let raw_all: [(&str, &str); 9] = [
+            ("en", raw_en),
+            ("de", include_str!("../i18n/de.tsv")),
+            ("fr", include_str!("../i18n/fr.tsv")),
+            ("es", include_str!("../i18n/es.tsv")),
+            ("ja", include_str!("../i18n/ja.tsv")),
+            ("ko", include_str!("../i18n/ko.tsv")),
+            ("zh", include_str!("../i18n/zh.tsv")),
+            ("en-XA", include_str!("../i18n/en-XA.tsv")),
+            ("ar-XB", include_str!("../i18n/ar-XB.tsv")),
+        ];
+
+        for (loc, raw) in raw_all {
+            assert!(
+                !raw.contains('\u{2014}'),
+                "Catalog {loc} contains forbidden em dash (U+2014)"
+            );
+        }
+
+        type CatalogMap = HashMap<(String, String), String>;
+        let parse_map = |raw: &str| -> CatalogMap {
+            let mut m = HashMap::new();
+            for r in rows(raw) {
+                assert!(r.len() >= 3, "malformed TSV row: {r:?}");
+                m.insert((r[0].to_string(), r[1].to_string()), r[2].to_string());
+            }
+            m
+        };
+
+        let en_rows = rows(raw_en);
+        let mut seen = BTreeSet::new();
+        for r in &en_rows {
+            let id = format!("{}\t{}", r[0], r[1]);
+            assert!(seen.insert(id.clone()), "Duplicate row in en.tsv: {id}");
+        }
+
+        let en_map = parse_map(raw_en);
+        let total = en_map.len();
+        assert!(total >= 400, "Expected >= 400 keys in en.tsv, got {total}");
+
+        let maps: Vec<(&str, CatalogMap)> = raw_all[1..]
+            .iter()
+            .map(|(loc, raw)| (*loc, parse_map(raw)))
+            .collect();
+
+        for (loc, map) in &maps {
+            assert_eq!(
+                map.len(),
+                total,
+                "Locale {loc} key count mismatch: got {}, expected {total}",
+                map.len()
+            );
+            for ((ctx, src), en_val) in &en_map {
+                let val = map.get(&(ctx.clone(), src.clone()));
+                assert!(val.is_some(), "Locale {loc} missing key: ({ctx}, {src})");
+                if let Some(v) = val {
+                    assert!(
+                        !v.trim().is_empty(),
+                        "Locale {loc} has empty translation for: {src}"
+                    );
+                    if ctx == "@plural" {
+                        let expected_ph =
+                            extract_placeholders(en_val.split('|').next().unwrap_or(en_val));
+                        for form in v.split('|') {
+                            assert_eq!(
+                                extract_placeholders(form),
+                                expected_ph,
+                                "Locale {loc} plural placeholder mismatch for '{src}' in form '{form}'"
+                            );
+                        }
+                    } else {
+                        assert_eq!(
+                            extract_placeholders(v),
+                            extract_placeholders(en_val),
+                            "Locale {loc} placeholder mismatch for '{src}'"
+                        );
+                    }
+                }
+            }
+        }
+
+        // Distinctness check for de, fr, es (>= 70% differ from English)
+        for loc in ["de", "fr", "es"] {
+            if let Some((_, map)) = maps.iter().find(|(l, _)| *l == loc) {
+                let diff = en_map
+                    .iter()
+                    .filter(|(k, en_v)| map.get(*k).is_some_and(|v| v != *en_v))
+                    .count();
+                assert!(
+                    diff * 100 / total >= 70,
+                    "Locale {loc} must be genuinely translated ({diff}/{total} differ from en)"
+                );
+            }
+        }
+
+        // Native CJK / Hangul script checks for ja, ko, zh
+        if let Some((_, ja)) = maps.iter().find(|(l, _)| *l == "ja") {
+            let count = ja
+                .values()
+                .filter(|v| {
+                    v.chars().any(|c| {
+                        ('\u{3040}'..='\u{30FF}').contains(&c)
+                            || ('\u{4E00}'..='\u{9FFF}').contains(&c)
+                    })
+                })
+                .count();
+            assert!(
+                count * 100 / total >= 80,
+                "ja.tsv must contain Japanese script ({count}/{total})"
+            );
+        }
+        if let Some((_, ko)) = maps.iter().find(|(l, _)| *l == "ko") {
+            let count = ko
+                .values()
+                .filter(|v| v.chars().any(|c| ('\u{AC00}'..='\u{D7A3}').contains(&c)))
+                .count();
+            assert!(
+                count * 100 / total >= 80,
+                "ko.tsv must contain Hangul script ({count}/{total})"
+            );
+        }
+        if let Some((_, zh)) = maps.iter().find(|(l, _)| *l == "zh") {
+            let count = zh
+                .values()
+                .filter(|v| v.chars().any(|c| ('\u{4E00}'..='\u{9FFF}').contains(&c)))
+                .count();
+            assert!(
+                count * 100 / total >= 80,
+                "zh.tsv must contain Hanzi script ({count}/{total})"
+            );
+        }
     }
 }

@@ -12,6 +12,12 @@ CommsCraft builds a fixed commit of [our fork](https://github.com/sandraschi/mee
 names for screen readers, and showing the view inside another app. Its own `ATTRIBUTION.md` has
 the details.
 
+## Assets
+
+| File | Origin | License |
+|---|---|---|
+| `assets/commscraft-mark.svg` | Original CommsCraft Broadcast Prism vector mark (Sandra Schipal) | `MIT OR Apache-2.0` |
+
 ## Libraries
 
 `Cargo.lock` lists every library with its version. Screen capture on Windows uses

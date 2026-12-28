@@ -1,6 +1,9 @@
 [app]
 name = "commscraft"
 crate_ui = "commscraft-app"
-locales_offered = ["en", "de"]
+locales_offered = ["en", "de", "fr", "es", "ja", "ko", "zh"]
 key_model = "english"
 coverage_floor = 100
+
+[skip]
+commands = "uses English key_model and docs/TOOLS.md MCP portmanteau tools rather than @id command catalog"

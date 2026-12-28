@@ -200,7 +200,7 @@ fn give_a_room(session: &mut Session) {
 
 pub fn show(ui: &mut egui::Ui, state: &mut AppState, pal: Palette) {
     let ctx = ui.ctx().clone();
-    let dark = state.skin.is_dark();
+    let dark = !state.skin.palette().is_light;
     let live = state.calls.open(&ctx);
     if live.session.stage == Stage::Idle {
         ui.label(
@@ -239,7 +239,9 @@ mod tests {
     #[test]
     fn the_page_puts_the_apps_colours_back() {
         let ctx = egui::Context::default();
-        crate::skins::apply_skin(&ctx, crate::skins::SkinKind::WarmSand);
+        let mut st = crate::skins::SkinState::default();
+        st.select(crate::skins::SkinId::DaylightStudio);
+        st.apply_to_ctx(&ctx);
         let before = ctx.global_style().visuals.clone();
         let mut calls = Calls::default();
         let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {

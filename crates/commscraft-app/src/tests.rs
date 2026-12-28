@@ -61,14 +61,12 @@ fn in_process_parity_matches_l1_dispatch() {
 
 #[test]
 fn light_and_dark_skins_have_high_contrast() {
-    for skin in skins::SkinKind::all() {
-        let p = palette_for(skin);
-        let bg_luma = (u32::from(p.bg.r()) + u32::from(p.bg.g()) + u32::from(p.bg.b())) / 3;
-        let txt_luma = (u32::from(p.text.r()) + u32::from(p.text.g()) + u32::from(p.text.b())) / 3;
-        let diff = bg_luma.abs_diff(txt_luma);
+    for skin in skins::SkinId::ALL {
+        let p = skins::palette_for_id(skin);
+        let ratio = craft_biz_ui::theme::contrast(p.bg, p.text);
         assert!(
-            diff >= 180,
-            "skin {:?} contrast too low: bg={bg_luma} text={txt_luma}",
+            ratio >= 4.5,
+            "skin {:?} contrast too low: ratio={ratio:.2}",
             skin
         );
     }
@@ -97,10 +95,10 @@ fn headless_render_all_nine_pages_dark_and_light() {
     let mut state = AppState::new(Arc::new(engine), Arc::new(rt));
     let ctx = egui::Context::default();
 
-    for skin in skins::SkinKind::all() {
-        state.skin = skin;
-        apply_skin(&ctx, skin);
-        let pal = palette_for(skin);
+    for skin in skins::SkinId::ALL {
+        state.skin.select(skin);
+        state.skin.apply_to_ctx(&ctx);
+        let pal = palette_from_skin(&state.skin.palette());
         for page in Page::ALL {
             state.page = page;
             let input = egui::RawInput {
@@ -136,14 +134,14 @@ fn headless_render_all_nine_pages_dark_and_light() {
 
 #[test]
 fn ui_prefs_skin_mapping_and_defaults() {
-    let mut prefs = ui_prefs::UiPrefs::default();
-    assert_eq!(prefs.skin_kind(), skins::SkinKind::SlateDark);
-    prefs.set_skin_kind(skins::SkinKind::CrispLight);
-    assert_eq!(prefs.skin_kind(), skins::SkinKind::CrispLight);
-    prefs.set_skin_kind(skins::SkinKind::MidnightIndigo);
-    assert_eq!(prefs.skin_kind(), skins::SkinKind::MidnightIndigo);
-    prefs.set_skin_kind(skins::SkinKind::WarmSand);
-    assert_eq!(prefs.skin_kind(), skins::SkinKind::WarmSand);
+    let mut skin_state = skins::SkinState::default();
+    assert_eq!(skin_state.skin, skins::SkinId::BattleConsole);
+    skin_state.select(skins::SkinId::DaylightStudio);
+    assert_eq!(skin_state.skin, skins::SkinId::DaylightStudio);
+    assert!(skin_state.palette().is_light);
+    skin_state.select(skins::SkinId::SynthwaveOutrun);
+    assert_eq!(skin_state.skin, skins::SkinId::SynthwaveOutrun);
+    assert!(!skin_state.palette().is_light);
 }
 
 #[test]
@@ -185,7 +183,7 @@ fn help_md_contains_all_seven_standard_sections_and_is_ascii() {
 #[test]
 fn headless_render_help_center_all_tabs_and_dialogs() {
     let ctx = egui::Context::default();
-    let pal = palette_for(skins::SkinKind::SlateDark);
+    let pal = skins::palette_for_id(skins::SkinId::BattleConsole);
     let mut dialog = Some(state::HelpDialog::HelpCenter);
     let mut tab = help_center::HelpTab::GetStarted;
 

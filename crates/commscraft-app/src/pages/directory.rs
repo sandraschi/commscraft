@@ -416,7 +416,7 @@ mod tests {
     use commscraft_core::{CommsConfig, CommsEngine};
 
     use super::*;
-    use crate::skins::{palette_for, SkinKind};
+    use crate::skins::{palette_for_id, SkinId};
 
     #[test]
     fn headless_render_contacts_and_templates_tabs() {
@@ -432,7 +432,7 @@ mod tests {
         );
         let mut state = AppState::new(engine, rt);
         let ctx = egui::Context::default();
-        let pal = palette_for(SkinKind::SlateDark);
+        let pal = palette_for_id(SkinId::BattleConsole);
 
         for tab in [OutboxTab::Ledger, OutboxTab::Contacts, OutboxTab::Templates] {
             state.dir.tab = tab;

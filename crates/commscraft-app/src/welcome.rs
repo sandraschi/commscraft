@@ -120,7 +120,11 @@ pub fn show(ctx: &egui::Context, state: &mut AppState, pal: Palette) {
         action = Some(Action::Enter);
     }
     let screen = ctx.content_rect();
-    let dim = if state.skin.is_dark() { 170 } else { 110 };
+    let dim = if !state.skin.palette().is_light {
+        170
+    } else {
+        110
+    };
     egui::Area::new(egui::Id::unique("commscraft_welcome_backdrop"))
         .order(egui::Order::Middle)
         .fixed_pos(screen.min)
@@ -186,7 +190,7 @@ pub fn show(ctx: &egui::Context, state: &mut AppState, pal: Palette) {
 
 fn identity(ui: &mut egui::Ui, pal: Palette) {
     ui.horizontal(|ui| {
-        brand::draw_brand_mark(ui, 60.0);
+        brand::draw_brand_mark(ui, 60.0, pal);
         ui.add_space(12.0);
         ui.vertical(|ui| {
             ui.label(
@@ -305,8 +309,8 @@ mod tests {
     fn every_skin_is_readable() {
         use craft_biz_ui::theme::contrast;
         let mut poor = Vec::new();
-        for skin in crate::skins::SkinKind::all() {
-            let p = crate::skins::palette_for(skin);
+        for skin in crate::skins::SkinId::ALL {
+            let p = crate::skins::palette_for_id(skin);
             for (what, a, b, least) in [
                 ("text on card", p.text, p.card, 4.5),
                 ("text on page", p.text, p.bg, 4.5),
