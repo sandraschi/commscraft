@@ -10,7 +10,7 @@ It deliberately does not do email, sends on its own only what the person set up 
 
 ## Part 2: requirements and status
 
-Status as of 2026-12-25 (version 0.12.0 plus unreleased work on `main`).
+Status as of 2026-12-31 (version 0.13.0).
 
 | Area | Requirement | Status |
 |---|---|---|

@@ -4,11 +4,11 @@ Your chats, notifications and calls in one place, on your own computer: a deskto
 
 ## Status
 
-Version 0.12.0, pre-release. As of 2026-12-25:
+Version 0.13.0, pre-release. As of 2026-12-31:
 
 - **Checked against the real service:** Discord (sign-in, server list, live connection). **Tested against local mock servers only:** Telegram, Slack, Matrix, Bluesky, Mastodon, Signal.
 - **Send only:** Microsoft Teams and WhatsApp.
-- **New on `main`, not in the 0.12.0 download:** the Calls page, the welcome screen, 11 more skins and six more languages. A call between two computers has not been tried yet.
+- **New in 0.13.0:** the Calls page, the welcome screen, 11 more skins and six more languages. A call between two computers has not been tried yet.
 
 Every feature with its status is in [docs/FEATURES.md](docs/FEATURES.md), every change in [CHANGELOG.md](CHANGELOG.md).
 
@@ -33,11 +33,11 @@ The app opens no port on your computer, and tokens are kept in the credential st
 
 ## Download and install
 
-From the [v0.12.0 release](https://github.com/sandraschi/commscraft/releases/tag/v0.12.0), for Windows:
+From the [v0.13.0 release](https://github.com/sandraschi/commscraft/releases/tag/v0.13.0), for Windows:
 
 | File | What it is |
 |---|---|
-| `commscraft-0.12.0-setup.exe` | Installer for the current user, no administrator needed |
+| `commscraft-0.13.0-setup.exe` | Installer for the current user, no administrator needed |
 | `commscraft.exe` | The app alone |
 | `commscraft-mcp.exe` | MCP server and command line tool |
 | `SHA256SUMS.txt` | Checksums |

@@ -4,6 +4,8 @@ All notable changes to `commscraft` are documented in this file.
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-31
+
 ### Added
 - **Calls page**: MeetCraft's meetings (by yaya.tech, see `ATTRIBUTION.md`) inside CommsCraft, built from a fixed commit of our fork. Nothing runs until the page is opened; a call goes on while other pages are shown. Settings are kept in `calls.json` beside `ui.json`. Not available on macOS yet.
 - **Welcome screen** (`welcome.rs`): three starter cards, three pills from real state, "show on startup". Also under **Help** and in the command palette.
@@ -16,6 +18,8 @@ All notable changes to `commscraft` are documented in this file.
 - README shortened; its details moved to `docs/`.
 
 ### Fixed
+- The programs start on a Windows without the Visual C++ runtime. Before, they needed `VCRUNTIME140.dll` and did not start on a fresh Windows.
+- No black console window beside the app, and none flashes up when it runs a helper program.
 - The tiles on Today ran out of the window when their texts were long.
 - Choosing a skin or resetting the zoom on the settings page is saved at once.
 
