@@ -60,6 +60,8 @@ pub async fn run_devcraft_binary(
     extra_args: &[String],
 ) -> CommsResult<Value> {
     let mut cmd = Command::new(bin);
+    #[cfg(windows)]
+    cmd.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
     cmd.arg("tool").arg(tool_name).args(extra_args);
     let output = tokio::time::timeout(Duration::from_secs(15), cmd.output())
         .await
